@@ -506,6 +506,8 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     libelle: { defaut: "Inventaire" },
     acces: perm(["inventaire:write"], { typesStructure: P }),
     rolesRepli: [],
+    // Historique (`/`), saisie (`/nouveau`) et détail (`/<id>`) sous la même permission.
+    couvreSousPages: true,
   },
   {
     id: "catalogue",
