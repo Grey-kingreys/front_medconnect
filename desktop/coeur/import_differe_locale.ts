@@ -58,6 +58,24 @@ export function mettreImportDeCoteLocal(c: Contexte, corps: CorpsImportDiffere &
   });
 }
 
+/**
+ * Vide le contenu du fichier des imports arrivés à un état final (`ENVOYE` : traité par le serveur, `REJETE` : refus
+ * définitif). Le contenu n'a plus d'usage : ni renvoi (seuls les `A_ENVOYER` partent), ni liste (id, mode, nom).
+ * Ne touche jamais un événement `A_ENVOYER` ou `EN_ATTENTE`. Renvoie le nombre d'événements purgés.
+ */
+export function purgerContenusImportsFinaux(c: Contexte): number {
+  return c.stockage.transaction(() => {
+    const avant = c.stockage.lireUn<{ n: number }>(PURGE_COMPTE)?.n ?? 0;
+    if (avant > 0) c.stockage.executer(PURGE_MAJ);
+    return avant;
+  });
+}
+
+const PURGE_FILTRE = `type = 'IMPORT_STOCK_FICHIER' AND statut IN ('ENVOYE', 'REJETE')
+  AND COALESCE(json_extract(corps, '$.contenuBase64'), '') <> ''`;
+const PURGE_COMPTE = `SELECT COUNT(*) AS n FROM evenements WHERE ${PURGE_FILTRE}`;
+const PURGE_MAJ = `UPDATE evenements SET corps = json_set(corps, '$.contenuBase64', '') WHERE ${PURGE_FILTRE}`;
+
 interface LigneEvenement {
   id: string | null;
   mode: string | null;
