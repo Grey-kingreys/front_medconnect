@@ -201,6 +201,42 @@ describe("File des anomalies", () => {
     expect(screen.getByRole("heading", { name: "Vente remontée après la clôture" })).toBeTruthy();
   });
 
+  it("libelle un remboursement remonté après la clôture et montre son montant", async () => {
+    listerAnomalies.mockResolvedValue(
+      reponse([
+        anomalie("a6", {
+          type: "REMONTEE_APRES_CLOTURE",
+          libelle: "Opération remontée après la clôture",
+          pieceType: "RemboursementCredit",
+          details: { message: "Remboursement remonté.", raison: "REMBOURSEMENT_CREDIT_CAISSE_FERMEE", montant: 20000 },
+        }),
+      ]),
+    );
+    render(<AnomaliesPage />);
+    expect(await screen.findByRole("heading", { name: "Remboursement remonté après la clôture" })).toBeTruthy();
+    expect(screen.getByText(/Montant : 20 000 GNF/)).toBeTruthy();
+  });
+
+  it("libelle une caisse fermée après la clôture", async () => {
+    listerAnomalies.mockResolvedValue(
+      reponse([
+        anomalie("a7", {
+          type: "REMONTEE_APRES_CLOTURE",
+          pieceType: "SessionCaisse",
+          details: { message: "Caisse fermée.", raison: "CAISSE_FERMEE_APRES_CLOTURE", montantEncaisse: 45000 },
+        }),
+      ]),
+    );
+    render(<AnomaliesPage />);
+    expect(await screen.findByRole("heading", { name: "Caisse fermée après la clôture" })).toBeTruthy();
+    expect(screen.getByText(/Montant : 45 000 GNF/)).toBeTruthy();
+  });
+
+  it("garde un seul choix générique dans le filtre par type", async () => {
+    render(<AnomaliesPage />);
+    expect(await screen.findByRole("option", { name: "Opération remontée après la clôture" })).toBeTruthy();
+  });
+
   it("efface le message de succès au changement d'onglet", async () => {
     traiterAnomalie.mockResolvedValue({ data: anomalie("a1"), message: "Anomalie traitée.", success: true });
     render(<AnomaliesPage />);
