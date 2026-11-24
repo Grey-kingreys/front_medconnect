@@ -29,7 +29,7 @@ function portLibre(port: number): Promise<boolean> {
 }
 
 export function erreurFatale(message: string): never {
-  dialog.showErrorBox("MedConnecte Caisse", message);
+  dialog.showErrorBox(process.env.MC_NOM_APP || "MedConnecte Caisse", message);
   app.exit(1);
   throw new Error(message);
 }
@@ -72,7 +72,7 @@ function lancerServeur(port: number): void {
       lancerServeur(port);
       return;
     }
-    erreurFatale("MedConnecte Caisse s'est arrêtée de façon inattendue. Relancez l'application.");
+    erreurFatale(`${process.env.MC_NOM_APP || "MedConnecte Caisse"} s'est arrêtée de façon inattendue. Relancez l'application.`);
   });
 }
 

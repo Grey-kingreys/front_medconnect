@@ -67,6 +67,8 @@ function creerFenetre(): BrowserWindow {
     title: process.env.MC_NOM_APP || "MedConnecte Caisse",
     webPreferences: preferencesPage(),
   });
+  // Le titre de la fenêtre reste le nom de la variante (« MedConnecte Caisse (dev) »…), pas celui de la page web.
+  win.on("page-title-updated", (evenement) => evenement.preventDefault());
 
   const urlAttente = pathToFileURL(path.join(__dirname, "attente.html")).href;
   /** Même origine que le serveur local, ou l'écran d'attente exact. */
@@ -265,7 +267,7 @@ if (!premiereInstance) {
     // La fenêtre ne charge jamais une adresse tant que notre propre serveur n'a pas été confirmé vivant.
     const port = await demarrerServeur();
     if (port === null) {
-      erreurFatale("MedConnecte Caisse ne peut pas démarrer : les ports nécessaires sont occupés. Redémarrez l'ordinateur.");
+      erreurFatale(`${process.env.MC_NOM_APP || "MedConnecte Caisse"} ne peut pas démarrer : les ports nécessaires sont occupés. Redémarrez l'ordinateur.`);
     }
     origine = `http://127.0.0.1:${port}`;
     if (sondeActive) {
