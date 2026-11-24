@@ -16,6 +16,7 @@ import { creerServiceMaj, type ServiceMaj } from "./maj";
 import { lancerSonde } from "./sonde";
 import { arreterServeur, demarrerServeur, erreurFatale, pidServeur } from "./serveur-next";
 import { creerServiceSynchro } from "./synchro";
+import { verifierEnvironnement } from "../coeur/environnement";
 
 // Adresse de l'API : figée au build par esbuild (`define`), jamais lue d'un fichier.
 const URL_API = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -29,6 +30,12 @@ function adresseApiAffichee(): string {
   } catch {
     return "";
   }
+}
+
+// Dossier des données propre à la variante, fixé avant toute ouverture de la base (et avant le verrou d'instance, qui en dépend).
+// En paquet seulement : le développement et la sonde gardent le dossier par défaut. Le nom affiché ne change pas.
+if (app.isPackaged && process.env.MC_DOSSIER_DONNEES) {
+  app.setPath("userData", path.join(app.getPath("appData"), process.env.MC_DOSSIER_DONNEES));
 }
 
 // Réduction de mémoire (fiche PD01, section 5, étape a).
@@ -57,7 +64,7 @@ function creerFenetre(): BrowserWindow {
     height: 800,
     show: !sondeActive,
     backgroundColor: "#f8fafc",
-    title: "MedConnecte Caisse",
+    title: process.env.MC_NOM_APP || "MedConnecte Caisse",
     webPreferences: preferencesPage(),
   });
 
@@ -147,6 +154,20 @@ if (!premiereInstance) {
     caisse = await ouvrirCaisse({ sansInterface: sondeActive });
     if (caisse === null) return;
     const { coeur } = caisse;
+
+    // Une base appartient à une seule API : l'adresse est enregistrée à la première ouverture, une autre adresse bloque tout envoi.
+    const environnement = verifierEnvironnement(caisse.stockage, URL_API);
+    if (!environnement.ok) {
+      creerJournalFichier(caisse.dossier)("arrêt : base d'un autre environnement ; aucune synchronisation");
+      try {
+        caisse.stockage.fermer();
+      } catch {
+        // Déjà fermée.
+      }
+      if (!sondeActive) dialog.showErrorBox(process.env.MC_NOM_APP || "MedConnecte Caisse", environnement.message);
+      app.exit(1);
+      return;
+    }
 
     demarrerMesureMemoire();
     fenetre = creerFenetre();

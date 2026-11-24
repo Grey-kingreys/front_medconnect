@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import asar from "@electron/asar";
+import { exigerVariante } from "./adresse_api.mjs";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const racineFront = path.resolve(racine, "..");
@@ -15,6 +16,7 @@ const ressources = path.join(paquet, "resources");
 const serveur = path.join(ressources, "dist-front", "serveur");
 const fichierAsar = path.join(ressources, "app.asar");
 
+const variante = exigerVariante();
 const erreurs = [];
 const manque = (message) => erreurs.push(message);
 
@@ -42,8 +44,8 @@ if (!existsSync(paquet)) {
   console.error("Contrôle impossible : sortie/win-unpacked n'existe pas. Lancez d'abord l'empaquetage.");
   process.exit(1);
 }
-const installateurs = existsSync(sortie) ? readdirSync(sortie).filter((n) => /^MedConnecte Caisse Setup .+\.exe$/.test(n)) : [];
-if (installateurs.length === 0) manque("Manque : l'installateur « MedConnecte Caisse Setup <version>.exe » dans sortie/.");
+const installateurs = existsSync(sortie) ? readdirSync(sortie).filter((n) => n.startsWith(`${variante.nomInstallateur} Setup `) && n.endsWith(".exe")) : [];
+if (installateurs.length === 0) manque(`Manque : l'installateur « ${variante.nomInstallateur} Setup <version>.exe » dans sortie/.`);
 
 // 2. Contenu de l'asar, extrait dans un dossier temporaire.
 const temp = mkdtempSync(path.join(os.tmpdir(), "mc-controle-"));
@@ -74,16 +76,27 @@ try {
     if (r.startsWith("dist/") && /\.(js|cjs|mjs)$/.test(r) && !["dist/main.cjs", "dist/preload.cjs"].includes(r)) manque(`Source JavaScript inattendue dans l'asar : ${r}`);
   }
 
-  // 3 ter. L'adresse d'API attendue (NEXT_PUBLIC_API_URL) est dans le bytecode et dans le code du site ; aucune autre valeur n'est affichée.
-  const attendue = process.env.NEXT_PUBLIC_API_URL ?? "";
+  // 3 ter. L'adresse d'API attendue de la variante est dans le bytecode et dans le code du site ; aucune autre valeur n'est affichée.
+  const attendue = variante.apiUrl;
   if (attendue === "") {
-    manque("NEXT_PUBLIC_API_URL n'est pas définie : impossible de vérifier l'adresse d'API du paquet.");
+    manque("Adresse d'API de la variante introuvable.");
   } else {
     const dansBytecode = existsSync(path.join(dansAsar, "dist", "principal.jsc")) && readFileSync(path.join(dansAsar, "dist", "principal.jsc")).includes(attendue);
     if (!dansBytecode) manque("L'adresse d'API attendue est absente du processus principal (principal.jsc).");
     const statique = path.join(serveur, ".next", "static");
     const dansSite = existsSync(statique) && fichiers(statique).some((f) => f.endsWith(".js") && readFileSync(f).includes(attendue));
     if (!dansSite) manque("L'adresse d'API attendue est absente du code du site (.next/static).");
+    // Variante prod : aucune trace des autres variantes (adresses, noms) dans le processus principal ni dans le site.
+    if (variante.nom === "prod") {
+      const interdits = ["onrender.com", "127.0.0.1:3101"];
+      const fichiersAVerifier = [path.join(dansAsar, "dist", "principal.jsc"), ...fichiers(path.join(serveur, ".next", "static")).filter((f) => f.endsWith(".js"))];
+      const jsc = fichiersAVerifier[0];
+      for (const f of fichiersAVerifier) {
+        const aussiNoms = f === jsc ? ["(dev)", "(local)"] : [];
+        const contenu = readFileSync(f);
+        for (const m of [...interdits, ...aussiNoms]) if (contenu.includes(m)) manque(`Trace d'une autre variante (${m}) dans : ${path.relative(paquet, f).replaceAll("\\", "/")}`);
+      }
+    }
     if (dansBytecode && dansSite) console.log(`Adresse d'API attendue : présente dans le processus principal et dans le site (${attendue}).`);
   }
 

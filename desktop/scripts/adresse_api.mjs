@@ -1,21 +1,33 @@
-// Contrôle de NEXT_PUBLIC_API_URL pour les scripts de construction : `https://`, ou `http://` seulement
-// pour 127.0.0.1 ou localhost (développement). Toute autre adresse arrête la construction (code 1).
-export function exigerAdresseApi() {
-  const adresse = process.env.NEXT_PUBLIC_API_URL ?? "";
-  let valide = false;
+// Adresse de l'API pour les scripts de construction : celle de la variante (VARIANTE, défaut local). Elle doit être en
+// `https://`, ou en `http://` seulement pour 127.0.0.1 ou localhost (développement). Sinon la construction s'arrête (code 1).
+import { lireVariante } from "./variante.mjs";
+
+/** Vrai si l'adresse est en https, ou en http sur 127.0.0.1 ou localhost. */
+export function adresseApiValide(adresse) {
   try {
     const url = new URL(adresse);
-    valide =
-      url.protocol === "https:" ||
-      (url.protocol === "http:" && (url.hostname === "127.0.0.1" || url.hostname === "localhost"));
+    return url.protocol === "https:" || (url.protocol === "http:" && (url.hostname === "127.0.0.1" || url.hostname === "localhost"));
   } catch {
-    valide = false;
+    return false;
   }
-  if (!valide) {
-    console.error(
-      "Indiquez NEXT_PUBLIC_API_URL : l'adresse de l'API que cette caisse doit appeler (https://, ou http:// seulement pour 127.0.0.1 ou localhost).",
-    );
+}
+
+/** Variante choisie et son adresse d'API ; arrête le script au moindre défaut. */
+export function exigerVariante() {
+  let variante;
+  try {
+    variante = lireVariante();
+  } catch (erreur) {
+    console.error(erreur instanceof Error ? erreur.message : String(erreur));
     process.exit(1);
   }
-  return adresse;
+  if (!adresseApiValide(variante.apiUrl)) {
+    console.error("L'adresse de l'API doit être en https://, ou en http:// seulement pour 127.0.0.1 ou localhost.");
+    process.exit(1);
+  }
+  return variante;
+}
+
+export function exigerAdresseApi() {
+  return exigerVariante().apiUrl;
 }

@@ -45,7 +45,7 @@ Dans le menu, ouvrez **Ce poste**. Choisissez votre imprimante et la taille du t
 
 **Ne désinstallez pas le programme, et ne formatez pas l'ordinateur, s'il reste des ventes à envoyer.** Le bandeau en haut de l'écran indique combien de ventes attendent. Attendez qu'il n'y en ait plus.
 
-Si vous désinstallez le programme, les ventes et les réglages de ce poste **restent sur l'ordinateur**, dans le **dossier des données** : `%APPDATA%\MedConnecte Caisse` (par exemple `C:\Users\VotreNom\AppData\Roaming\MedConnecte Caisse`). Il contient la base des ventes et du stock, le fichier `appareil.json` (identité du poste), le journal `journal.log` et le fichier `cle-base.bin` (clé qui protège la base). Pour l'ouvrir : dans le programme, page **Ce poste**, ligne « Dossier des données », bouton **Ouvrir le dossier** ; ou touche Windows + R, tapez `%APPDATA%\MedConnecte Caisse`, puis Entrée. Ne le supprimez pas à la main, et pensez à le sauvegarder.
+Si vous désinstallez le programme, les ventes et les réglages de ce poste **restent sur l'ordinateur**, dans le **dossier des données** : `%APPDATA%\MedConnecte Caisse Prod` (par exemple `C:\Users\VotreNom\AppData\Roaming\MedConnecte Caisse Prod`). Il contient la base des ventes et du stock, le fichier `appareil.json` (identité du poste), le journal `journal.log` et le fichier `cle-base.bin` (clé qui protège la base). Pour l'ouvrir : dans le programme, page **Ce poste**, ligne « Dossier des données », bouton **Ouvrir le dossier** ; ou touche Windows + R, tapez `%APPDATA%\MedConnecte Caisse Prod`, puis Entrée. Ne le supprimez pas à la main, et pensez à le sauvegarder.
 
 Les mises à jour peuvent demander de fermer la caisse : fermez-la, laissez partir les ventes, puis quittez le programme.
 

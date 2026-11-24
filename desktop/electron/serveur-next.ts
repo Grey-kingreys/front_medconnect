@@ -4,7 +4,9 @@ import http from "node:http";
 import net from "node:net";
 import path from "node:path";
 
-export const PORTS_POSSIBLES = [47613, 47614, 47615];
+// Premier port figé au build, propre à la variante (local 47613, dev 47623, prod 47633) : les variantes se lancent ensemble.
+const PORT_BASE = Number(process.env.MC_PORT_BASE ?? "47613");
+export const PORTS_POSSIBLES = [PORT_BASE, PORT_BASE + 1, PORT_BASE + 2];
 const ADRESSE = "127.0.0.1";
 const DELAI_MAX_MS = 45_000;
 const VERIFICATION_TARDIVE_MS = 1500;
