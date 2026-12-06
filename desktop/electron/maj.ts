@@ -48,7 +48,7 @@ export function creerServiceMaj(deps: {
     autoUpdater.autoDownload = true;
     autoUpdater.autoInstallOnAppQuit = false;
     autoUpdater.allowDowngrade = false;
-    autoUpdater.setFeedURL({ provider: "generic", url: deps.adresse });
+    autoUpdater.setFeedURL({ provider: "generic", url: deps.adresse, channel: process.env.MC_CANAL_MAJ || undefined });
     autoUpdater.on("update-downloaded", (info) => {
       prete = info.version;
       deps.journal(`maj: version ${info.version} téléchargée`);

@@ -12,7 +12,10 @@
     "demarrer": "node scripts/construire-electron.mjs --sans-bytecode && electron .",
     "empaqueter": "node scripts/empaqueter.mjs",
     "controler": "node scripts/controler-sortie.mjs",
-    "dist": "npm run construire:front && npm run construire && npm run empaqueter && npm run controler",
+    "dist": "node scripts/dist.mjs",
+    "dist:local": "node scripts/dist.mjs local",
+    "dist:dev": "node scripts/dist.mjs dev",
+    "dist:prod": "node scripts/dist.mjs prod",
     "test": "vitest run",
     "types": "tsc --noEmit"
   },

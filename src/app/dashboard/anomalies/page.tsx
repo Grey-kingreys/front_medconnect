@@ -32,7 +32,7 @@ const FILTRES_TYPE: { type: TypeAnomalie; libelle: string }[] = [
   { type: "STOCK_NEGATIF", libelle: "Vente sans stock" },
   { type: "ECART_INVENTAIRE", libelle: "Écart d'inventaire" },
   { type: "CONDITIONNEMENT_CONCURRENT", libelle: "Deux boîtes entamées du même lot" },
-  { type: "REMONTEE_APRES_CLOTURE", libelle: "Vente remontée après la clôture" },
+  { type: "REMONTEE_APRES_CLOTURE", libelle: "Opération remontée après la clôture" },
   { type: "ECART_CAISSE", libelle: "Écart de caisse" },
   { type: "FOND_NON_COMPTE", libelle: "Fond de caisse non compté" },
   { type: "PLAGE_EPUISEE", libelle: "Numéros de tickets épuisés" },
@@ -56,13 +56,25 @@ const BOUTON_PAGE = ui.bouton.discret;
 type Etat = { statut: "chargement" } | { statut: "pret"; donnees: PageAnomalies } | { statut: "erreur"; message: string };
 
 /** Libellé de l'anomalie : un seul par type connu (le même que le filtre), sinon celui du serveur pour un type inconnu. */
-const titreAnomalie = (a: Anomalie) =>
-  FILTRES_TYPE.find((f) => f.type === a.type)?.libelle ?? (a.libelle.trim() !== "" ? a.libelle : "Anomalie");
+const titreAnomalie = (a: Anomalie) => {
+  if (a.type === "REMONTEE_APRES_CLOTURE") {
+    const raison = typeof a.details?.raison === "string" ? a.details.raison : "";
+    if (a.pieceType === "RemboursementCredit" || raison.startsWith("REMBOURSEMENT_CREDIT_")) return "Remboursement remonté après la clôture";
+    if (a.pieceType === "SessionCaisse" || raison === "CAISSE_FERMEE_APRES_CLOTURE") return "Caisse fermée après la clôture";
+    return "Vente remontée après la clôture";
+  }
+  return FILTRES_TYPE.find((f) => f.type === a.type)?.libelle ?? (a.libelle.trim() !== "" ? a.libelle : "Anomalie");
+};
 
-/** Somme à rapprocher à la main : `details.total` (vente remontée) ou `montantEncaisse` (caisse fermée après la clôture). */
+/** Somme à rapprocher à la main : `montantEncaisse` (caisse fermée après la clôture), `montant` (remboursement de crédit) ou `total` (vente remontée). */
 function montantAnomalie(a: Anomalie): number | null {
   if (a.type !== "REMONTEE_APRES_CLOTURE") return null;
-  const brut = typeof a.details?.montantEncaisse === "number" ? a.details.montantEncaisse : a.details?.total;
+  const brut =
+    typeof a.details?.montantEncaisse === "number"
+      ? a.details.montantEncaisse
+      : typeof a.details?.montant === "number"
+        ? a.details.montant
+        : a.details?.total;
   return typeof brut === "number" && Number.isFinite(brut) ? brut : null;
 }
 

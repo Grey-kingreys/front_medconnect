@@ -15,17 +15,23 @@ npm run preparer
 
 `NEXT_PUBLIC_API_URL=<adresse de l'API> npm run construire:front`, puis `NEXT_PUBLIC_API_URL=<adresse de l'API> npm run demarrer`. La même variable est figée dans le processus principal par `npm run construire` (synchronisation), jamais lue d'un fichier. `npm run demarrer` construit un fichier lisible (pas de bytecode).
 
-La base du poste est `caisse.sqlite` dans le dossier de données de l'application (`%APPDATA%/MedConnecte Caisse`), à côté de `appareil.json` (identifiant du poste). Une base illisible n'est jamais supprimée : elle est renommée en `caisse-illisible-<date>.sqlite` si le vendeur choisit de repartir d'une base vide.
+La base du poste est `caisse.sqlite` dans le dossier de données de l'application (`%APPDATA%/MedConnecte Caisse Prod`, `... Dev` ou `... Local` selon la variante du paquet ; en développement, `%APPDATA%/MedConnecte Caisse`), à côté de `appareil.json` (identifiant du poste). Une base illisible n'est jamais supprimée : elle est renommée en `caisse-illisible-<date>.sqlite` si le vendeur choisit de repartir d'une base vide.
 
 ## Produire l'installateur (`.exe`)
 
-```
-NEXT_PUBLIC_API_URL=<adresse de l'API> npm run dist
-```
+Trois variantes, installables en même temps sur le même PC (`npm run dist:local`, `dist:dev`, `dist:prod` ; `npm run dist` = variable `VARIANTE`, défaut `local`) :
 
-Le fichier sort dans `desktop/sortie/MedConnecte Caisse Setup <version>.exe` (assistant d'installation en français : accueil, conditions d'utilisation `build/conditions-utilisation.txt`, installation pour moi seulement ou pour tous les utilisateurs avec élévation, choix du dossier, raccourcis, case « Lancer MedConnecte Caisse » ; non signé). Les données du poste sont conservées à la désinstallation (`deleteAppDataOnUninstall: false`). `npm run dist` enchaîne : construction du front, du processus principal (bytecode), empaquetage, puis `scripts/controler-sortie.mjs` (code 1 au moindre problème).
+| Variante | API figée | Nom (Applications installées, raccourcis, données) | Installateur dans `sortie/` | Ports du serveur local |
+|---|---|---|---|---|
+| `local` | `http://127.0.0.1:3101` (autre API locale : `NEXT_PUBLIC_API_URL`) | MedConnecte Caisse (local) | `MedConnecte Caisse Local Setup <version>.exe` | 47613 à 47615 |
+| `dev` | `https://back-medconnect.onrender.com` | MedConnecte Caisse (dev) | `MedConnecte Caisse Dev Setup <version>.exe` | 47623 à 47625 |
+| `prod` | `https://api.medconnecte.com` | MedConnecte Caisse | `MedConnecte Caisse Setup <version>.exe` | 47633 à 47635 |
 
-- **`NEXT_PUBLIC_API_URL`** : adresse de l'API que la caisse appellera, figée à la construction (`https://` en production, `http://127.0.0.1:<port>` ou `http://localhost:<port>` seulement pour le développement). Elle est affichée, adresse seule, dans la page « Ce poste » du programme installé. Pour l'API locale de développement : `http://127.0.0.1:3101`. Elle doit être autorisée côté API par `DESKTOP_ORIGINS`.
+Chaque variante a son `appId`, son dossier de données (`%APPDATA%/MedConnecte Caisse Local|Dev|Prod`, fixé dans `electron/main.ts` ; jamais l'ancien `MedConnecte Caisse` ; base SQLite jamais partagée), ses ports et son canal de mise à jour (`latest.yml` pour prod, `dev.yml`, `local.yml`). Le choix et les valeurs sont dans `scripts/variante.mjs`. `controler-sortie.mjs` vérifie l'adresse d'API de la variante et, pour `prod`, l'absence de toute trace des autres. Garde-fou : l'adresse d'API est enregistrée dans la base du poste à la première ouverture (`coeur/environnement.ts`) ; une base qui porte une autre adresse n'est jamais synchronisée, un message en français s'affiche et l'application s'arrête. L'API doit autoriser les trois origines de la variante dans `DESKTOP_ORIGINS` (liste ci-dessus : `http://127.0.0.1:<port>`).
+
+Le fichier sort dans `desktop/sortie/` (nom du tableau ci-dessus) (assistant d'installation en français : accueil, conditions d'utilisation `build/conditions-utilisation.txt`, installation pour moi seulement ou pour tous les utilisateurs avec élévation, choix du dossier, raccourcis, cases « Lancer MedConnecte Caisse » puis « Créer un raccourci sur le bureau » (cochée par défaut, `build/installer.nsh` ; la désinstallation retire ce raccourci) ; non signé). Les données du poste sont conservées à la désinstallation (`deleteAppDataOnUninstall: false`). `npm run dist` enchaîne : construction du front, du processus principal (bytecode), empaquetage, puis `scripts/controler-sortie.mjs` (code 1 au moindre problème).
+
+- **`NEXT_PUBLIC_API_URL`** (variante `local` seulement ; ignorée sinon, refusée si elle diffère) : adresse de l'API que la caisse appellera, figée à la construction (`https://` en production, `http://127.0.0.1:<port>` ou `http://localhost:<port>` seulement pour le développement). Elle est affichée, adresse seule, dans la page « Ce poste » du programme installé. Pour l'API locale de développement : `http://127.0.0.1:3101`. Elle doit être autorisée côté API par `DESKTOP_ORIGINS`.
 - **`MC_MAJ_URL`** (facultative) : dossier de mises à jour (`https://`, ou `http://127.0.0.1` pour une preuve sur ce poste). Absente : aucune vérification, aucune erreur à l'écran, la page « Ce poste » annonce des mises à jour manuelles. Présente : l'empaquetage produit aussi `latest.yml`, à déposer avec le nouvel installateur.
 - **`MC_VERSION_PAQUET`** (facultative, `1.2.3`) : remplace la version du paquet sans toucher à `package.json` (preuve de mise à jour).
 - Options de `npm run empaqueter -- <options>` transmises à electron-builder (`--dir` : dossier seul, `-c.directories.output=<dossier>`).

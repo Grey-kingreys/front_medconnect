@@ -35,7 +35,7 @@ import {
   type CorpsRemboursementLocal,
   type OptionsListeCredits,
 } from "./credit_locale";
-import { importDejaMisDeCote, listerImportsDifferesLocaux, mettreImportDeCoteLocal, rangerImportsDifferesPhoto } from "./import_differe_locale";
+import { importDejaMisDeCote, listerImportsDifferesLocaux, mettreImportDeCoteLocal, purgerContenusImportsFinaux, rangerImportsDifferesPhoto } from "./import_differe_locale";
 import { enregistrerInventaireLocal, listerInventairesLocaux, lireInventaireLocal } from "./inventaire_locale";
 import {
   creerFicheLocale,
@@ -565,7 +565,14 @@ export class CoeurCaisse {
           [r.statut, r.code ?? null, r.message ?? null, r.evenementId],
         );
       }
+      // État final atteint : le contenu d'un import Excel mis de côté n'a plus d'usage (même transaction).
+      if (resultats.some((r) => r.statut === "ENVOYE" || r.statut === "REJETE")) purgerContenusImportsFinaux(this.ctx);
     });
+  }
+
+  /** Au démarrage : vide le contenu des imports Excel déjà à un état final (laissés par une version antérieure). */
+  purgerImportsFinaux(): number {
+    return purgerContenusImportsFinaux(this.ctx);
   }
 
   /** Mémorise l'identifiant de la plage demandée (rejoué tel quel après une réponse perdue), ou l'efface. */

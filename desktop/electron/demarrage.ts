@@ -17,7 +17,7 @@ import { ClePerdue, CleIllisible, CoffreIndisponible, obtenirCle } from "./cle_b
 import { coffreElectron } from "./coffre_electron";
 import { chiffrerBaseEnClair, estEnClair, examinerFichier, ouvrirStockage } from "../coeur/stockage_sqlite";
 
-const TITRE = "MedConnecte Caisse";
+const TITRE = process.env.MC_NOM_APP || "MedConnecte Caisse";
 const MESSAGE_OUVERTURE_IMPOSSIBLE =
   "La base de la caisse n'a pas pu être ouverte. Elle n'a pas été modifiée. Redémarrez l'ordinateur ou appelez le support.";
 
@@ -149,6 +149,12 @@ export async function ouvrirCaisse(options: { sansInterface: boolean }): Promise
   }
 
   const coeur = new CoeurCaisse(stockage, { horloge: () => new Date(), genererId: () => randomUUID() });
+  try {
+    coeur.purgerImportsFinaux();
+  } catch (erreur) {
+    // La purge ne doit jamais empêcher le démarrage.
+    journalFichier(`purge des imports finaux impossible : ${messageLisible(erreur)}`);
+  }
   try {
     const dansBase = coeur.appareilIdConnu();
     const retenu = fixerAppareil(coeur, dossier, (message) => {

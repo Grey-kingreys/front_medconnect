@@ -18,7 +18,7 @@ function situation(i: ImportDiffere): string {
     case "ENVOYE":
       return "Envoyé au serveur, résultat bientôt ici";
     case "REFUSE":
-      return i.message ?? "Fichier refusé : rien n'a été importé.";
+      return `${i.message ?? "Fichier refusé : rien n'a été importé."} Corrigez le fichier puis importez-le de nouveau.`;
     default: {
       const r = i.resultat;
       if (!r) return "Importé";

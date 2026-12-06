@@ -119,4 +119,48 @@ describe("import Excel mis de côté hors ligne", () => {
     c.appliquerPhotographie(photo([]), null, null);
     expect(c.listerImportsDifferes()).toHaveLength(20);
   });
+
+  describe("purge du contenu après état final", () => {
+    const contenu = (s: ReturnType<typeof coeurPret>["s"]) => evenements(s).map((e) => (e.corps as { contenuBase64: string }).contenuBase64);
+
+    it("contenu conservé tant que l'événement attend, vidé à l'état final, liste toujours lisible", () => {
+      const { s, c } = coeurPret();
+      c.mettreImportDeCote(corps(1), VENDEUR);
+      c.mettreImportDeCote(corps(2, { nomFichier: "b.xlsx" }), VENDEUR);
+      c.mettreImportDeCote(corps(3, { nomFichier: "c.xlsx" }), VENDEUR);
+      c.mettreImportDeCote(corps(4, { nomFichier: "d.xlsx" }), VENDEUR);
+      const [e1, e2, e3] = evenements(s);
+      c.appliquerResultats([{ evenementId: e3.evenementId, statut: "EN_ATTENTE" }]);
+      expect(contenu(s).every((x) => x === base64(300))).toBe(true);
+
+      c.appliquerResultats([
+        { evenementId: e1.evenementId, statut: "ENVOYE" },
+        { evenementId: e2.evenementId, statut: "REJETE", code: "FICHIER_INVALIDE", message: "Illisible." },
+      ]);
+      expect(contenu(s)).toEqual(["", "", base64(300), base64(300)]);
+      const e = evenements(s)[0].corps as Record<string, unknown>;
+      expect(e).toMatchObject({ id: ID(1), mode: "livraison", nomFichier: "livraison.xlsx", contenuBase64: "" });
+
+      const liste = c.listerImportsDifferes();
+      expect(liste.map((i) => [i.id, i.statut, i.nomFichier])).toEqual([
+        [ID(4), "EN_ATTENTE", "d.xlsx"],
+        [ID(3), "ENVOYE", "c.xlsx"],
+        [ID(2), "REFUSE", "b.xlsx"],
+        [ID(1), "ENVOYE", "livraison.xlsx"],
+      ]);
+      expect(c.listerImportsDifferes().find((i) => i.id === ID(2))?.message).toBe("Illisible.");
+    });
+
+    it("la purge au démarrage vide les événements déjà finaux et épargne ceux à envoyer ou en attente", () => {
+      const { s, c } = coeurPret();
+      for (const n of [1, 2, 3]) c.mettreImportDeCote(corps(n), VENDEUR);
+      const [e1, e2] = evenements(s);
+      s.executer("UPDATE evenements SET statut = 'ENVOYE' WHERE evenementId = ?", [e1.evenementId]);
+      s.executer("UPDATE evenements SET statut = 'EN_ATTENTE' WHERE evenementId = ?", [e2.evenementId]);
+      expect(c.purgerImportsFinaux()).toBe(1);
+      expect(contenu(s)).toEqual(["", base64(300), base64(300)]);
+      expect(c.purgerImportsFinaux()).toBe(0);
+      expect(c.evenementsAEnvoyer(10)).toHaveLength(1);
+    });
+  });
 });

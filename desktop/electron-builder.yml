@@ -1,7 +1,8 @@
+# Valeurs par défaut = variante local ; `scripts/empaqueter.mjs` les remplace selon VARIANTE (local, dev, prod).
 # Installateur Windows avec assistant (PD06) : par utilisateur ou pour tous, au choix. L'adresse de mise à jour (`publish`) n'est pas ici :
 # `scripts/empaqueter.mjs` l'ajoute seulement si MC_MAJ_URL est donnée (sinon, mises à jour manuelles).
-appId: com.medconnecte.caisse
-productName: MedConnecte Caisse
+appId: com.medconnecte.caisse.local
+productName: MedConnecte Caisse (local)
 directories:
   output: sortie
 electronDist: node_modules/electron/dist
@@ -42,10 +43,13 @@ nsis:
     - fr_FR
   # Une seule langue (le français) : electron-builder ignore installerLanguages si cette option est fausse.
   multiLanguageInstaller: true
-  createDesktopShortcut: always
+  # Raccourci du bureau : jamais créé par le modèle ; la case de la page de fin (build/installer.nsh) le crée, et la
+  # désinstallation le retire (même fichier).
+  createDesktopShortcut: false
   createStartMenuShortcut: true
-  shortcutName: MedConnecte Caisse
+  shortcutName: MedConnecte Caisse (local)
   runAfterFinish: true
-  uninstallDisplayName: MedConnecte Caisse
+  uninstallDisplayName: MedConnecte Caisse (local)
+  artifactName: MedConnecte Caisse Local Setup ${version}.${ext}
   # Les données du poste (base SQLite, appareil.json, journal.log) restent après la désinstallation.
   deleteAppDataOnUninstall: false
