@@ -24,14 +24,16 @@ export default function LoginPage() {
     if (motif) setMotifDeconnexion(motif);
   }, []);
 
-  // Application desktop seulement : avertit quand il n'y a pas d'internet (le web n'a pas de pont)
+  // Application desktop seulement : avertit quand il n'y a pas d'internet (le web n'a pas de pont).
+  // `horsLigne` et non `!enLigne` : sans utilisateur connecté, le moteur reste en démarrage ou non enregistré
+  // (jamais EN_LIGNE) alors que le serveur répond ; seul un contact échoué pose HORS_LIGNE.
   const [horsLigneDesktop, setHorsLigneDesktop] = useState(false);
   useEffect(() => {
     const pont = pontDesktop();
     if (!pont) return;
     let actif = true;
-    pont.etat().then((e) => actif && setHorsLigneDesktop(!e.enLigne)).catch(() => {});
-    const retirer = pont.surEtat((e) => setHorsLigneDesktop(!e.enLigne));
+    pont.etat().then((e) => actif && setHorsLigneDesktop(e.horsLigne)).catch(() => {});
+    const retirer = pont.surEtat((e) => setHorsLigneDesktop(e.horsLigne));
     return () => {
       actif = false;
       retirer();
