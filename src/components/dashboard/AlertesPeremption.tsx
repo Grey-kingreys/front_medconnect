@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Ban, CalendarClock } from "lucide-react";
 import { ApiError } from "@/lib/api_auth";
 import { getAlertesPeremption, type AlertesPeremption as Alertes, type GroupeAlerte, type LotAlerte } from "@/lib/api_pilotage";
+import { etatPosteAttendu, horsLigneSurPoste, useEtatPoste } from "@/lib/caisse/etat_poste";
 import { afficherDatePeremption } from "@/lib/date_peremption";
 import { formaterGNF } from "@/lib/format_gnf";
 import { aCoutTransmis } from "@/lib/marge_affichage";
@@ -62,9 +63,13 @@ export default function AlertesPeremption({ structureId }: { structureId: string
   const titreId = useId();
   const [etat, setEtat] = useState<Etat>({ statut: "chargement" });
   const [essai, setEssai] = useState(0);
+  const poste = useEtatPoste();
+  const horsLigne = horsLigneSurPoste(poste);
+  const etatAttendu = etatPosteAttendu(poste);
 
   useEffect(() => {
-    if (!structureId) return;
+    // Le calcul des péremptions est fait par le serveur : rien n'est demandé hors ligne ni avant de connaître l'état du poste.
+    if (!structureId || horsLigne || etatAttendu) return;
     let actif = true;
     getAlertesPeremption(structureId)
       .then((res) => {
@@ -77,10 +82,10 @@ export default function AlertesPeremption({ structureId }: { structureId: string
     return () => {
       actif = false;
     };
-  }, [structureId, essai]);
+  }, [structureId, essai, horsLigne, etatAttendu]);
 
   const courant: Etat = !structureId ? { statut: "erreur" } : etat;
-  if (courant.statut === "masque") return null;
+  if (courant.statut === "masque" || horsLigne) return null;
 
   const reessayer = () => {
     setEtat({ statut: "chargement" });

@@ -42,11 +42,11 @@ describe("hors ligne sur le poste", () => {
 });
 
 describe("pages permises hors ligne", () => {
-  it("garde la vente, la caisse, les ventes, le stock et leurs sous-pages, le poste et le profil", () => {
-    for (const chemin of ["/dashboard/vente", "/dashboard/caisse", "/dashboard/ventes/abc/recu", "/dashboard/stock", "/dashboard/anomalies", "/dashboard/receptions", "/dashboard/receptions/nouvelle", "/dashboard/receptions/r1", "/dashboard/credits", "/dashboard/credits/nouveau", "/dashboard/credits/c1", "/dashboard/poste", "/dashboard/profil"]) {
+  it("garde l'accueil (correspondance exacte), la vente, la caisse, les ventes, le stock et leurs sous-pages, le poste et le profil", () => {
+    for (const chemin of ["/dashboard/vente", "/dashboard/caisse", "/dashboard/ventes/abc/recu", "/dashboard/stock", "/dashboard/anomalies", "/dashboard/receptions", "/dashboard/receptions/nouvelle", "/dashboard/receptions/r1", "/dashboard/credits", "/dashboard/credits/nouveau", "/dashboard/credits/c1", "/dashboard/poste", "/dashboard/profil", "/dashboard"]) {
       expect(routeHorsLigneAutorisee(chemin)).toBe(true);
     }
-    for (const chemin of ["/dashboard", "/dashboard/stockx", "/dashboard/inventaires", "/dashboard/ventesx", "/dashboard/creditsx"]) {
+    for (const chemin of ["/dashboard/ordonnances", "/dashboard/membres", "/dashboard/structure", "/dashboard/stockx", "/dashboard/inventaires", "/dashboard/ventesx", "/dashboard/creditsx"]) {
       expect(routeHorsLigneAutorisee(chemin)).toBe(false);
     }
   });

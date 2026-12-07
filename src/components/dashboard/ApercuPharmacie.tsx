@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { getMyStock } from "@/lib/api_pharmacie";
 import { getMyStructure } from "@/lib/api_structure";
+import { etatPosteAttendu, horsLigneSurPoste, useEtatPoste } from "@/lib/caisse/etat_poste";
+import { sourcePharmacie } from "@/lib/caisse/source_pharmacie_active";
 import { ApiError } from "@/lib/api_auth";
 import { formaterGNF } from "@/lib/format_gnf";
 import {
@@ -135,16 +137,23 @@ export default function ApercuPharmacie({
   const [essaiStock, setEssaiStock] = useState(0);
   const [etatEquipe, setEtatEquipe] = useState<EtatEquipe>({ statut: "chargement" });
   const [essaiEquipe, setEssaiEquipe] = useState(0);
+  const poste = useEtatPoste();
+  const horsLigne = horsLigneSurPoste(poste);
+  const etatAttendu = etatPosteAttendu(poste);
 
   useEffect(() => {
-    if (!peutVoirStock || !structureId) return;
+    // Poste desktop : rien ne se lit avant de savoir si le poste est en ligne ; hors ligne, le stock vient du poste.
+    if (!peutVoirStock || !structureId || etatAttendu) return;
     let actif = true;
-    getMyStock(structureId)
-      .then((res) => {
+    const lecture = horsLigne
+      ? sourcePharmacie().chargerStockInfo(structureId)
+      : getMyStock(structureId).then((res) => res.data);
+    lecture
+      .then((info) => {
         if (actif) {
           setEtatStock({
             statut: "pret",
-            apercu: calculerApercuStock(res.data.stocks ?? [], maintenant ?? new Date()),
+            apercu: calculerApercuStock(info.stocks ?? [], maintenant ?? new Date()),
           });
         }
       })
@@ -157,10 +166,13 @@ export default function ApercuPharmacie({
     };
     // La date de référence ne sert qu'aux tests : elle ne doit pas relancer le chargement
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [structureId, peutVoirStock, essaiStock]);
+  }, [structureId, peutVoirStock, essaiStock, horsLigne, etatAttendu]);
+
+  // L'équipe n'existe pas sur le poste : hors ligne, la carte est absente et rien n'est demandé.
+  const equipeLue = peutVoirEquipe && !horsLigne;
 
   useEffect(() => {
-    if (!peutVoirEquipe) return;
+    if (!equipeLue || etatAttendu) return;
     let actif = true;
     getMyStructure()
       .then((res) => {
@@ -173,7 +185,7 @@ export default function ApercuPharmacie({
     return () => {
       actif = false;
     };
-  }, [peutVoirEquipe, essaiEquipe]);
+  }, [equipeLue, essaiEquipe, etatAttendu]);
 
   const reessayerStock = () => {
     setEtatStock({ statut: "chargement" });
@@ -185,7 +197,7 @@ export default function ApercuPharmacie({
   };
 
   const stock: EtatStock = !peutVoirStock ? { statut: "sansAcces" } : !structureId ? { statut: "erreur" } : etatStock;
-  const equipeVisible = peutVoirEquipe && etatEquipe.statut !== "masque";
+  const equipeVisible = equipeLue && etatEquipe.statut !== "masque";
 
   const carteEquipe = equipeVisible ? (
     <Carte libelle="Membres de l'équipe" icone={Users} couleur="text-secondary-600 dark:text-secondary-400">
@@ -217,7 +229,7 @@ export default function ApercuPharmacie({
     </h2>
   );
 
-  const occupe = stock.statut === "chargement" || (peutVoirEquipe && etatEquipe.statut === "chargement");
+  const occupe = stock.statut === "chargement" || (equipeLue && etatEquipe.statut === "chargement");
 
   let cartes: ReactNode = null;
   let suite: ReactNode = null;
@@ -250,6 +262,8 @@ export default function ApercuPharmacie({
     );
   } else if (stock.statut === "pret") {
     const a = stock.apercu;
+    // Hors ligne, une valeur à 0 faute de prix sur le poste serait fausse : la carte est retirée.
+    const valeurConnue = !(horsLigne && a.valeur === 0 && a.sansPrix > 0);
     if (a.total > 0) {
       cartes = (
         <>
@@ -293,19 +307,21 @@ export default function ApercuPharmacie({
           >
             <Valeur>{nombre(a.perimes)}</Valeur>
           </Carte>
-          <Carte
-            libelle={LIBELLES_STOCK.valeur}
-            icone={Wallet}
-            couleur="text-emerald-600 dark:text-emerald-400"
-            className="sm:col-span-2"
-            sousTexte={
-              a.sansPrix > 0
-                ? `Quantité × prix, hors médicaments périmés. ${pluriel(a.sansPrix, "médicament sans prix n'est pas compté", "médicaments sans prix ne sont pas comptés")}.`
-                : "Quantité × prix, hors médicaments périmés."
-            }
-          >
-            <Valeur>{formaterGNF(a.valeur)}</Valeur>
-          </Carte>
+          {valeurConnue && (
+            <Carte
+              libelle={LIBELLES_STOCK.valeur}
+              icone={Wallet}
+              couleur="text-emerald-600 dark:text-emerald-400"
+              className="sm:col-span-2"
+              sousTexte={
+                a.sansPrix > 0
+                  ? `Quantité × prix, hors médicaments périmés. ${pluriel(a.sansPrix, "médicament sans prix n'est pas compté", "médicaments sans prix ne sont pas comptés")}.`
+                  : "Quantité × prix, hors médicaments périmés."
+              }
+            >
+              <Valeur>{formaterGNF(a.valeur)}</Valeur>
+            </Carte>
+          )}
           {carteEquipe}
         </>
       );

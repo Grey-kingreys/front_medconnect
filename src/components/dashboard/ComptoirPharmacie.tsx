@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowRight, ClipboardList, Receipt, ShoppingCart, Wallet } from "lucide-react";
 import { ApiError } from "@/lib/api_auth";
 import { listerVentes } from "@/lib/api_ventes";
+import { etatPosteAttendu, horsLigneSurPoste, useEtatPoste } from "@/lib/caisse/etat_poste";
+import { sourceCaisse } from "@/lib/caisse/source_active";
 import { formaterGNF } from "@/lib/format_gnf";
 import { resumerMesVentes, type ResumeMesVentes } from "@/lib/ventes_tableau_de_bord";
 import ApercuPharmacie, { Carte, Chargement, Valeur, pluriel } from "./ApercuPharmacie";
@@ -59,11 +61,16 @@ export default function ComptoirPharmacie({
   const [etatVentes, setEtatVentes] = useState<EtatVentes>({ statut: "chargement" });
   const [essai, setEssai] = useState(0);
   const { peutVoirVentes } = droits;
+  const poste = useEtatPoste();
+  const horsLigne = horsLigneSurPoste(poste);
+  const etatAttendu = etatPosteAttendu(poste);
 
   useEffect(() => {
-    if (!peutVoirVentes || !structureId) return;
+    // Poste desktop : rien ne se lit avant de savoir si le poste est en ligne ; hors ligne, les ventes viennent du poste.
+    if (!peutVoirVentes || !structureId || etatAttendu) return;
     let actif = true;
-    listerVentes(structureId)
+    const lecture = horsLigne ? sourceCaisse().listerVentes(structureId, {}) : listerVentes(structureId);
+    lecture
       .then((res) => {
         if (actif) setEtatVentes({ statut: "pret", resume: resumerMesVentes(res.data, utilisateurId) });
       })
@@ -74,7 +81,7 @@ export default function ComptoirPharmacie({
     return () => {
       actif = false;
     };
-  }, [structureId, utilisateurId, peutVoirVentes, essai]);
+  }, [structureId, utilisateurId, peutVoirVentes, essai, horsLigne, etatAttendu]);
 
   const reessayer = () => {
     setEtatVentes({ statut: "chargement" });

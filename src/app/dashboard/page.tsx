@@ -14,6 +14,8 @@ import {
 import Link from "next/link";
 import { ApiError } from "@/lib/api_auth";
 import { lireContexteAcces } from "@/lib/acces";
+import { horsLigneSurPoste, useEtatPoste } from "@/lib/caisse/etat_poste";
+import { routeHorsLigneAutorisee } from "@/lib/caisse/routes_hors_ligne";
 import {
   cartesCompteurs,
   estRouteAutorisee,
@@ -31,6 +33,8 @@ import ComptoirPharmacie, { liensComptoir, type DroitsComptoir } from "@/compone
 // Graphiques « Analyses et Tendances » : données fictives codées en dur dans DashboardCharts.
 // Masqués tant qu'aucune route du back ne fournit de vraies séries (ne jamais montrer de chiffres inventés).
 const SHOW_CHARTS = false;
+
+const MENTION_HORS_LIGNE = "Hors connexion : ces chiffres sont ceux de ce poste.";
 
 // ─── Types ──────────────────────────────────────────────────────
 
@@ -140,6 +144,7 @@ function QuickActionsGrid({ actions }: { actions: Raccourci[] }) {
 export default function DashboardPage() {
   const { user, profile } = useAuth();
   const router = useRouter();
+  const horsLigne = horsLigneSurPoste(useEtatPoste());
 
   const [mounted, setMounted] = useState(false);
 
@@ -214,25 +219,30 @@ export default function DashboardPage() {
   if (!mounted || !user || !contexte) return <LoadingSpinner fullPage message="Vérification de l'accès..." />;
   if (user.role === "SUPER_ADMIN") return <LoadingSpinner fullPage message="Redirection vers l'espace Super Admin..." />;
 
+  // Hors ligne, une page que le poste refuse n'est pas proposée : ni lien, ni raccourci, ni carte qui la demande.
+  const ouverteHorsLigne = (chemin: string) => !horsLigne || routeHorsLigneAutorisee(chemin.split("?")[0]);
+  const routeAutorisee = (chemin: string) => estRouteAutorisee(chemin, contexte) && ouverteHorsLigne(chemin);
+
   // Même règle de droit que le raccourci « Importer le stock » et le bouton de la page du stock
   const peutImporter = contexte.permissions.has("reception:write") || contexte.permissions.has("inventaire:write");
   const droitsPilotage: DroitsPilotage = {
     peutImporter,
-    peutModifier: contexte.permissions.has("structure:write") && estRouteAutorisee("/dashboard/structure", contexte),
-    peutVoirEquipe: estRouteAutorisee("/dashboard/membres", contexte),
-    peutVoirVentes: estRouteAutorisee("/dashboard/ventes", contexte),
-    peutAnnuler: contexte.permissions.has("vente:annuler"),
-    peutVoirStock: estRouteAutorisee("/dashboard/stock", contexte),
-    peutVoirAnomalies: estRouteAutorisee("/dashboard/anomalies", contexte),
-    peutVoirMarge: contexte.permissions.has("marge:read"),
+    peutModifier: contexte.permissions.has("structure:write") && routeAutorisee("/dashboard/structure"),
+    peutVoirEquipe: routeAutorisee("/dashboard/membres"),
+    peutVoirVentes: routeAutorisee("/dashboard/ventes"),
+    // L'annulation demande une connexion : l'indication qui y mène disparaît hors ligne.
+    peutAnnuler: contexte.permissions.has("vente:annuler") && !horsLigne,
+    peutVoirStock: routeAutorisee("/dashboard/stock"),
+    peutVoirAnomalies: routeAutorisee("/dashboard/anomalies"),
+    peutVoirMarge: contexte.permissions.has("marge:read") && !horsLigne,
   };
   const droitsComptoir: DroitsComptoir = {
     peutImporter,
-    peutVendre: estRouteAutorisee("/dashboard/vente", contexte),
-    peutVoirVentes: estRouteAutorisee("/dashboard/ventes", contexte),
-    peutVoirOrdonnances: estRouteAutorisee("/dashboard/ordonnances", contexte),
-    peutVoirStock: estRouteAutorisee("/dashboard/stock", contexte),
-    peutVoirEquipe: estRouteAutorisee("/dashboard/membres", contexte),
+    peutVendre: routeAutorisee("/dashboard/vente"),
+    peutVoirVentes: routeAutorisee("/dashboard/ventes"),
+    peutVoirOrdonnances: routeAutorisee("/dashboard/ordonnances"),
+    peutVoirStock: routeAutorisee("/dashboard/stock"),
+    peutVoirEquipe: routeAutorisee("/dashboard/membres"),
   };
   const hrefsDeLaVue =
     vue === "pilotage"
@@ -240,7 +250,7 @@ export default function DashboardPage() {
       : vue === "comptoir"
         ? liensComptoir(droitsComptoir).map((l) => l.href)
         : [];
-  const quickActions = raccourcis(contexte).filter((a) => !hrefsDeLaVue.includes(a.href));
+  const quickActions = raccourcis(contexte).filter((a) => !hrefsDeLaVue.includes(a.href) && ouverteHorsLigne(a.href));
   const welcomeMessage =
     vue === "pilotage"
       ? "Suivez l'activité de votre pharmacie : ventes du jour, équipe et stock."
@@ -324,18 +334,33 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {vue === "pilotage" && <PilotagePharmacie structureId={user.structureId} droits={droitsPilotage} />}
+      {horsLigne && estPharmacie && (
+        <p role="status" className="text-sm text-slate-600 dark:text-slate-400">
+          {MENTION_HORS_LIGNE}
+        </p>
+      )}
+
+      {/* Le changement de source remet les vues à zéro : aucune donnée de l'ancienne source ne reste affichée. */}
+      {vue === "pilotage" && (
+        <PilotagePharmacie key={horsLigne ? "poste" : "reseau"} structureId={user.structureId} droits={droitsPilotage} />
+      )}
       {vue === "comptoir" && (
-        <ComptoirPharmacie structureId={user.structureId} utilisateurId={user.id} droits={droitsComptoir} />
+        <ComptoirPharmacie
+          key={horsLigne ? "poste" : "reseau"}
+          structureId={user.structureId}
+          utilisateurId={user.id}
+          droits={droitsComptoir}
+        />
       )}
       {vue === null && estPharmacie && (
         <ApercuPharmacie
+          key={horsLigne ? "poste" : "reseau"}
           structureId={user.structureId}
-          peutVoirStock={estRouteAutorisee("/dashboard/stock", contexte)}
-          peutVoirEquipe={estRouteAutorisee("/dashboard/membres", contexte)}
+          peutVoirStock={routeAutorisee("/dashboard/stock")}
+          peutVoirEquipe={routeAutorisee("/dashboard/membres")}
           peutImporter={peutImporter}
-          peutVendre={estRouteAutorisee("/dashboard/vente", contexte)}
-          peutVoirVentes={estRouteAutorisee("/dashboard/ventes", contexte)}
+          peutVendre={routeAutorisee("/dashboard/vente")}
+          peutVoirVentes={routeAutorisee("/dashboard/ventes")}
         />
       )}
 

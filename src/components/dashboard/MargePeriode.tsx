@@ -4,6 +4,7 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { AlertCircle, Percent, TrendingUp, Wallet } from "lucide-react";
 import { ApiError } from "@/lib/api_auth";
 import { getRapportMarge, type RapportMarge } from "@/lib/api_pilotage";
+import { etatPosteAttendu, horsLigneSurPoste, useEtatPoste } from "@/lib/caisse/etat_poste";
 import { afficherDatePeremption } from "@/lib/date_peremption";
 import { formaterGNF } from "@/lib/format_gnf";
 import { formaterTaux, tauxMarge } from "@/lib/marge_affichage";
@@ -52,9 +53,13 @@ export default function MargePeriode({ structureId }: { structureId: string | un
   const [refusLocal, setRefusLocal] = useState<string | null>(null);
   const [etat, setEtat] = useState<Etat>({ statut: "chargement" });
   const [essai, setEssai] = useState(0);
+  const poste = useEtatPoste();
+  const horsLigne = horsLigneSurPoste(poste);
+  const etatAttendu = etatPosteAttendu(poste);
 
   useEffect(() => {
-    if (!structureId) return;
+    // La marge est calculée par le serveur : rien n'est demandé hors ligne ni avant de connaître l'état du poste.
+    if (!structureId || horsLigne || etatAttendu) return;
     let actif = true;
     getRapportMarge(structureId, periode)
       .then((res) => {
@@ -69,10 +74,10 @@ export default function MargePeriode({ structureId }: { structureId: string | un
     return () => {
       actif = false;
     };
-  }, [structureId, periode, essai]);
+  }, [structureId, periode, essai, horsLigne, etatAttendu]);
 
   const courant: Etat = !structureId ? { statut: "erreur" } : etat;
-  if (courant.statut === "masque") return null;
+  if (courant.statut === "masque" || horsLigne) return null;
 
   const afficher = (e: FormEvent) => {
     e.preventDefault();
