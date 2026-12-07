@@ -7,6 +7,9 @@ import { ApiError } from "@/lib/api_auth";
 import { listerAnomalies } from "@/lib/api_pilotage";
 import { listerVentes } from "@/lib/api_ventes";
 import { getMyStructure } from "@/lib/api_structure";
+import { etatPosteAttendu, horsLigneSurPoste, useEtatPoste } from "@/lib/caisse/etat_poste";
+import { sourceCaisse } from "@/lib/caisse/source_active";
+import { sourcePharmacie } from "@/lib/caisse/source_pharmacie_active";
 import { formaterGNF } from "@/lib/format_gnf";
 import { resumerVentesDuJour, type ResumeVentesDuJour } from "@/lib/ventes_tableau_de_bord";
 import ApercuPharmacie, { Carte, Chargement, Valeur, pluriel } from "./ApercuPharmacie";
@@ -84,14 +87,24 @@ export default function PilotagePharmacie({
   const [essaiEquipe, setEssaiEquipe] = useState(0);
   const [etatAnomalies, setEtatAnomalies] = useState<EtatAnomalies>({ statut: "chargement" });
   const [essaiAnomalies, setEssaiAnomalies] = useState(0);
-  const { peutVoirVentes, peutVoirEquipe, peutVoirAnomalies } = droits;
+  const { peutVoirVentes, peutVoirAnomalies } = droits;
+  const poste = useEtatPoste();
+  const horsLigne = horsLigneSurPoste(poste);
+  const etatAttendu = etatPosteAttendu(poste);
+  // L'équipe n'existe pas sur le poste : hors ligne, la carte est absente et rien n'est demandé.
+  const peutVoirEquipe = droits.peutVoirEquipe && !horsLigne;
 
   useEffect(() => {
-    if (!peutVoirAnomalies || !structureId) return;
+    // Poste desktop : rien ne se lit avant de savoir si le poste est en ligne ; hors ligne, les chiffres viennent du poste.
+    if (!peutVoirAnomalies || !structureId || etatAttendu) return;
     let actif = true;
-    listerAnomalies(structureId)
+    const lecture = horsLigne ? sourcePharmacie().listerAnomalies(structureId, {}) : listerAnomalies(structureId);
+    lecture
       .then((res) => {
-        if (actif) setEtatAnomalies({ statut: "pret", ouvertes: res.data.ouvertes });
+        if (!actif) return;
+        // Un nombre absent n'est pas un zéro : la carte dit « Indisponible ».
+        const ouvertes = res.data.ouvertes;
+        setEtatAnomalies(typeof ouvertes === "number" ? { statut: "pret", ouvertes } : { statut: "erreur" });
       })
       .catch((err: unknown) => {
         if (!actif) return;
@@ -100,12 +113,13 @@ export default function PilotagePharmacie({
     return () => {
       actif = false;
     };
-  }, [structureId, peutVoirAnomalies, essaiAnomalies]);
+  }, [structureId, peutVoirAnomalies, essaiAnomalies, horsLigne, etatAttendu]);
 
   useEffect(() => {
-    if (!peutVoirVentes || !structureId) return;
+    if (!peutVoirVentes || !structureId || etatAttendu) return;
     let actif = true;
-    listerVentes(structureId)
+    const lecture = horsLigne ? sourceCaisse().listerVentes(structureId, {}) : listerVentes(structureId);
+    lecture
       .then((res) => {
         if (actif) setEtatVentes({ statut: "pret", resume: resumerVentesDuJour(res.data) });
       })
@@ -116,10 +130,10 @@ export default function PilotagePharmacie({
     return () => {
       actif = false;
     };
-  }, [structureId, peutVoirVentes, essaiVentes]);
+  }, [structureId, peutVoirVentes, essaiVentes, horsLigne, etatAttendu]);
 
   useEffect(() => {
-    if (!peutVoirEquipe) return;
+    if (!peutVoirEquipe || etatAttendu) return;
     let actif = true;
     getMyStructure()
       .then((res) => {
@@ -134,7 +148,7 @@ export default function PilotagePharmacie({
     return () => {
       actif = false;
     };
-  }, [peutVoirEquipe, essaiEquipe]);
+  }, [peutVoirEquipe, essaiEquipe, etatAttendu]);
 
   const reessayerVentes = () => {
     setEtatVentes({ statut: "chargement" });

@@ -8,7 +8,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { BandeauPoste } from "@/components/caisse/BandeauPoste";
-import ActionEnLigne, { VersLaVente } from "@/components/caisse/ActionEnLigne";
+import ActionEnLigne from "@/components/caisse/ActionEnLigne";
 import { horsLigneSurPoste, useEtatPoste } from "@/lib/caisse/etat_poste";
 import { routeHorsLigneAutorisee } from "@/lib/caisse/routes_hors_ligne";
 import { useAuth } from "@/hooks/useAuth";
@@ -345,8 +345,10 @@ export default function DashboardLayout({
           <BandeauPoste />
           {pageNonDisponible ? (
             <PageNonDisponible />
-          ) : horsLigne && !routeHorsLigneAutorisee(pathname) ? (
-            pathname === "/dashboard" ? <VersLaVente /> : <ActionEnLigne />
+          ) : horsLigne &&
+            (!routeHorsLigneAutorisee(pathname) ||
+              (pathname === "/dashboard" && contexte.typeStructure !== "PHARMACIE")) ? (
+            <ActionEnLigne />
           ) : (
             children
           )}
