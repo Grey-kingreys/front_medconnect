@@ -54,20 +54,20 @@ export function ImportsDifferes({ structureId, rafraichir }: { structureId: stri
 
   return (
     <section aria-labelledby="imports-differes-titre" className="space-y-2">
-      <h2 id="imports-differes-titre" className="inline-flex items-center gap-2 text-mc-normal font-semibold text-slate-900 dark:text-white">
-        <FileSpreadsheet size={16} className="text-primary-600 dark:text-primary-400" />
+      <h2 id="imports-differes-titre" className="inline-flex items-center gap-2 text-mc-normal font-semibold text-texte">
+        <FileSpreadsheet size={16} className="text-texte-action" />
         Fichiers Excel mis de côté
       </h2>
-      <ul className="divide-y divide-slate-100 dark:divide-slate-800/60 text-mc-normal">
+      <ul className="divide-y divide-bordure text-mc-normal">
         {imports.map((i) => (
           <li key={i.id} className="py-2">
-            <p className="text-slate-900 dark:text-white">
+            <p className="text-texte">
               {i.nomFichier || "Fichier"}
-              {i.mode && <span className="text-slate-600 dark:text-slate-400"> ({LIBELLES_MODE[i.mode]})</span>}
+              {i.mode && <span className="text-texte-discret"> ({LIBELLES_MODE[i.mode]})</span>}
             </p>
-            <p className={i.statut === "REFUSE" ? "font-semibold text-emergency-600 dark:text-emergency-500" : "text-slate-700 dark:text-slate-300"}>{situation(i)}</p>
+            <p className={i.statut === "REFUSE" ? "font-semibold text-danger" : "text-texte"}>{situation(i)}</p>
             {i.statut === "TRAITE" && i.resultat && i.resultat.rejetees > 0 && (
-              <details className="text-slate-700 dark:text-slate-300">
+              <details className="text-texte">
                 <summary className="cursor-pointer">Voir les lignes refusées</summary>
                 <ul className="list-disc list-inside">
                   {i.resultat.lignesRejetees.map((l) => (
@@ -80,7 +80,7 @@ export function ImportsDifferes({ structureId, rafraichir }: { structureId: stri
               </details>
             )}
             {i.statut === "TRAITE" && i.resultat?.receptionId && (
-              <Link href={`/dashboard/receptions/${i.resultat.receptionId}`} className="font-semibold text-primary-600 dark:text-primary-400 hover:underline">
+              <Link href={`/dashboard/receptions/${i.resultat.receptionId}`} className="font-semibold text-texte-action hover:underline">
                 Voir la réception
               </Link>
             )}

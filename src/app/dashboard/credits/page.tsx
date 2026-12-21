@@ -75,7 +75,7 @@ export default function CreditsPage() {
           <h1 className={ui.titrePage} style={POLICE_TITRE}>
             Cahier de crédit
           </h1>
-          <p className="mt-1 text-mc-normal text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-mc-normal text-texte-discret">
             Suivez ce que vos clients vous doivent.
             {liste && liste.resteTotal > 0 && (
               <>
@@ -110,7 +110,7 @@ export default function CreditsPage() {
           <label htmlFor="recherche-credit" className="sr-only">
             Rechercher un client
           </label>
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-texte-discret" aria-hidden="true" />
           <input
             id="recherche-credit"
             type="search"
@@ -160,7 +160,7 @@ export default function CreditsPage() {
                 {clients.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-3 py-12 text-center">
-                      <HandCoins className="mx-auto mb-3 h-10 w-10 text-slate-300 dark:text-slate-600" aria-hidden="true" />
+                      <HandCoins className="mx-auto mb-3 h-10 w-10 text-texte-discret" aria-hidden="true" />
                       <p className={ui.texte.petit}>
                         {aucunFiltre
                           ? "Aucun crédit pour le moment. Cliquez sur Nouveau crédit pour noter ce qu'un client emporte sans payer."
@@ -175,7 +175,7 @@ export default function CreditsPage() {
                         <Link
                           href={`/dashboard/credits/${encodeURIComponent(c.id)}`}
                           title={c.nomComplet}
-                          className="block truncate font-medium text-primary-700 hover:underline dark:text-primary-400"
+                          className="block truncate font-medium text-texte-action hover:underline"
                         >
                           {c.nomComplet}
                         </Link>

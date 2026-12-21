@@ -228,7 +228,7 @@ describe("Inventaire", () => {
     enregistrer();
     expect(await screen.findByRole("heading", { name: "Inventaire enregistré : 1 écart signalé." })).toBeInTheDocument();
     const ligne = screen.getByRole("row", { name: /Doliprane/ });
-    expect(within(ligne).getByText("-5 comprimés")).toHaveClass("text-rose-700");
+    expect(within(ligne).getByText("-5 comprimés")).toHaveClass("text-danger");
     expect(within(ligne).getByText("Oui")).toBeInTheDocument();
     expect(within(ligne).getByText("2 boîtes et 5 comprimés")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Nouvel inventaire" })).toBeInTheDocument();

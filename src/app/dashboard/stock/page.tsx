@@ -312,7 +312,7 @@ export default function StockPage() {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative min-w-0 flex-1 basis-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret" />
             <input
               type="text"
               placeholder="Rechercher un médicament..."
@@ -328,7 +328,7 @@ export default function StockPage() {
                 onClick={() => setIsImportOpen(true)}
                 className={ui.bouton.secondaire}
               >
-                <FileSpreadsheet size={16} className="text-primary-600 dark:text-primary-400" />
+                <FileSpreadsheet size={16} className="text-texte-action" />
                 Importer depuis Excel
               </button>
             )}
@@ -342,13 +342,13 @@ export default function StockPage() {
                 aria-expanded={affichageFiltre ? choixExportOuvert : undefined}
                 className={ui.bouton.secondaire}
               >
-                <Download size={16} className="text-primary-600 dark:text-primary-400" />
+                <Download size={16} className="text-texte-action" />
                 {exportEnCours ? "Export en cours..." : "Exporter le stock"}
               </button>
               {choixExportOuvert && (
                 <div
                   role="menu"
-                  className="absolute right-0 z-20 mt-2 flex w-64 flex-col gap-1 rounded-lg border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900"
+                  className="absolute right-0 z-20 mt-2 flex w-64 flex-col gap-1 rounded-lg border border-bordure bg-surface p-2 shadow-sm"
                 >
                   <button type="button" role="menuitem" onClick={() => exporter(false)} className={ui.bouton.secondaire}>
                     Tout le stock
@@ -410,7 +410,7 @@ export default function StockPage() {
               {filteredStocks.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-3 py-12 text-center">
-                    <Package className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+                    <Package className="w-10 h-10 text-texte-discret mx-auto mb-3" />
                     <p className={ui.texte.petit}>
                       {stockInfo.stocks.length === 0
                         ? peutImporter
@@ -434,7 +434,7 @@ export default function StockPage() {
                   return (
                   <tr key={s.id} className={`${ui.ligneTableau} group`}>
                     <td className={`${ui.cellule} max-w-0`}>
-                      <p title={nom} className="truncate whitespace-nowrap text-mc-normal font-medium text-slate-900 dark:text-slate-100 group-hover:text-primary-600 transition-colors">{nom}</p>
+                      <p title={nom} className="truncate whitespace-nowrap text-mc-normal font-medium text-texte group-hover:text-texte-action transition-colors">{nom}</p>
                       <p title={s.medicament.nomGenerique || "Non renseigné"} className={`${ui.texte.legende} whitespace-nowrap`}>{s.medicament.nomGenerique || "Non renseigné"}</p>
                     </td>
                     <td className={`${ui.cellule} hidden 2xl:table-cell`}>
@@ -444,14 +444,14 @@ export default function StockPage() {
                     </td>
                     <td className={ui.cellule}>
                       <div className="flex flex-col items-start gap-0.5">
-                        <span className={`text-mc-normal font-medium ${enRupture ? 'text-rose-700 dark:text-rose-300' : stockBas ? 'text-amber-700 dark:text-amber-300' : 'text-slate-900 dark:text-slate-100'}`}>
+                        <span className={`text-mc-normal font-medium ${enRupture ? 'text-danger' : stockBas ? 'text-attention-texte' : 'text-texte'}`}>
                           {formaterQuantite(s.quantite, coefficient, unite)}
                         </span>
                         {s.reliquat && s.reliquat.length > 0 && (
                           <span className={ui.texte.legende}>boîte entamée</span>
                         )}
                         {formaterARegulariser(s.quantiteARegulariser, coefficient, unite) !== null && (
-                          <span className="text-mc-legende text-amber-700 dark:text-amber-300">
+                          <span className="text-mc-legende text-attention-texte">
                             {formaterARegulariser(s.quantiteARegulariser, coefficient, unite)}
                           </span>
                         )}
@@ -462,7 +462,7 @@ export default function StockPage() {
                         {jourPeremption === null ? (
                           <span className={ui.texte.petit}>Sans date</span>
                         ) : (
-                          <span className={`text-mc-normal whitespace-nowrap ${perime ? "text-rose-700 dark:text-rose-300" : "text-slate-900 dark:text-slate-100"}`}>
+                          <span className={`text-mc-normal whitespace-nowrap ${perime ? "text-danger" : "text-texte"}`}>
                             {afficherDatePeremption(jourPeremption)}
                             {perime && " Périmé"}
                           </span>
@@ -502,7 +502,7 @@ export default function StockPage() {
                           onClick={() => openEditModal(s)}
                           title="Modifier"
                           aria-label={`Modifier ${nom}`}
-                          className={`${ui.bouton.iconePetit} hover:text-amber-700 dark:hover:text-amber-300`}
+                          className={`${ui.bouton.iconePetit} hover:text-attention-texte`}
                         >
                           <Edit size={16} aria-hidden="true" />
                         </button>
@@ -510,7 +510,7 @@ export default function StockPage() {
                           onClick={() => setStockACorriger(s)}
                           title="Corriger la quantité"
                           aria-label={`Corriger la quantité de ${nom}`}
-                          className={`${ui.bouton.iconePetit} hover:text-amber-700 dark:hover:text-amber-300`}
+                          className={`${ui.bouton.iconePetit} hover:text-attention-texte`}
                         >
                           <SlidersHorizontal size={16} aria-hidden="true" />
                         </button>
@@ -519,7 +519,7 @@ export default function StockPage() {
                             onClick={() => setStockASortir(s)}
                             title="Sortir du stock"
                             aria-label={`Sortir ${nom} du stock`}
-                            className={`${ui.bouton.iconePetit} hover:text-amber-700 dark:hover:text-amber-300`}
+                            className={`${ui.bouton.iconePetit} hover:text-attention-texte`}
                           >
                             <PackageMinus size={16} aria-hidden="true" />
                           </button>
@@ -528,7 +528,7 @@ export default function StockPage() {
                           onClick={() => openDeleteModal(s)}
                           title={`Archiver ${nom}`}
                           aria-label={`Archiver ${nom}`}
-                          className={`${ui.bouton.iconePetit} hover:text-rose-700 dark:hover:text-rose-300`}
+                          className={`${ui.bouton.iconePetit} hover:text-danger`}
                         >
                           <Archive size={16} aria-hidden="true" />
                         </button>

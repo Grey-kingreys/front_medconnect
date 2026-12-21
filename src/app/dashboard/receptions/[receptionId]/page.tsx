@@ -39,7 +39,7 @@ type Etat =
 const lienRetour = (
   <Link
     href="/dashboard/receptions"
-    className={`inline-flex items-center gap-2 rounded-mc-grand text-mc-normal font-medium text-primary-700 dark:text-primary-300 hover:underline ${FOCUS}`}
+    className={`inline-flex items-center gap-2 rounded-mc-grand text-mc-normal font-medium text-texte-action hover:underline ${FOCUS}`}
   >
     <ArrowLeft className="w-4 h-4" aria-hidden="true" />
     Retour aux réceptions
@@ -118,7 +118,7 @@ export default function DetailReceptionPage() {
 
   if (loading || user === null) {
     return (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement...
       </div>
@@ -142,7 +142,7 @@ export default function DetailReceptionPage() {
 
   if (etat.statut === "chargement") {
     return (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement de la réception...
       </div>
@@ -251,13 +251,13 @@ export default function DetailReceptionPage() {
               <th scope="col" className={ui.celluleEntete}><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+          <tbody className="divide-y divide-bordure">
             {reception.lots.map((lot) => {
               const unite = unites[lot.stockId] ?? "UNITE";
               const coefficient = lot.coefficientReception;
               const cout = lot.coutAchatBoite;
               return (
-                <tr key={lot.id} className="align-top border-b border-slate-100 dark:border-slate-800">
+                <tr key={lot.id} className="align-top border-b border-bordure">
                   <td className={`${ui.cellule} py-3 font-semibold`}>{lot.nom}</td>
                   <td className={`${ui.cellule} py-3`}>{lot.numeroLot ?? "Sans numéro"}</td>
                   <td className={`${ui.cellule} py-3`}>
@@ -304,7 +304,7 @@ export default function DetailReceptionPage() {
             {entetesRemplis.map(([titre, valeur]) => (
               <div key={titre}>
                 <dt className={ui.texte.petit}>{titre}</dt>
-                <dd className="text-mc-normal font-medium tabular-nums text-slate-900 dark:text-slate-100">{valeur}</dd>
+                <dd className="text-mc-normal font-medium tabular-nums text-texte">{valeur}</dd>
               </div>
             ))}
           </dl>
@@ -329,9 +329,9 @@ export default function DetailReceptionPage() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+              <tbody className="divide-y divide-bordure">
                 {reception.lots.map((lot) => (
-                  <tr key={lot.id} className="align-top border-b border-slate-100 dark:border-slate-800">
+                  <tr key={lot.id} className="align-top border-b border-bordure">
                     <th scope="row" className={`${ui.cellule} py-3 font-semibold`}>
                       {lot.nom}
                     </th>

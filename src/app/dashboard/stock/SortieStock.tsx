@@ -168,7 +168,7 @@ function ContenuSortie({ stock, structureId, onClose, onSucces }: ContenuProps) 
     setRefusLocal(false);
   };
 
-  const classeRadio = `h-4 w-4 accent-primary-600 ${FOCUS}`;
+  const classeRadio = `h-4 w-4 accent-action ${FOCUS}`;
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">

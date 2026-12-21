@@ -27,7 +27,7 @@ type Etat =
 const lienRetour = (
   <Link
     href="/dashboard/inventaire"
-    className={`inline-flex items-center gap-2 rounded-mc-grand text-mc-normal font-medium text-primary-700 dark:text-primary-300 hover:underline ${FOCUS}`}
+    className={`inline-flex items-center gap-2 rounded-mc-grand text-mc-normal font-medium text-texte-action hover:underline ${FOCUS}`}
   >
     <ArrowLeft className="w-4 h-4" aria-hidden="true" />
     Retour aux inventaires
@@ -101,7 +101,7 @@ export default function DetailInventairePage() {
 
   if (loading || user === null) {
     return (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement...
       </div>
@@ -125,7 +125,7 @@ export default function DetailInventairePage() {
 
   if (etat.statut === "chargement") {
     return (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement de l&apos;inventaire...
       </div>
@@ -188,17 +188,17 @@ export default function DetailInventairePage() {
                 <th scope="col" className={`${ui.celluleEntete} text-right`}>Écart</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-bordure">
               {inventaire.lignes.map((l) => {
                 const unite = unites[l.stockId] ?? "UNITE";
                 const couleur =
                   l.sousTolerance || l.ecart === 0
-                    ? "text-slate-900 dark:text-white"
+                    ? "text-texte"
                     : l.ecart < 0
-                      ? "text-rose-700 dark:text-rose-300"
-                      : "text-amber-700 dark:text-amber-300";
+                      ? "text-danger"
+                      : "text-attention-texte";
                 return (
-                  <tr key={l.id} className="align-top border-b border-slate-100 dark:border-slate-800">
+                  <tr key={l.id} className="align-top border-b border-bordure">
                     <td className={`${ui.cellule} py-3 font-semibold`}>{l.nom}</td>
                     <td className={`${ui.cellule} py-3`}>{l.numeroLot ?? "Sans numéro"}</td>
                     <td className={`${ui.cellule} py-3`}>
