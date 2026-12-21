@@ -23,9 +23,9 @@ export default function CGU() {
         </section>
 
         <section className="mb-8">
-          <h2 className="text-2xl font-semibold mb-4">3. Diagnostic IA : avertissement</h2>
+          <h2 className="text-2xl font-semibold mb-4">3. Orientation IA : avertissement</h2>
           <p className="text-gray-700 mb-4 font-semibold text-red-600">
-            ⚠️ Le diagnostic IA de MedConnecte est une aide à l'orientation uniquement.
+            ⚠️ L'orientation IA de MedConnecte est une aide à l'orientation uniquement.
             Il ne remplace <strong>EN AUCUN CAS</strong> un avis médical professionnel.
             Consultez toujours un médecin qualifié pour un diagnostic et traitement définitifs.
           </p>

@@ -300,8 +300,8 @@ export default function CarnetPage() {
           <div className="bg-gradient-to-br from-slate-900 to-indigo-950 rounded-[2rem] p-8 text-white shadow-2xl relative overflow-hidden group">
             <Bot className="absolute -right-4 -bottom-4 w-32 h-32 opacity-10 group-hover:rotate-12 transition-transform duration-500" />
             <h3 className="text-lg font-bold mb-2">Un symptôme ?</h3>
-            <p className="text-slate-400 text-sm mb-6 leading-relaxed">Utilisez notre intelligence artificielle pour un pré-diagnostic rapide et discret.</p>
-            <button className="w-full py-3 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-sm font-bold transition-all">Lancer l&apos;auto-diagnostic</button>
+            <p className="text-slate-400 text-sm mb-6 leading-relaxed">Utilisez notre intelligence artificielle pour une orientation rapide et discrète.</p>
+            <button className="w-full py-3 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-sm font-bold transition-all">Lancer l&apos;orientation IA</button>
           </div>
         </div>
 

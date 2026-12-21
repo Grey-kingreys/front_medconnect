@@ -234,7 +234,7 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     section: "services",
     href: "/dashboard/diagnostic",
     icone: Bot,
-    libelle: { defaut: "Auto-Diagnostic IA" },
+    libelle: { defaut: "Orientation IA" },
     acces: patient,
     rolesRepli: PATIENT,
     raccourci: {
@@ -646,7 +646,7 @@ const CARTES: readonly DefinitionCarte[] = [
   { cle: "patientConsultations", libelle: "Consultations", icone: Stethoscope, couleur: "text-primary-400", acces: patient, rolesRepli: PATIENT },
   { cle: "patientOrdonnances", libelle: "Ordonnances", icone: ClipboardList, couleur: "text-secondary-400", acces: patient, rolesRepli: PATIENT },
   { cle: "patientVaccinations", libelle: "Vaccinations", icone: Activity, couleur: "text-accent-400", acces: patient, rolesRepli: PATIENT },
-  { cle: "patientDiagnosticsIA", libelle: "Diagnostics IA", icone: Bot, couleur: "text-cyan-400", acces: patient, rolesRepli: PATIENT },
+  { cle: "patientDiagnosticsIA", libelle: "Orientations IA", icone: Bot, couleur: "text-cyan-400", acces: patient, rolesRepli: PATIENT },
   { cle: "medecinPatients", libelle: "Patients de la structure", icone: Users, couleur: "text-primary-400", acces: perm(["carnet:read"], { typesStructure: HC }), rolesRepli: ["MEDECIN"] },
   { cle: "medecinConsultationsAujourdhui", libelle: "Consultations aujourd'hui", icone: Stethoscope, couleur: "text-secondary-400", acces: perm(["consultation:write", "carnet:read"], { typesStructure: HC }), rolesRepli: ["MEDECIN"] },
   { cle: "medecinRendezVousAVenir", libelle: "Rendez-vous à venir", icone: Calendar, couleur: "text-amber-400", acces: perm(["carnet:read"], { typesStructure: HC }), rolesRepli: ["MEDECIN"] },

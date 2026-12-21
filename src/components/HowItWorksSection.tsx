@@ -23,7 +23,7 @@ const steps = [
     step: "02",
     title: "Explorez les services",
     description:
-      "Accédez à votre carnet de santé, trouvez des établissements à proximité, ou lancez un diagnostic IA selon vos besoins.",
+      "Accédez à votre carnet de santé, trouvez des établissements à proximité, ou lancez une orientation IA selon vos besoins.",
     color: "from-cyan-500 to-primary-500",
   },
   {

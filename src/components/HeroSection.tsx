@@ -101,7 +101,7 @@ function PhoneMockup() {
               {[
                 { icon: Heart, label: "Carnet santé", color: "from-primary-500/20 to-primary-600/20", iconColor: "text-primary-400" },
                 { icon: MapPin, label: "Carte médicale", color: "from-secondary-500/20 to-secondary-600/20", iconColor: "text-secondary-400" },
-                { icon: Sparkles, label: "Diagnostic IA", color: "from-accent-500/20 to-accent-600/20", iconColor: "text-accent-400" },
+                { icon: Sparkles, label: "Orientation IA", color: "from-accent-500/20 to-accent-600/20", iconColor: "text-accent-400" },
                 { icon: Pill, label: "Pharmacie", color: "from-cyan-400/20 to-cyan-500/20", iconColor: "text-cyan-400" },
               ].map((item, i) => (
                 <div
@@ -201,7 +201,7 @@ export default function HeroSection() {
             {/* Subtitle */}
             <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-400 max-w-lg mx-auto lg:mx-0 leading-relaxed animate-slide-up animate-delay-200">
               Carnet de santé numérique, géolocalisation médicale, assistance
-              d&apos;urgence et diagnostic IA tout ce dont vous avez besoin, dans
+              d&apos;urgence et orientation IA tout ce dont vous avez besoin, dans
               votre poche.
             </p>
 
