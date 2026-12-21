@@ -90,7 +90,7 @@ describe("BandeauPoste", () => {
 
     brancher({ ...ETAT, autrePharmacie: true });
     render(<BandeauPoste />);
-    expect(await screen.findByText("Ce poste est rattaché à une autre pharmacie.")).toBeInTheDocument();
+    expect(await screen.findByText("Ce poste est utilisé par une autre pharmacie. Connectez-vous à internet pour passer à la vôtre.")).toBeInTheDocument();
   });
 
   it("affiche tel quel le message d'un envoi bloqué, sans jamais le masquer", async () => {

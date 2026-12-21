@@ -14,7 +14,7 @@ interface Ligne {
 
 /** État du poste en une phrase : une seule parmi les six cas, par ordre de gravité. */
 function ligneEtat(e: EtatPosteDesktop): Ligne | null {
-  if (e.autrePharmacie) return { texte: "Ce poste est rattaché à une autre pharmacie.", classe: ALERTE_ERREUR };
+  if (e.autrePharmacie) return { texte: "Ce poste est utilisé par une autre pharmacie. Connectez-vous à internet pour passer à la vôtre.", classe: ALERTE_ERREUR };
   if (!e.catalogueDisponible) {
     return { texte: "Connectez ce poste à internet une première fois pour charger le catalogue.", classe: ALERTE_ATTENTION };
   }

@@ -91,6 +91,12 @@ export interface DepsPasserelle {
   /** L'état du poste a changé : le rendu doit le relire. */
   etatChange(): void;
   /**
+   * Un compte confirmé d'une autre pharmacie veut utiliser ce poste (T2) : le processus principal range la base de
+   * `depuis`, redémarre et ramène celle de `vers`. Rend vrai si la bascule est lancée, faux si elle est refusée
+   * (garde anti-boucle) : le poste reste alors rattaché à `depuis`. Absent : aucune bascule.
+   */
+  changerDePharmacie?(bascule: { depuis: string; vers: string }): boolean;
+  /**
    * Enregistre un fichier généré par le poste (boîte « Enregistrer sous » du processus principal). Rend faux si la
    * personne a fermé la boîte sans enregistrer. Absent : l'export du stock n'est pas disponible.
    */
@@ -136,12 +142,22 @@ export class Passerelle {
   /**
    * Installe l'identité confirmée par le serveur (`donnees` : le champ `data` de `/auth/me`) et la garde en base
    * locale, sans jeton. Le premier compte de pharmacie (droit `caisse:utiliser`) rattache le poste à sa pharmacie
-   * (D741) ; un compte d'une autre pharmacie est gardé mais ne peut rien écrire. Renvoie faux si la réponse n'est
+   * (D741) ; un compte d'une autre pharmacie avec ce droit fait basculer le poste (T2), sinon il est gardé mais ne peut rien écrire. Renvoie faux si la réponse n'est
    * pas exploitable : l'identité courante ne change pas.
    */
   confirmerIdentite(donnees: unknown): boolean {
     const u = identiteDepuisProfil(donnees);
     if (u === null) return false;
+    const rattachee = this.deps.coeur.structureRattachee();
+    if (u.permissions.includes("caisse:utiliser") && rattachee !== null && rattachee !== u.structureId && this.deps.changerDePharmacie) {
+      // Le profil du nouveau compte n'est pas écrit dans la base de l'ancienne pharmacie : il le sera dans la sienne.
+      if (this.deps.changerDePharmacie({ depuis: rattachee, vers: u.structureId })) {
+        this.utilisateur = u;
+        this.deps.etatChange();
+        return true;
+      }
+      this.deps.journal("changement de pharmacie refusé : le poste reste rattaché à l'autre pharmacie");
+    }
     this.utilisateur = u;
     // Le profil complet de `/auth/me` (type de structure, rôle, etc.) pour le menu hors ligne, jamais un jeton.
     this.deps.coeur.enregistrerProfil({ ...sansJeton(donnees), utilisateurId: u.id });

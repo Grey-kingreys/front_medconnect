@@ -339,6 +339,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         try {
           console.log("[Auth] Verifying token...");
           await verifyToken();
+          // Application desktop : le processus principal ne garde le jeton qu'en mémoire. Après un redémarrage (changement
+          // de pharmacie, mise à jour), il n'en a plus et ne le réclame que s'il garde une identité : on le lui redonne.
+          pousserJeton(localStorage.getItem("access_token"));
           await refreshProfile();
           console.log("[Auth] Session verified");
         } catch (errVerification) {
