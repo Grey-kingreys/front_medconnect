@@ -119,7 +119,7 @@ export const viewport: Viewport = {
   userScalable: true,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b2128" },
   ],
 };
 
@@ -135,7 +135,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-white text-slate-900 dark:bg-[#0f172a] dark:text-white transition-colors duration-300">
+      <body className="min-h-full flex flex-col bg-surface text-texte transition-colors duration-300">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <AuthProvider>
             <StructuredData />

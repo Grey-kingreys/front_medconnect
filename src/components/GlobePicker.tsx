@@ -22,6 +22,11 @@ interface GlobePickerProps {
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 
+/** Valeur d'un jeton de couleur de la charte, pour les API Mapbox qui exigent une chaîne de couleur. */
+function couleurJeton(nom: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(nom).trim();
+}
+
 export default function GlobePicker({
   initialLat,
   initialLng,
@@ -56,7 +61,7 @@ export default function GlobePicker({
       marker.current.setLngLat([lng, lat]);
       return;
     }
-    marker.current = new mapboxgl.Marker({ color: "#3b82f6", draggable: !!onLocationSelectRef.current })
+    marker.current = new mapboxgl.Marker({ color: couleurJeton("--mc-action"), draggable: !!onLocationSelectRef.current })
       .setLngLat([lng, lat])
       .addTo(map.current);
     marker.current.on("dragend", () => {
@@ -119,14 +124,8 @@ export default function GlobePicker({
             'fill-color': [
               'match',
               ['get', 'CONTINENT'],
-              'Africa', '#f59e0b',
-              'Asia', '#ef4444',
-              'Europe', '#3b82f6',
-              'North America', '#10b981',
-              'South America', '#ec4899',
-              'Oceania', '#8b5cf6',
-              'Antarctica', '#f1f5f9',
-              'rgba(148, 163, 184, 0.5)'
+              'Antarctica', couleurJeton('--mc-surface-alt'),
+              couleurJeton('--mc-action')
             ],
             'fill-opacity': isNight ? 0.25 : 0.2
           }
@@ -205,33 +204,31 @@ export default function GlobePicker({
         
         // Define colors and icons based on type
         const config = s.type === "HOPITAL" 
-          ? { color: "#3b82f6", icon: `<path d="M19 14h-4v4h-4v-4H7v-4h4V6h4v4h4v4z"/><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14z"/>` }
+          ? { color: "var(--mc-action)", icon: `<path d="M19 14h-4v4h-4v-4H7v-4h4V6h4v4h4v4z"/><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14z"/>` }
           : s.type === "CLINIQUE" 
-          ? { color: "#a855f7", icon: `<path d="M3 21h18v-2H3v2zm0-4h18v-2H3v2zm0-4h18v-2H3v2zm0-4h18V7H3v2zm0-4h18V3H3v2z"/>` } 
-          : { color: "#10b981", icon: `<path d="M10.5 20a1.5 1.5 0 0 0 3 0v-4.5H18a1.5 1.5 0 0 0 0-3h-4.5V8a1.5 1.5 0 0 0-3 0v4.5H6a1.5 1.5 0 0 0 0 3h4.5V20z"/>` };
+          ? { color: "var(--mc-attention)", icon: `<path d="M3 21h18v-2H3v2zm0-4h18v-2H3v2zm0-4h18v-2H3v2zm0-4h18V7H3v2zm0-4h18V3H3v2z"/>` } 
+          : { color: "var(--mc-succes)", icon: `<path d="M10.5 20a1.5 1.5 0 0 0 3 0v-4.5H18a1.5 1.5 0 0 0 0-3h-4.5V8a1.5 1.5 0 0 0-3 0v4.5H6a1.5 1.5 0 0 0 0 3h4.5V20z"/>` };
 
         el.innerHTML = `
           <div class="relative flex flex-col items-center">
             <!-- Pin Body -->
             <div class="relative flex items-center justify-center w-10 h-10 transform transition-all duration-300 group-hover:scale-110 group-hover:-translate-y-1">
-              <svg viewBox="0 0 24 24" class="w-full h-full drop-shadow-xl" style="fill: ${config.color}">
+              <svg viewBox="0 0 24 24" class="w-full h-full" style="fill: ${config.color}">
                 <path d="M12 0C7.58 0 4 3.58 4 8c0 5.25 7 13 8 16 1-3 8-10.75 8-16 0-4.42-3.58-8-8-8z"/>
               </svg>
               <div class="absolute inset-0 flex items-center justify-center pb-1">
-                <svg viewBox="0 0 24 24" class="w-4 h-4 text-white fill-current">
+                <svg viewBox="0 0 24 24" class="w-4 h-4 text-on-action fill-current">
                   ${config.icon}
                 </svg>
               </div>
             </div>
             
             <!-- Label -->
-            <div class="absolute top-10 mt-1 px-3 py-1.5 bg-slate-900/95 backdrop-blur-md rounded-xl border border-slate-700/50 shadow-2xl opacity-0 group-hover:opacity-100 transition-all scale-95 group-hover:scale-100 whitespace-nowrap z-10 pointer-events-none">
-              <p class="text-[11px] font-bold text-white mb-0.5">${s.label}</p>
-              <p class="text-[9px] text-slate-400 font-medium uppercase tracking-wider">${s.type}</p>
+            <div class="absolute top-10 mt-1 px-3 py-1.5 bg-surface rounded-xl border border-bordure shadow-sm opacity-0 group-hover:opacity-100 transition-all scale-95 group-hover:scale-100 whitespace-nowrap z-10 pointer-events-none">
+              <p class="text-[11px] font-bold text-texte mb-0.5">${s.label}</p>
+              <p class="text-[9px] text-texte-discret font-medium uppercase tracking-wider">${s.type}</p>
             </div>
             
-            <!-- Pulse effect -->
-            <div class="absolute -bottom-1 w-2 h-1 bg-black/40 rounded-full blur-[1px] group-hover:scale-150 transition-transform"></div>
           </div>
         `;
 
@@ -317,15 +314,15 @@ export default function GlobePicker({
 
   if (!MAPBOX_TOKEN) {
     return (
-      <div className="flex flex-col items-center justify-center p-8 bg-slate-900/50 rounded-2xl border border-slate-800 text-center">
-        <AlertCircle className="w-8 h-8 text-emergency-500 mb-2" />
-        <p className="text-sm text-slate-400">NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN manquant dans le .env</p>
+      <div className="flex flex-col items-center justify-center p-8 bg-surface-alt rounded-2xl border border-bordure text-center">
+        <AlertCircle className="w-8 h-8 text-danger mb-2" />
+        <p className="text-sm text-texte-discret">NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN manquant dans le .env</p>
       </div>
     );
   }
 
   return (
-    <div className={`relative group rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/50 bg-slate-900 ${className}`}>
+    <div className={`relative group rounded-2xl overflow-hidden border border-bordure bg-surface-alt ${className}`}>
       <div ref={mapContainer} className="w-full h-full min-h-[350px]" />
       
       {/* Controls */}
@@ -333,7 +330,7 @@ export default function GlobePicker({
         <button
           type="button"
           onClick={handleZoomIn}
-          className="p-2 bg-white dark:bg-slate-900/80 backdrop-blur-md border border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:text-primary-500 transition-colors shadow-lg"
+          className="p-2 bg-surface border border-bordure rounded-lg text-texte-discret hover:text-texte-action transition-colors shadow-sm"
           title="Zoomer"
         >
           <ZoomIn className="w-4 h-4" />
@@ -341,16 +338,16 @@ export default function GlobePicker({
         <button
           type="button"
           onClick={handleZoomOut}
-          className="p-2 bg-white dark:bg-slate-900/80 backdrop-blur-md border border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:text-primary-500 transition-colors shadow-lg"
+          className="p-2 bg-surface border border-bordure rounded-lg text-texte-discret hover:text-texte-action transition-colors shadow-sm"
           title="Dézoomer"
         >
           <ZoomOut className="w-4 h-4" />
         </button>
-        <div className="h-px bg-slate-700/50 my-1 mx-1" />
+        <div className="h-px bg-surface-alt my-1 mx-1" />
         <button
           type="button"
           onClick={toggleStyle}
-          className={`p-2 backdrop-blur-md border rounded-lg transition-all shadow-lg ${isSatellite ? "bg-primary-500 border-primary-400 text-white" : "bg-white dark:bg-slate-900/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"}`}
+          className={`p-2 border rounded-lg transition-all shadow-sm ${isSatellite ? "bg-action border-action text-on-action" : "bg-surface border-bordure text-texte-discret "}`}
           title="Mode Satellite"
         >
           <Layers className="w-4 h-4" />
@@ -358,19 +355,19 @@ export default function GlobePicker({
         <button
           type="button"
           onClick={handleAutoLocation}
-          className="p-2 bg-white dark:bg-slate-900/80 backdrop-blur-md border border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:text-primary-500 transition-colors shadow-lg"
+          className="p-2 bg-surface border border-bordure rounded-lg text-texte-discret hover:text-texte-action transition-colors shadow-sm"
           title="Me localiser"
           aria-label="Me localiser"
           aria-busy={localisationEnCours}
           disabled={localisationEnCours}
         >
-          <Crosshair className={`w-4 h-4 ${localisationEnCours ? "animate-pulse text-primary-500" : ""}`} />
+          <Crosshair className={`w-4 h-4 ${localisationEnCours ? "animate-pulse text-texte-action" : ""}`} />
         </button>
         {coords && (
           <button
             type="button"
             onClick={handleReset}
-            className="p-2 bg-white dark:bg-slate-900/80 backdrop-blur-md border border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:text-primary-500 transition-colors shadow-lg"
+            className="p-2 bg-surface border border-bordure rounded-lg text-texte-discret hover:text-texte-action transition-colors shadow-sm"
             title="Revenir au marqueur"
           >
             <Target className="w-4 h-4" />
@@ -383,13 +380,13 @@ export default function GlobePicker({
         {infoLocalisation && (
           <p
             role="status"
-            className={`px-3 py-1.5 max-w-full rounded-xl backdrop-blur-md border text-xs pointer-events-auto ${infoLocalisation.alerte ? "bg-amber-50/95 dark:bg-amber-950/80 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200" : "bg-slate-900/80 border-slate-700 text-slate-200"}`}
+            className={`px-3 py-1.5 max-w-full rounded-xl border text-xs pointer-events-auto ${infoLocalisation.alerte ? "bg-attention-soft border-attention text-attention-texte " : "bg-surface border-bordure text-texte"}`}
           >
             {infoLocalisation.texte}
           </p>
         )}
-        <div className="px-3 py-1.5 bg-slate-900/80 backdrop-blur-md border border-slate-700 rounded-full flex items-center gap-2 text-[10px] text-slate-400 pointer-events-auto">
-          <MapPin className="w-3 h-3 text-primary-500" />
+        <div className="px-3 py-1.5 bg-surface border border-bordure rounded-full flex items-center gap-2 text-[10px] text-texte-discret pointer-events-auto">
+          <MapPin className="w-3 h-3 text-texte-action" />
           {coords ? (
             <span>{coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}</span>
           ) : (

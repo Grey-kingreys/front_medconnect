@@ -75,7 +75,7 @@ const socialLinks: { icon: typeof FacebookIcon; href: string; label: string }[] 
 
 export default function Footer() {
   return (
-    <footer className="relative border-t border-[var(--border)]">
+    <footer className="border-t border-bordure">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main footer */}
         <div className="py-16 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 lg:gap-12">
@@ -89,7 +89,7 @@ export default function Footer() {
                 MedConnecte
               </span>
             </Link>
-            <p className="text-sm text-[var(--muted)] leading-relaxed max-w-sm mb-6">
+            <p className="text-sm text-texte-discret leading-relaxed max-w-sm mb-6">
               La plateforme de santé connectée qui améliore l&apos;accès aux soins
               en Afrique de l&apos;Ouest. Votre santé mérite le meilleur de la
               technologie.
@@ -99,19 +99,19 @@ export default function Footer() {
             <div className="space-y-2">
               <a
                 href="mailto:contact@medconnecte.com"
-                className="flex items-center gap-2 text-sm text-[var(--muted)] hover:text-primary-500 transition-colors"
+                className="flex items-center gap-2 text-sm text-texte-discret hover:text-texte-action transition-colors"
               >
                 <Mail className="w-4 h-4" />
                 contact@medconnecte.com
               </a>
               <a
                 href="tel:+224624815998"
-                className="flex items-center gap-2 text-sm text-[var(--muted)] hover:text-primary-500 transition-colors"
+                className="flex items-center gap-2 text-sm text-texte-discret hover:text-texte-action transition-colors"
               >
                 <Phone className="w-4 h-4" />
                 +224 624-81-59-98
               </a>
-              <span className="flex items-center gap-2 text-sm text-[var(--muted)]">
+              <span className="flex items-center gap-2 text-sm text-texte-discret">
                 <MapPin className="w-4 h-4" />
                 Conakry, République de Guinée
               </span>
@@ -121,7 +121,7 @@ export default function Footer() {
           {/* Links */}
           {Object.entries(footerLinks).map(([title, links]) => (
             <div key={title}>
-              <h4 className="text-sm font-semibold text-[var(--foreground)] mb-4 uppercase tracking-wider">
+              <h4 className="text-sm font-semibold text-texte mb-4 uppercase tracking-wider">
                 {title}
               </h4>
               <ul className="space-y-3">
@@ -129,7 +129,7 @@ export default function Footer() {
                   <li key={link.label}>
                     <a
                       href={link.href}
-                      className="text-sm text-[var(--muted)] hover:text-primary-500 transition-colors duration-200"
+                      className="text-sm text-texte-discret hover:text-texte-action transition-colors duration-200"
                     >
                       {link.label}
                     </a>
@@ -141,8 +141,8 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="py-6 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-[var(--muted)]">
+        <div className="py-6 border-t border-bordure flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-sm text-texte-discret">
             © {new Date().getFullYear()} MedConnecte. Tous droits réservés.
           </p>
 
@@ -152,7 +152,7 @@ export default function Footer() {
                 key={social.label}
                 href={social.href}
                 aria-label={social.label}
-                className="w-9 h-9 rounded-full bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center text-[var(--muted)] hover:text-primary-500 hover:border-primary-500/30 hover:bg-primary-500/5 transition-all duration-200"
+                className="w-9 h-9 rounded-full bg-surface border border-bordure flex items-center justify-center text-texte-discret hover:text-texte-action hover:border-action hover:bg-action-soft transition-colors duration-200"
               >
                 <social.icon className="w-4 h-4" />
               </a>

@@ -72,15 +72,15 @@ export default function ComptesDemo() {
     <section
       aria-labelledby="titre-mode-demo"
       aria-busy={enCours !== null}
-      className="mt-8 pt-8 border-t border-slate-200 dark:border-slate-800"
+      className="mt-8 pt-8 border-t border-bordure"
     >
       <div className="flex items-center gap-2 mb-2">
-        <FlaskConical className="w-5 h-5 text-accent-600 dark:text-accent-400" aria-hidden="true" />
-        <h2 id="titre-mode-demo" className="text-base font-bold text-slate-900 dark:text-white">
+        <FlaskConical className="w-5 h-5 text-texte-action" aria-hidden="true" />
+        <h2 id="titre-mode-demo" className="text-base font-bold text-texte">
           Mode démonstration
         </h2>
       </div>
-      <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
+      <p className="text-sm text-texte-discret mb-6">
         Découvrez MedConnecte sans créer de compte : choisissez un profil pour vous connecter en
         un clic. Toutes les informations affichées sont fictives.
       </p>
@@ -90,7 +90,7 @@ export default function ComptesDemo() {
           <div key={groupe.role}>
             <h3
               id={`groupe-demo-${groupe.role}`}
-              className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400 mb-2"
+              className="text-xs font-semibold uppercase tracking-wide text-texte-discret mb-2"
             >
               {groupe.titre}
             </h3>
@@ -103,21 +103,21 @@ export default function ComptesDemo() {
                       type="button"
                       onClick={() => seConnecter(compte)}
                       disabled={enCours !== null}
-                      className="group w-full flex items-start gap-3 p-3 text-left rounded-xl border border-slate-200 dark:border-slate-700 hover:border-primary-500 dark:hover:border-primary-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:border-slate-200 dark:disabled:hover:border-slate-700 disabled:hover:bg-transparent"
+                      className="group w-full flex items-start gap-3 p-3 text-left rounded-xl border border-bordure hover:border-action hover:bg-surface-alt focus:outline-none focus-visible:ring-2 focus-visible:ring-action transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:border-bordure disabled:hover:bg-transparent"
                     >
                       <span className="flex-1 min-w-0">
-                        <span className="block text-sm font-semibold text-slate-900 dark:text-white">
+                        <span className="block text-sm font-semibold text-texte">
                           {compte.prenom} {compte.nom}
                         </span>
-                        <span className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                        <span className="block text-xs font-medium text-texte">
                           {compte.roleLibelle}
                           {compte.structureNom ? ` · ${compte.structureNom}` : ""}
                         </span>
-                        <span className="block mt-1 text-xs text-slate-600 dark:text-slate-400">
+                        <span className="block mt-1 text-xs text-texte-discret">
                           {compte.description}
                         </span>
                       </span>
-                      <span className="flex-shrink-0 mt-0.5 text-primary-600 dark:text-primary-400">
+                      <span className="flex-shrink-0 mt-0.5 text-texte-action">
                         {charge ? (
                           <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
                         ) : (

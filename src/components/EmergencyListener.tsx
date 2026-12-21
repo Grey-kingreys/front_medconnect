@@ -157,29 +157,26 @@ export default function EmergencyListener() {
   if (!activeAlert) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-emergency-500/20 backdrop-blur-md animate-in fade-in duration-300">
-      <div className="absolute inset-0 bg-slate-900/60" onClick={stopAlarm} />
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-danger-soft animate-in fade-in duration-300">
+      <div className="absolute inset-0 bg-texte/50" onClick={stopAlarm} />
       
-      <div className="relative w-full max-w-lg bg-white dark:bg-[#0f172a] rounded-[2.5rem] shadow-[0_0_50px_rgba(220,38,38,0.5)] border-4 border-emergency-500 overflow-hidden animate-in zoom-in duration-500">
+      <div className="relative w-full max-w-lg bg-surface rounded-[2.5rem] shadow-sm border-4 border-danger overflow-hidden animate-in zoom-in duration-500">
         
-        {/* Animated Background Pulse */}
-        <div className="absolute inset-0 bg-emergency-500/5 animate-pulse" />
-
         {/* Header */}
-        <div className="bg-emergency-500 p-6 text-white flex items-center justify-between relative overflow-hidden">
+        <div className="bg-danger-fond p-6 text-on-action flex items-center justify-between relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 opacity-20 scale-150 rotate-12">
             <AlertTriangle className="w-24 h-24" />
           </div>
           <div className="flex items-center gap-4 relative z-10">
-            <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-emergency-500 shadow-lg animate-bounce">
+            <div className="w-12 h-12 bg-surface rounded-2xl flex items-center justify-center text-danger shadow-sm">
               <Bell className="w-6 h-6 fill-current" />
             </div>
             <div>
               <h2 className="text-2xl font-black uppercase tracking-tighter">ALERTE SOS VITALE</h2>
-              <p className="text-xs font-bold text-white/80 uppercase tracking-widest">Intervention Requise Immédiate</p>
+              <p className="text-xs font-bold text-on-action uppercase tracking-widest">Intervention Requise Immédiate</p>
             </div>
           </div>
-          <button onClick={stopAlarm} className="relative z-10 p-2 hover:bg-white/20 rounded-xl transition-colors">
+          <button onClick={stopAlarm} className="relative z-10 p-2 hover:bg-surface-alt rounded-xl transition-colors">
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -189,18 +186,18 @@ export default function EmergencyListener() {
           
           {/* Patient Info */}
           <div className="flex items-start gap-6">
-            <div className="w-20 h-20 rounded-3xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 border border-slate-200 dark:border-slate-700">
+            <div className="w-20 h-20 rounded-3xl bg-surface-alt flex items-center justify-center text-texte-discret border border-bordure">
               <User className="w-10 h-10" />
             </div>
             <div className="flex-1">
-              <h3 className="text-2xl font-black text-slate-900 dark:text-white mb-1">{activeAlert.patientName}</h3>
-              <p className="text-slate-500 text-sm mb-3">Patient MedConnecte en détresse</p>
+              <h3 className="text-2xl font-black text-texte mb-1">{activeAlert.patientName}</h3>
+              <p className="text-texte-discret text-sm mb-3">Patient MedConnecte en détresse</p>
               <div className="flex gap-2">
-                <span className="px-3 py-1 bg-emergency-500/10 text-emergency-500 text-[10px] font-black rounded-lg uppercase tracking-widest">
+                <span className="px-3 py-1 bg-danger-soft text-danger text-[10px] font-black rounded-lg uppercase tracking-widest">
                   Groupe {activeAlert.profilMedical?.groupeSanguin?.replace('_POSITIF', '+').replace('_NEGATIF', '-') || '?'}
                 </span>
                 {activeAlert.profilMedical?.allergies?.length > 0 && (
-                  <span className="px-3 py-1 bg-rose-500/10 text-rose-500 text-[10px] font-black rounded-lg uppercase tracking-widest">
+                  <span className="px-3 py-1 bg-danger-soft text-danger text-[10px] font-black rounded-lg uppercase tracking-widest">
                     Allergies
                   </span>
                 )}
@@ -209,29 +206,29 @@ export default function EmergencyListener() {
           </div>
 
           {/* Location Card */}
-          <div className="p-6 bg-slate-50 dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 space-y-4">
+          <div className="p-6 bg-surface-alt rounded-[2rem] border border-bordure space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-emerald-500">
+              <div className="flex items-center gap-2 text-succes-texte">
                 <MapPin className="w-5 h-5" />
                 <span className="text-sm font-black uppercase tracking-widest">Position GPS</span>
               </div>
-              <span className="text-[10px] text-slate-400 font-bold">{new Date(activeAlert.createdAt).toLocaleTimeString()}</span>
+              <span className="text-[10px] text-texte-discret font-bold">{new Date(activeAlert.createdAt).toLocaleTimeString()}</span>
             </div>
             
-            <p className="text-sm text-slate-600 dark:text-slate-400 italic">"{activeAlert.message || "Besoin d'aide immédiate !"}"</p>
+            <p className="text-sm text-texte-discret italic">"{activeAlert.message || "Besoin d'aide immédiate !"}"</p>
             
             <div className="grid grid-cols-2 gap-3">
               <a 
                 href={`https://www.google.com/maps/search/?api=1&query=${activeAlert.latitude},${activeAlert.longitude}`} 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 transition-all shadow-sm"
+                className="flex items-center justify-center gap-2 py-3 bg-surface border border-bordure rounded-2xl text-xs font-bold text-texte hover:bg-surface-alt transition-all shadow-sm"
               >
                 <Navigation className="w-4 h-4" /> Voir sur Maps
               </a>
               <Link 
                 href={`/dashboard/carnet/${activeAlert.patientId}`}
-                className="flex items-center justify-center gap-2 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 transition-all shadow-sm"
+                className="flex items-center justify-center gap-2 py-3 bg-surface border border-bordure rounded-2xl text-xs font-bold text-texte hover:bg-surface-alt transition-all shadow-sm"
               >
                 <ShieldAlert className="w-4 h-4" /> Fiche Médicale
               </Link>
@@ -241,12 +238,12 @@ export default function EmergencyListener() {
           {/* Actions */}
           <div className="flex gap-4">
             {handledBy ? (
-              <div className="flex-1 py-5 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-3xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 border-2 border-slate-200 dark:border-slate-700">
-                <ShieldAlert className="w-5 h-5 text-emerald-500" /> Pris en charge par {handledBy}
+              <div className="flex-1 py-5 bg-surface-alt text-texte-discret rounded-3xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 border-2 border-bordure">
+                <ShieldAlert className="w-5 h-5 text-succes-texte" /> Pris en charge par {handledBy}
               </div>
             ) : choixDelai ? (
               <div className="flex-1 space-y-4">
-                <label htmlFor="delai-arrivee" className="block text-sm font-black text-slate-900 dark:text-white">
+                <label htmlFor="delai-arrivee" className="block text-sm font-black text-texte">
                   Dans combien de minutes vos équipes peuvent-elles arriver ?
                 </label>
                 <div className="grid grid-cols-3 gap-2" role="group" aria-label="Choix rapides du délai">
@@ -258,8 +255,8 @@ export default function EmergencyListener() {
                       onClick={() => setDelaiSaisi(String(m))}
                       className={`py-3 rounded-2xl text-sm font-black transition-colors border-2 ${
                         delaiSaisi === String(m)
-                          ? "bg-emergency-600 border-emergency-600 text-white"
-                          : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emergency-500"
+                          ? "bg-danger-fond border-danger text-on-action"
+                          : "border-bordure text-texte hover:border-danger"
                       }`}
                     >
                       {m} min
@@ -279,17 +276,17 @@ export default function EmergencyListener() {
                     aria-describedby="delai-arrivee-aide"
                     aria-invalid={delaiSaisi !== "" && !delaiValide}
                     placeholder="Autre délai"
-                    className="w-32 p-3 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emergency-500"
+                    className="w-32 p-3 bg-surface border border-bordure rounded-xl text-sm text-texte outline-none focus:ring-2 focus:ring-danger"
                   />
-                  <span className="text-sm font-bold text-slate-600 dark:text-slate-300">minutes</span>
+                  <span className="text-sm font-bold text-texte-discret">minutes</span>
                 </div>
-                <p id="delai-arrivee-aide" className={`text-xs ${delaiSaisi !== "" && !delaiValide ? "text-emergency-600 dark:text-emergency-500 font-bold" : "text-slate-600 dark:text-slate-400"}`}>
+                <p id="delai-arrivee-aide" className={`text-xs ${delaiSaisi !== "" && !delaiValide ? "text-danger font-bold" : "text-texte-discret "}`}>
                   {delaiSaisi !== "" && !delaiValide
                     ? `Indiquez un nombre entier de minutes, entre ${DELAI_MIN} et ${DELAI_MAX}.`
                     : "Ce délai sera communiqué au patient."}
                 </p>
                 {erreurPriseEnCharge && (
-                  <p role="alert" className="text-sm font-bold text-emergency-600 dark:text-emergency-500">
+                  <p role="alert" className="text-sm font-bold text-danger">
                     {erreurPriseEnCharge}
                   </p>
                 )}
@@ -297,7 +294,7 @@ export default function EmergencyListener() {
                   <button
                     type="button"
                     onClick={() => { setChoixDelai(false); setErreurPriseEnCharge(null); }}
-                    className="px-5 py-4 rounded-3xl text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                    className="px-5 py-4 rounded-3xl text-xs font-black uppercase tracking-widest text-texte-discret hover:bg-surface-alt transition-colors"
                   >
                     Retour
                   </button>
@@ -305,7 +302,7 @@ export default function EmergencyListener() {
                     type="button"
                     onClick={confirmerPriseEnCharge}
                     disabled={loading || !delaiValide}
-                    className="flex-1 py-4 bg-emergency-600 text-white rounded-3xl font-black text-sm uppercase tracking-widest hover:bg-emergency-500 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+                    className="flex-1 py-4 bg-danger-fond text-on-action rounded-3xl font-black text-sm uppercase tracking-widest hover:bg-danger-fond-hover transition-all flex items-center justify-center gap-3 disabled:opacity-50"
                   >
                     {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : erreurPriseEnCharge ? "Réessayer" : "Confirmer la prise en charge"}
                   </button>
@@ -314,7 +311,7 @@ export default function EmergencyListener() {
             ) : (
               <button
                 onClick={() => setChoixDelai(true)}
-                className="flex-1 py-5 bg-emergency-500 text-white rounded-3xl font-black text-sm uppercase tracking-widest hover:bg-emergency-600 transition-all shadow-xl shadow-emergency-500/30 flex items-center justify-center gap-3 disabled:opacity-50"
+                className="flex-1 py-5 bg-danger-fond text-on-action rounded-3xl font-black text-sm uppercase tracking-widest hover:bg-danger-fond-hover transition-all shadow-sm flex items-center justify-center gap-3 disabled:opacity-50"
               >
                 Prendre en Charge <ChevronRight className="w-5 h-5" />
               </button>

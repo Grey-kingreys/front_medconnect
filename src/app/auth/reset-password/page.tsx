@@ -30,8 +30,8 @@ export default function ResetPasswordPage() {
     <Suspense
       fallback={
         <div className="text-center space-y-6 py-8">
-          <Loader2 className="w-12 h-12 text-primary-500 animate-spin mx-auto" />
-          <p className="text-sm text-slate-500 dark:text-slate-400">Chargement...</p>
+          <Loader2 className="w-12 h-12 text-texte-action animate-spin mx-auto" />
+          <p className="text-sm text-texte-discret ">Chargement...</p>
         </div>
       }
     >
@@ -123,14 +123,14 @@ function ResetPasswordContent() {
   if (state === "verifying") {
     return (
       <div className="text-center space-y-6 py-8">
-        <Loader2 className="w-12 h-12 text-primary-500 animate-spin mx-auto" />
+        <Loader2 className="w-12 h-12 text-texte-action animate-spin mx-auto" />
         <div>
           <h2
-            className="text-xl font-bold text-slate-900 dark:text-white mb-2"
+            className="text-xl font-bold text-texte mb-2"
           >
             Vérification du lien...
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-texte-discret ">
             Nous vérifions la validité de votre lien de réinitialisation.
           </p>
         </div>
@@ -143,18 +143,18 @@ function ResetPasswordContent() {
     return (
       <div className="text-center space-y-6">
         <div className="inline-flex">
-          <div className="w-20 h-20 rounded-3xl bg-emergency-500/10 border border-emergency-500/20 flex items-center justify-center">
-            <ShieldAlert className="w-10 h-10 text-emergency-500" />
+          <div className="w-20 h-20 rounded-3xl bg-danger-soft border border-danger/30 flex items-center justify-center">
+            <ShieldAlert className="w-10 h-10 text-danger" />
           </div>
         </div>
 
         <div>
           <h2
-            className="text-2xl font-extrabold text-slate-900 dark:text-white mb-2"
+            className="text-2xl font-extrabold text-texte mb-2"
           >
             Lien invalide ou expiré
           </h2>
-          <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
+          <p className="text-texte-discret text-sm leading-relaxed">
             Ce lien de réinitialisation n&apos;est plus valide. Il a peut-être
             expiré ou a déjà été utilisé.
           </p>
@@ -163,15 +163,14 @@ function ResetPasswordContent() {
         <div className="space-y-3">
           <Link
             href="/auth/forgot-password"
-            className="group relative flex items-center justify-center gap-2 w-full py-3.5 rounded-xl text-sm font-semibold text-white overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-primary-500/25"
+            className="group relative flex items-center justify-center gap-2 w-full py-3.5 rounded-xl text-sm font-semibold bg-action text-on-action hover:bg-action-hover transition-colors duration-300 "
           >
-            <span className="absolute inset-0 bg-gradient-to-r from-primary-600 to-cyan-500" />
             <span className="relative">Demander un nouveau lien</span>
           </Link>
 
           <Link
             href="/auth/login"
-            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-600 dark:text-slate-300 transition-colors"
+            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-medium text-texte-discret hover:text-texte transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Retour à la connexion
@@ -186,18 +185,18 @@ function ResetPasswordContent() {
     return (
       <div className="text-center space-y-6">
         <div className="inline-flex">
-          <div className="w-20 h-20 rounded-3xl bg-secondary-500/10 border border-secondary-500/20 flex items-center justify-center">
-            <CheckCircle2 className="w-10 h-10 text-secondary-400" />
+          <div className="w-20 h-20 rounded-3xl bg-succes-soft border border-succes/30 flex items-center justify-center">
+            <CheckCircle2 className="w-10 h-10 text-succes-texte" />
           </div>
         </div>
 
         <div>
           <h2
-            className="text-2xl font-extrabold text-slate-900 dark:text-white mb-2"
+            className="text-2xl font-extrabold text-texte mb-2"
           >
             Mot de passe réinitialisé !
           </h2>
-          <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
+          <p className="text-texte-discret text-sm leading-relaxed">
             Votre mot de passe a été changé avec succès. Vous pouvez maintenant
             vous connecter avec votre nouveau mot de passe.
           </p>
@@ -205,10 +204,8 @@ function ResetPasswordContent() {
 
         <Link
           href="/auth/login"
-          className="group relative flex items-center justify-center gap-2 w-full py-3.5 rounded-xl text-sm font-semibold text-white overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-primary-500/25"
+          className="group relative flex items-center justify-center gap-2 w-full py-3.5 rounded-xl text-sm font-semibold bg-action text-on-action hover:bg-action-hover transition-colors duration-300 "
         >
-          <span className="absolute inset-0 bg-gradient-to-r from-primary-600 to-cyan-500" />
-          <span className="absolute inset-0 bg-gradient-to-r from-primary-500 to-secondary-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           <span className="relative">Se connecter</span>
         </Link>
       </div>
@@ -221,24 +218,24 @@ function ResetPasswordContent() {
       {/* Header */}
       <div className="text-center mb-8">
         <div className="inline-flex mb-4">
-          <div className="w-16 h-16 rounded-2xl bg-accent-500/10 border border-accent-500/20 flex items-center justify-center">
-            <KeyRound className="w-8 h-8 text-accent-400" />
+          <div className="w-16 h-16 rounded-2xl bg-action-soft border border-bordure flex items-center justify-center">
+            <KeyRound className="w-8 h-8 text-texte-action" />
           </div>
         </div>
         <h2
-          className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-2"
+          className="text-2xl sm:text-3xl font-extrabold text-texte mb-2"
         >
           Nouveau mot de passe
         </h2>
-        <p className="text-slate-500 dark:text-slate-400 text-sm">
+        <p className="text-texte-discret text-sm">
           Choisissez un nouveau mot de passe pour{" "}
-          <span className="text-primary-400 font-medium">{email}</span>
+          <span className="text-texte-action font-medium">{email}</span>
         </p>
       </div>
 
       {/* Error */}
       {error && (
-        <div className="mb-6 flex items-start gap-3 p-4 rounded-2xl bg-emergency-500/10 border border-emergency-500/20 text-emergency-500 text-sm">
+        <div className="mb-6 flex items-start gap-3 p-4 rounded-2xl bg-danger-soft border border-danger/30 text-danger text-sm">
           <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
@@ -248,11 +245,11 @@ function ResetPasswordContent() {
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* New password */}
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+          <label htmlFor="password" className="block text-sm font-medium text-texte-discret mb-2">
             Nouveau mot de passe
           </label>
           <div className="relative">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret" />
             <input
               id="password"
               name="password"
@@ -266,13 +263,13 @@ function ResetPasswordContent() {
               value={form.password}
               onChange={handleChange}
               placeholder="••••••••"
-              className="w-full pl-12 pr-12 py-3.5 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/50 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20 transition-all duration-200 text-sm"
+              className="w-full pl-12 pr-12 py-3.5 bg-surface border border-bordure rounded-xl text-texte placeholder:text-texte-discret focus:outline-none focus:border-action focus:ring-2 focus:ring-action/40 transition-colors duration-200 text-sm"
               autoFocus
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 dark:text-slate-300 transition-colors"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-texte-discret hover:text-texte transition-colors"
               aria-label={showPassword ? "Masquer" : "Afficher"}
             >
               {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -284,11 +281,11 @@ function ResetPasswordContent() {
 
         {/* Confirm password */}
         <div>
-          <label htmlFor="confirmPassword" className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+          <label htmlFor="confirmPassword" className="block text-sm font-medium text-texte-discret mb-2">
             Confirmer le mot de passe
           </label>
           <div className="relative">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret" />
             <input
               id="confirmPassword"
               name="confirmPassword"
@@ -299,17 +296,17 @@ function ResetPasswordContent() {
               value={form.confirmPassword}
               onChange={handleChange}
               placeholder="••••••••"
-              className={`w-full pl-12 pr-4 py-3.5 bg-white dark:bg-slate-900/60 border rounded-xl text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 transition-all duration-200 text-sm ${
+              className={`w-full pl-12 pr-4 py-3.5 bg-surface  border rounded-xl text-texte  placeholder:text-texte-discret focus:outline-none focus:ring-2 transition-colors duration-200 text-sm ${
                 form.confirmPassword.length > 0 && form.password !== form.confirmPassword
-                  ? "border-emergency-500/50 focus:border-emergency-500/50 focus:ring-emergency-500/20"
+                  ? "border-danger/30 focus:border-danger focus:ring-danger/40"
                   : form.confirmPassword.length > 0 && form.password === form.confirmPassword
-                    ? "border-secondary-500/50 focus:border-secondary-500/50 focus:ring-secondary-500/20"
-                    : "border-slate-200 dark:border-slate-700/50 focus:border-primary-500/50 focus:ring-primary-500/20"
+                    ? "border-succes/30 focus:border-succes focus:ring-succes/40"
+                    : "border-bordure focus:border-action focus:ring-action/40"
               }`}
             />
           </div>
           {form.confirmPassword.length > 0 && form.password !== form.confirmPassword && (
-            <p className="mt-1.5 text-xs text-emergency-500">Les mots de passe ne correspondent pas</p>
+            <p className="mt-1.5 text-xs text-danger">Les mots de passe ne correspondent pas</p>
           )}
         </div>
 
@@ -317,10 +314,8 @@ function ResetPasswordContent() {
         <button
           type="submit"
           disabled={loading}
-          className="group relative w-full py-3.5 rounded-xl text-sm font-semibold text-white overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-primary-500/25 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="group relative w-full py-3.5 rounded-xl text-sm font-semibold bg-action text-on-action hover:bg-action-hover transition-colors duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          <span className="absolute inset-0 bg-gradient-to-r from-primary-600 to-cyan-500" />
-          <span className="absolute inset-0 bg-gradient-to-r from-primary-500 to-secondary-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           <span className="relative flex items-center justify-center gap-2">
             {loading ? (
               <Loader2 className="w-5 h-5 animate-spin" />

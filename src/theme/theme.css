@@ -89,8 +89,6 @@
   --surface-elevated: #ffffff;
   --border: #e2e8f0;
   --muted: #64748b;
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.3);
 
   /* Jetons de rôle (charte v1.0, corrigée : voir docs/CHARTE-APPLICATION.md). Thème bleu, clair. */
   --mc-action: #005dba;
@@ -125,8 +123,6 @@
   --surface-elevated: #1e293b;
   --border: #1e293b;
   --muted: #94a3b8;
-  --glass-bg: rgba(15, 23, 42, 0.7);
-  --glass-border: rgba(30, 41, 59, 0.5);
 
   /* Jetons de rôle, thème bleu, sombre : l'action reste foncée (texte blanc dessus), le texte d'action s'éclaircit */
   --mc-action: #005dba;

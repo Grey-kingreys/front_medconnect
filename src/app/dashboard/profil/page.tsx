@@ -338,7 +338,7 @@ export default function ProfilePage() {
                 className="w-full h-full object-cover"
                 fallback={<span className="text-2xl sm:text-3xl font-bold text-on-action">{initials}</span>}
               />
-              <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-succes rounded-full border-2 border-surface flex items-center justify-center">
+              <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-action rounded-full border-2 border-surface flex items-center justify-center">
                 <CheckCircle2 className="w-3 h-3 text-on-action" />
               </div>
             </div>

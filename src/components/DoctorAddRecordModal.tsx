@@ -81,32 +81,32 @@ export default function DoctorAddRecordModal({ isOpen, onClose, type, onSuccess 
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={handleClose} />
-      <div className="relative w-full max-w-2xl bg-white dark:bg-[#0f172a] rounded-[2.5rem] shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in duration-300 flex flex-col max-h-[90vh]">
+      <div className="absolute inset-0 bg-texte/50 " onClick={handleClose} />
+      <div className="relative w-full max-w-2xl bg-surface rounded-[2.5rem] shadow-sm border border-bordure overflow-hidden animate-in fade-in zoom-in duration-300 flex flex-col max-h-[90vh]">
         
         {/* Header */}
-        <div className="p-8 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50 shrink-0">
+        <div className="p-8 border-b border-bordure flex items-center justify-between bg-surface-alt shrink-0">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-primary-500/10 flex items-center justify-center text-primary-500">
+            <div className="w-12 h-12 rounded-2xl bg-action-soft flex items-center justify-center text-texte-action">
               {type === "consultation" && <ClipboardList className="w-6 h-6" />}
               {type === "ordonnance" && <Pill className="w-6 h-6" />}
               {type === "vaccin" && <Syringe className="w-6 h-6" />}
               {type === "rendezvous" && <Calendar className="w-6 h-6" />}
             </div>
             <div>
-              <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h3 className="text-xl font-black text-texte tracking-tight">
                 {type === "consultation" && "Nouvelle Consultation"}
                 {type === "ordonnance" && "Nouvelle Ordonnance"}
                 {type === "vaccin" && "Enregistrer un Vaccin"}
                 {type === "rendezvous" && "Programmer un RDV"}
               </h3>
-              <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">
+              <p className="text-xs text-texte-discret font-bold uppercase tracking-widest">
                 {step === "select_patient" ? "Étape 1 : Choisir le patient" : `Étape 2 : Détails du document`}
               </p>
             </div>
           </div>
-          <button onClick={handleClose} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors">
-            <X className="w-6 h-6 text-slate-400" />
+          <button onClick={handleClose} className="p-2 hover:bg-surface-alt rounded-xl transition-colors">
+            <X className="w-6 h-6 text-texte-discret" />
           </button>
         </div>
 
@@ -114,36 +114,36 @@ export default function DoctorAddRecordModal({ isOpen, onClose, type, onSuccess 
         <div className="p-8 overflow-y-auto custom-scrollbar flex-1">
           {success ? (
             <div className="py-12 flex flex-col items-center justify-center text-center gap-4 animate-in zoom-in">
-              <div className="w-20 h-20 bg-emerald-500/10 rounded-full flex items-center justify-center text-emerald-500">
+              <div className="w-20 h-20 bg-succes-soft rounded-full flex items-center justify-center text-succes-texte">
                 <CheckCircle2 className="w-12 h-12" />
               </div>
-              <h3 className="text-2xl font-black text-slate-900 dark:text-white">Opération Réussie</h3>
-              <p className="text-slate-500">Le dossier du patient a été mis à jour avec succès.</p>
+              <h3 className="text-2xl font-black text-texte ">Opération Réussie</h3>
+              <p className="text-texte-discret">Le dossier du patient a été mis à jour avec succès.</p>
             </div>
           ) : step === "select_patient" ? (
             <div className="space-y-6">
               <div className="relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret" />
                 <input 
                   type="text"
                   placeholder="Rechercher un patient (nom, email...)"
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  className="w-full pl-12 pr-4 py-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl outline-none focus:ring-2 focus:ring-primary-500/50 transition-all"
+                  className="w-full pl-12 pr-4 py-4 bg-surface-alt border border-bordure rounded-2xl outline-none focus:ring-2 focus:ring-action/40 transition-all"
                 />
               </div>
 
               {loadingPatients ? (
                 <div className="flex flex-col items-center py-10 gap-3">
-                  <Loader2 className="w-8 h-8 animate-spin text-primary-500" />
-                  <p className="text-sm text-slate-500">Chargement de votre liste de patients...</p>
+                  <Loader2 className="w-8 h-8 animate-spin text-texte-action" />
+                  <p className="text-sm text-texte-discret">Chargement de votre liste de patients...</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-3">
                   {filteredPatients.length === 0 ? (
-                    <div className="py-10 text-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-3xl">
-                      <User className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-                      <p className="text-sm text-slate-500">Aucun patient trouvé.</p>
+                    <div className="py-10 text-center border-2 border-dashed border-bordure rounded-3xl">
+                      <User className="w-10 h-10 text-texte-discret mx-auto mb-2" />
+                      <p className="text-sm text-texte-discret">Aucun patient trouvé.</p>
                     </div>
                   ) : (
                     filteredPatients.map(p => (
@@ -153,16 +153,16 @@ export default function DoctorAddRecordModal({ isOpen, onClose, type, onSuccess 
                           setSelectedPatient(p);
                           setStep("fill_form");
                         }}
-                        className="flex items-center gap-4 p-4 hover:bg-primary-50 dark:hover:bg-primary-500/10 border border-slate-100 dark:border-slate-800 rounded-2xl transition-all group text-left"
+                        className="flex items-center gap-4 p-4 hover:bg-action-soft border border-bordure rounded-2xl transition-all group text-left"
                       >
-                        <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 group-hover:bg-primary-500 group-hover:text-white transition-colors">
+                        <div className="w-12 h-12 rounded-xl bg-surface-alt flex items-center justify-center text-texte-discret group-hover:bg-action-soft group-hover:text-on-action transition-colors">
                           <User className="w-6 h-6" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-slate-900 dark:text-white truncate">{p.prenom} {p.nom}</p>
-                          <p className="text-xs text-slate-500 truncate">{p.email}</p>
+                          <p className="font-bold text-texte truncate">{p.prenom} {p.nom}</p>
+                          <p className="text-xs text-texte-discret truncate">{p.email}</p>
                         </div>
-                        <ArrowRight className="w-5 h-5 text-slate-300 group-hover:text-primary-500 group-hover:translate-x-1 transition-all" />
+                        <ArrowRight className="w-5 h-5 text-texte-discret group-hover:text-texte-action group-hover:translate-x-1 transition-all" />
                       </button>
                     ))
                   )}
@@ -171,17 +171,17 @@ export default function DoctorAddRecordModal({ isOpen, onClose, type, onSuccess 
             </div>
           ) : (
             <div className="space-y-6 animate-in slide-in-from-right duration-300">
-              <div className="flex items-center gap-4 p-4 bg-primary-500/5 border border-primary-500/10 rounded-2xl mb-6">
-                <div className="w-10 h-10 rounded-lg bg-primary-500 text-white flex items-center justify-center font-bold">
+              <div className="flex items-center gap-4 p-4 bg-action-soft border border-bordure rounded-2xl mb-6">
+                <div className="w-10 h-10 rounded-lg bg-action text-on-action flex items-center justify-center font-bold">
                   {selectedPatient?.prenom[0]}{selectedPatient?.nom[0]}
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-primary-500 uppercase">Patient sélectionné</p>
-                  <p className="font-bold text-slate-900 dark:text-white">{selectedPatient?.prenom} {selectedPatient?.nom}</p>
+                  <p className="text-xs font-bold text-texte-action uppercase">Patient sélectionné</p>
+                  <p className="font-bold text-texte ">{selectedPatient?.prenom} {selectedPatient?.nom}</p>
                 </div>
                 <button 
                   onClick={() => setStep("select_patient")}
-                  className="ml-auto text-xs font-bold text-slate-500 hover:text-primary-500 underline"
+                  className="ml-auto text-xs font-bold text-texte-discret hover:text-texte-action underline"
                 >
                   Changer
                 </button>
@@ -221,24 +221,24 @@ function ConsultationForm({ patientId, currentUser, onFinish, setSubmitting, sub
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1">
-        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Motif</label>
-        <textarea required className="w-full p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl outline-none focus:border-primary-500/50 h-24 resize-none" value={form.motif} onChange={e => setForm({...form, motif: e.target.value})} placeholder="Motif de la consultation..." />
+        <label className="text-[10px] font-black text-texte-discret uppercase tracking-widest ml-1">Motif</label>
+        <textarea required className="w-full p-4 bg-surface-alt border border-bordure rounded-2xl outline-none focus:border-action h-24 resize-none" value={form.motif} onChange={e => setForm({...form, motif: e.target.value})} placeholder="Motif de la consultation..." />
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1">
-          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Date</label>
-          <input type="date" className="w-full p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl outline-none" value={form.dateConsultation} onChange={e => setForm({...form, dateConsultation: e.target.value})} />
+          <label className="text-[10px] font-black text-texte-discret uppercase tracking-widest ml-1">Date</label>
+          <input type="date" className="w-full p-4 bg-surface-alt border border-bordure rounded-2xl outline-none" value={form.dateConsultation} onChange={e => setForm({...form, dateConsultation: e.target.value})} />
         </div>
         <div className="space-y-1">
-          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Diagnostic</label>
-          <input className="w-full p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl outline-none" value={form.diagnostic} onChange={e => setForm({...form, diagnostic: e.target.value})} placeholder="Diagnostic..." />
+          <label className="text-[10px] font-black text-texte-discret uppercase tracking-widest ml-1">Diagnostic</label>
+          <input className="w-full p-4 bg-surface-alt border border-bordure rounded-2xl outline-none" value={form.diagnostic} onChange={e => setForm({...form, diagnostic: e.target.value})} placeholder="Diagnostic..." />
         </div>
       </div>
       <div className="space-y-1">
-        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Notes</label>
-        <textarea className="w-full p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl outline-none h-32 resize-none" value={form.notes} onChange={e => setForm({...form, notes: e.target.value})} placeholder="Observations..." />
+        <label className="text-[10px] font-black text-texte-discret uppercase tracking-widest ml-1">Notes</label>
+        <textarea className="w-full p-4 bg-surface-alt border border-bordure rounded-2xl outline-none h-32 resize-none" value={form.notes} onChange={e => setForm({...form, notes: e.target.value})} placeholder="Observations..." />
       </div>
-      <button disabled={submitting} className="w-full py-4 bg-primary-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl hover:bg-primary-700 transition-all flex items-center justify-center gap-2">
+      <button disabled={submitting} className="w-full py-4 bg-action text-on-action rounded-2xl font-black text-xs uppercase tracking-widest shadow-sm hover:bg-action-hover transition-all flex items-center justify-center gap-2">
         {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Save className="w-5 h-5" /> Enregistrer la consultation</>}
       </button>
     </form>
@@ -266,7 +266,7 @@ function OrdonnanceForm({ patientId, currentUser, onFinish, setSubmitting, submi
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <OrdonnanceMedicamentsInput value={medicaments} onChange={setMedicaments} />
-      <button disabled={submitting} className="w-full py-4 bg-secondary-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl hover:bg-secondary-700 transition-all flex items-center justify-center gap-2">
+      <button disabled={submitting} className="w-full py-4 bg-action text-on-action rounded-2xl font-black text-xs uppercase tracking-widest shadow-sm hover:bg-action-hover transition-all flex items-center justify-center gap-2">
         {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Save className="w-5 h-5" /> Générer l'ordonnance</>}
       </button>
     </form>
@@ -294,20 +294,20 @@ function VaccinForm({ patientId, currentUser, onFinish, setSubmitting, submittin
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1">
-        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Vaccin</label>
-        <input required className="w-full p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl outline-none" value={form.vaccin} onChange={e => setForm({...form, vaccin: e.target.value})} placeholder="Nom du vaccin..." />
+        <label className="text-[10px] font-black text-texte-discret uppercase tracking-widest ml-1">Vaccin</label>
+        <input required className="w-full p-4 bg-surface-alt border border-bordure rounded-2xl outline-none" value={form.vaccin} onChange={e => setForm({...form, vaccin: e.target.value})} placeholder="Nom du vaccin..." />
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1">
-          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Date</label>
-          <input type="date" className="w-full p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl outline-none" value={form.dateVaccin} onChange={e => setForm({...form, dateVaccin: e.target.value})} />
+          <label className="text-[10px] font-black text-texte-discret uppercase tracking-widest ml-1">Date</label>
+          <input type="date" className="w-full p-4 bg-surface-alt border border-bordure rounded-2xl outline-none" value={form.dateVaccin} onChange={e => setForm({...form, dateVaccin: e.target.value})} />
         </div>
         <div className="space-y-1">
-          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Rappel</label>
-          <input type="date" className="w-full p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl outline-none" value={form.prochainRappel} onChange={e => setForm({...form, prochainRappel: e.target.value})} />
+          <label className="text-[10px] font-black text-texte-discret uppercase tracking-widest ml-1">Rappel</label>
+          <input type="date" className="w-full p-4 bg-surface-alt border border-bordure rounded-2xl outline-none" value={form.prochainRappel} onChange={e => setForm({...form, prochainRappel: e.target.value})} />
         </div>
       </div>
-      <button disabled={submitting} className="w-full py-4 bg-accent-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl hover:bg-accent-700 transition-all flex items-center justify-center gap-2">
+      <button disabled={submitting} className="w-full py-4 bg-action text-on-action rounded-2xl font-black text-xs uppercase tracking-widest shadow-sm hover:bg-action-hover transition-all flex items-center justify-center gap-2">
         {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Save className="w-5 h-5" /> Enregistrer le vaccin</>}
       </button>
     </form>
@@ -333,14 +333,14 @@ function RendezVousForm({ patientId, onFinish, setSubmitting, submitting }: any)
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1">
-        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Motif</label>
-        <input required className="w-full p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl outline-none" value={form.motif} onChange={e => setForm({...form, motif: e.target.value})} placeholder="Motif du rendez-vous..." />
+        <label className="text-[10px] font-black text-texte-discret uppercase tracking-widest ml-1">Motif</label>
+        <input required className="w-full p-4 bg-surface-alt border border-bordure rounded-2xl outline-none" value={form.motif} onChange={e => setForm({...form, motif: e.target.value})} placeholder="Motif du rendez-vous..." />
       </div>
       <div className="space-y-1">
-        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Date et Heure</label>
-        <input type="datetime-local" required className="w-full p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl outline-none" value={form.date} onChange={e => setForm({...form, date: e.target.value})} />
+        <label className="text-[10px] font-black text-texte-discret uppercase tracking-widest ml-1">Date et Heure</label>
+        <input type="datetime-local" required className="w-full p-4 bg-surface-alt border border-bordure rounded-2xl outline-none" value={form.date} onChange={e => setForm({...form, date: e.target.value})} />
       </div>
-      <button disabled={submitting} className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl hover:bg-slate-800 transition-all flex items-center justify-center gap-2">
+      <button disabled={submitting} className="w-full py-4 bg-action text-on-action rounded-2xl font-black text-xs uppercase tracking-widest shadow-sm hover:bg-action-hover transition-all flex items-center justify-center gap-2">
         {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Calendar className="w-5 h-5" /> Programmer le RDV</>}
       </button>
     </form>
