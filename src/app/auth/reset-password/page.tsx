@@ -127,7 +127,6 @@ function ResetPasswordContent() {
         <div>
           <h2
             className="text-xl font-bold text-slate-900 dark:text-white mb-2"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
             Vérification du lien...
           </h2>
@@ -152,7 +151,6 @@ function ResetPasswordContent() {
         <div>
           <h2
             className="text-2xl font-extrabold text-slate-900 dark:text-white mb-2"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
             Lien invalide ou expiré
           </h2>
@@ -196,7 +194,6 @@ function ResetPasswordContent() {
         <div>
           <h2
             className="text-2xl font-extrabold text-slate-900 dark:text-white mb-2"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
             Mot de passe réinitialisé !
           </h2>
@@ -230,7 +227,6 @@ function ResetPasswordContent() {
         </div>
         <h2
           className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-2"
-          style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
         >
           Nouveau mot de passe
         </h2>

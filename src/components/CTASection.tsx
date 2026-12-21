@@ -48,7 +48,6 @@ export default function CTASection() {
         {/* Heading */}
         <h2
           className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold text-white leading-tight tracking-tight mb-6"
-          style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
         >
           Prenez soin de votre santé
           <br />

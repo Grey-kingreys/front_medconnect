@@ -33,7 +33,6 @@ import {
   CARTE,
   CHAMP,
   FOCUS,
-  POLICE_TITRE,
 } from "@/components/pharmacie/classes";
 import { ErreurAvecReessai } from "@/components/pharmacie/ErreurAvecReessai";
 import { formaterDateHeure, formaterHeure, formaterJour, jourConakry } from "../ventes/affichage";
@@ -446,7 +445,7 @@ export default function CloturesPage() {
 
   const enTete = (
     <div>
-      <h1 className={ui.titrePage} style={POLICE_TITRE}>
+      <h1 className={ui.titrePage}>
         Clôture de caisse
       </h1>
       <p className="text-mc-normal text-texte-discret mt-1">
@@ -506,7 +505,7 @@ export default function CloturesPage() {
           </button>
         )}
       </div>
-      <h2 className={`${ui.texte.section} mt-4 capitalize`} style={POLICE_TITRE}>
+      <h2 className={`${ui.texte.section} mt-4 capitalize`}>
         {formaterJour(jour)}
       </h2>
     </div>
@@ -557,7 +556,7 @@ export default function CloturesPage() {
 
   const blocRemontees = peutVoirAnomalies && (erreurRemontees || (remontees !== null && remontees.length > 0)) && (
     <section className={CARTE} aria-labelledby="titre-remontees">
-      <h2 id="titre-remontees" className={`${ui.texte.section} mb-4`} style={POLICE_TITRE}>
+      <h2 id="titre-remontees" className={`${ui.texte.section} mb-4`}>
         Sommes arrivées après une clôture (toutes journées)
       </h2>
       {erreurRemontees ? (
@@ -593,7 +592,7 @@ export default function CloturesPage() {
   const clotures = moisCharge !== null && moisCharge.mois === mois ? moisCharge.clotures : null;
   const blocMois = (
     <section className={CARTE} aria-labelledby="titre-mois">
-      <h2 id="titre-mois" className={`${ui.texte.section} mb-4`} style={POLICE_TITRE}>
+      <h2 id="titre-mois" className={`${ui.texte.section} mb-4`}>
         Journées clôturées ce mois-ci
       </h2>
       {clotures === null ? (
@@ -678,7 +677,7 @@ export default function CloturesPage() {
           </div>
         )}
         <section className={CARTE} aria-labelledby="titre-totaux">
-          <h2 id="titre-totaux" className={`${ui.texte.section} mb-4`} style={POLICE_TITRE}>
+          <h2 id="titre-totaux" className={`${ui.texte.section} mb-4`}>
             Totaux par mode
           </h2>
           {cloture.totaux.length === 0 ? (
@@ -709,7 +708,7 @@ export default function CloturesPage() {
     corps = (
       <>
         <section className={CARTE} aria-labelledby="titre-caisses">
-          <h2 id="titre-caisses" className={`${ui.texte.section} mb-4`} style={POLICE_TITRE}>
+          <h2 id="titre-caisses" className={`${ui.texte.section} mb-4`}>
             Caisses de la journée
           </h2>
           {prepActuelle.sessions.length === 0 ? (
@@ -734,7 +733,7 @@ export default function CloturesPage() {
 
         {prepActuelle.postesAttendus.length > 0 && (
           <section className={CARTE} aria-labelledby="titre-a-regler">
-            <h2 id="titre-a-regler" className={`${ui.texte.section} mb-4`} style={POLICE_TITRE}>
+            <h2 id="titre-a-regler" className={`${ui.texte.section} mb-4`}>
               À régler avant de clôturer
             </h2>
             <ul className="space-y-3">
@@ -756,7 +755,7 @@ export default function CloturesPage() {
         )}
 
         <section className={CARTE} aria-labelledby="titre-totaux">
-          <h2 id="titre-totaux" className={`${ui.texte.section} mb-4`} style={POLICE_TITRE}>
+          <h2 id="titre-totaux" className={`${ui.texte.section} mb-4`}>
             Totaux par mode
           </h2>
           {prepActuelle.totaux.length === 0 ? (

@@ -18,9 +18,7 @@ import {
   BOUTON_PRIMAIRE,
   BOUTON_SECONDAIRE,
   CARTE,
-  CHAMP,
-  POLICE_TITRE,
-} from "@/components/pharmacie/classes";
+  CHAMP,} from "@/components/pharmacie/classes";
 import { formaterJour } from "../ventes/affichage";
 import { ChampEspeces } from "./ChampEspeces";
 import { montantDepuisChiffres } from "./comptage";
@@ -201,7 +199,7 @@ export function FermetureCaisse({ structureId, sessionId, bilan, modes, jourPass
   return (
     <>
       <div id="fermeture-caisse" className={`${CARTE} space-y-5`}>
-        <h2 className={ui.texte.section} style={POLICE_TITRE}>
+        <h2 className={ui.texte.section}>
           Fermeture de la caisse
         </h2>
         {jourPasse !== null && (
@@ -424,7 +422,6 @@ export function CaisseFermee({ bilan, jourPasse, onNouvelleCaisse }: CaisseFerme
         ref={titre}
         tabIndex={-1}
         className="text-mc-page font-semibold text-texte focus:outline-none"
-        style={POLICE_TITRE}
       >
         Caisse fermée
       </h2>

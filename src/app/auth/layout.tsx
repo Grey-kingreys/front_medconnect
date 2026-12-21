@@ -35,7 +35,6 @@ export default function AuthLayout({
             <LogoMarque largeur={40} alt="" priority />
             <span
               className="text-xl font-bold tracking-tight text-texte"
-              style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
             >
               MedConnecte
             </span>
@@ -46,7 +45,6 @@ export default function AuthLayout({
         <div className="relative z-10 space-y-6">
           <h1
             className="text-4xl xl:text-5xl font-extrabold text-slate-900 dark:text-white leading-tight"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
             Votre santé,
             <br />
@@ -85,7 +83,6 @@ export default function AuthLayout({
               <LogoMarque largeur={40} alt="" priority />
               <span
                 className="text-xl font-bold tracking-tight text-texte"
-                style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
               >
                 MedConnecte
               </span>

@@ -149,7 +149,6 @@ export default function ComptoirPharmacie({
           <h2
             id={titreId}
             className="text-lg font-semibold text-slate-900 dark:text-white"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
             Au comptoir
           </h2>

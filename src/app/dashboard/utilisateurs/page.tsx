@@ -133,7 +133,6 @@ export default function UtilisateursPage() {
         <div>
           <h1
             className="text-2xl font-extrabold text-slate-900 dark:text-white"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
             Utilisateurs
           </h1>

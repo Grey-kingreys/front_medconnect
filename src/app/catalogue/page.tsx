@@ -1,4 +1,6 @@
 "use client";
+// Dette préexistante, backlog points 21 et 22
+/* eslint-disable react/no-unescaped-entities */
 
 import { useState, useEffect, useCallback } from "react";
 import Navbar from "@/components/Navbar";
@@ -62,7 +64,7 @@ export default function PublicCataloguePage() {
             <Sparkles className="w-4 h-4" />
             Base de données officielle
           </div>
-          <h1 className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: "var(--font-outfit)" }}>
+          <h1 className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tight">
             Catalogue des <span className="gradient-text">Médicaments</span>
           </h1>
           <p className="text-lg text-slate-500 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">

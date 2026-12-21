@@ -70,7 +70,6 @@ export default function MesAppareilsPage() {
         </Link>
         <h1
           className="mt-3 text-2xl sm:text-3xl font-extrabold text-texte"
-          style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
         >
           Mes appareils connectés
         </h1>
@@ -82,7 +81,6 @@ export default function MesAppareilsPage() {
       <div className="bg-surface border border-bordure rounded-3xl p-6 sm:p-8">
         <h2
           className="text-lg font-semibold text-texte mb-6"
-          style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
         >
           Appareils connectés
         </h2>

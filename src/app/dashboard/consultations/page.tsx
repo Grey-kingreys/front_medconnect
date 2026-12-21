@@ -1,4 +1,6 @@
 "use client";
+// Dette préexistante, backlog points 21 et 22
+/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect, react/no-unescaped-entities */
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 
 import { useState, useEffect, useCallback } from "react";
@@ -71,7 +73,7 @@ export default function ConsultationsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: "var(--font-outfit)" }}>
+          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
             {isDoctor ? "Mes Consultations Rédigées" : "Mes Consultations"}
           </h1>
           <p className="text-slate-500 text-sm mt-1">

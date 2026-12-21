@@ -33,7 +33,6 @@ import {
   CARTE,
   CHAMP,
   FOCUS,
-  POLICE_TITRE,
 } from "@/components/pharmacie/classes";
 import { ErreurAvecReessai } from "@/components/pharmacie/ErreurAvecReessai";
 import { formaterHeure, formaterJour, jourConakry } from "../ventes/affichage";
@@ -261,7 +260,7 @@ export default function NouvelleVentePage() {
   const enTete = (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h1 className={ui.titrePage} style={POLICE_TITRE}>
+        <h1 className={ui.titrePage}>
           Nouvelle vente
         </h1>
         <p className="text-mc-normal text-texte-discret mt-1">
@@ -613,7 +612,6 @@ export default function NouvelleVentePage() {
             ref={titreSucces}
             tabIndex={-1}
             className="text-mc-page font-semibold text-texte focus:outline-none"
-            style={POLICE_TITRE}
           >
             Vente enregistrée
           </h2>
@@ -873,7 +871,7 @@ export default function NouvelleVentePage() {
           )}
 
           <section className={`${CARTE} flex flex-col gap-4 lg:min-h-0 lg:flex-1`} aria-labelledby="titre-panier">
-            <h2 id="titre-panier" className={ui.texte.section} style={POLICE_TITRE}>
+            <h2 id="titre-panier" className={ui.texte.section}>
               Panier
             </h2>
 

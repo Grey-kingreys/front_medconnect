@@ -4,7 +4,6 @@ import { useId } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Save } from "lucide-react";
 import type { EtatBloc } from "./enregistrement";
 
-const POLICE_TITRE = { fontFamily: "var(--font-outfit, var(--font-inter))" } as const;
 const CARTE = "bg-white dark:bg-[#0f172a]/80 border border-slate-200 dark:border-slate-800/50 rounded-3xl p-6";
 const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500";
 const BOUTON_PRIMAIRE = `inline-flex items-center justify-center gap-2 px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-2xl text-sm font-bold transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${FOCUS}`;
@@ -28,7 +27,7 @@ export function BlocModifiable({ titre, description, modifiable, etat, modifie, 
 
   const entete = (
     <>
-      <h2 id={idTitre} className="text-lg font-bold text-slate-900 dark:text-white" style={POLICE_TITRE}>
+      <h2 id={idTitre} className="text-lg font-bold text-slate-900 dark:text-white">
         {titre}
       </h2>
       {description && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>}

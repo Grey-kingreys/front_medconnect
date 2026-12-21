@@ -20,7 +20,6 @@ import {
   CARTE,
   CHAMP,
   FOCUS,
-  POLICE_TITRE,
 } from "@/components/pharmacie/classes";
 import { ErreurAvecReessai } from "@/components/pharmacie/ErreurAvecReessai";
 import { formaterDateHeure } from "../ventes/affichage";
@@ -348,7 +347,7 @@ function AnomaliesContenu() {
 
   const enTete = (
     <div>
-      <h1 className={ui.titrePage} style={POLICE_TITRE}>
+      <h1 className={ui.titrePage}>
         Anomalies
       </h1>
       <p className="text-mc-normal text-texte-discret mt-1">
@@ -412,7 +411,7 @@ function AnomaliesContenu() {
             {anomalies.map((a) => (
               <li key={a.id} className={`${CARTE} space-y-3`}>
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                  <h2 className={ui.texte.section} style={POLICE_TITRE}>
+                  <h2 className={ui.texte.section}>
                     {titreAnomalie(a)}
                   </h2>
                   <p className="text-mc-normal text-texte-discret">{formaterDateHeure(a.creeLe)}</p>

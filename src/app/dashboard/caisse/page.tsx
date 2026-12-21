@@ -26,9 +26,7 @@ import {
   ALERTE_SUCCES,
   BOUTON_PRIMAIRE,
   BOUTON_SECONDAIRE,
-  CARTE,
-  POLICE_TITRE,
-} from "@/components/pharmacie/classes";
+  CARTE,} from "@/components/pharmacie/classes";
 import { ErreurAvecReessai } from "@/components/pharmacie/ErreurAvecReessai";
 import { formaterDateHeure, formaterHeure, formaterJour, jourConakry } from "../ventes/affichage";
 import { ChampEspeces } from "./ChampEspeces";
@@ -217,7 +215,7 @@ export default function MaCaissePage() {
 
   const enTete = (
     <div>
-      <h1 className={ui.titrePage} style={POLICE_TITRE}>
+      <h1 className={ui.titrePage}>
         Ma caisse
       </h1>
       <p className="text-mc-normal text-texte-discret mt-1">
@@ -377,7 +375,7 @@ export default function MaCaissePage() {
 
       {session !== null && !autreVendeur && (
         <div className={`${CARTE} space-y-5`}>
-          <h2 className={ui.texte.section} style={POLICE_TITRE}>
+          <h2 className={ui.texte.section}>
             Caisse ouverte
           </h2>
           <div className="text-mc-normal text-texte space-y-1">
@@ -489,7 +487,7 @@ export default function MaCaissePage() {
       {session !== null && !autreVendeur && bilan !== null && (
         <>
           <div className={`${CARTE} space-y-2`}>
-            <h2 className={ui.texte.section} style={POLICE_TITRE}>
+            <h2 className={ui.texte.section}>
               Votre activité
             </h2>
             <div className="text-mc-normal text-texte space-y-1">
@@ -505,7 +503,7 @@ export default function MaCaissePage() {
           </div>
 
           <div className={`${CARTE} space-y-2`}>
-            <h2 className={ui.texte.section} style={POLICE_TITRE}>
+            <h2 className={ui.texte.section}>
               Mouvements de caisse
             </h2>
             {bilan.mouvements.length === 0 ? (
@@ -522,7 +520,7 @@ export default function MaCaissePage() {
           </div>
 
           <div className={`${CARTE} space-y-2`}>
-            <h2 className={ui.texte.section} style={POLICE_TITRE}>
+            <h2 className={ui.texte.section}>
               Attendu dans la caisse
             </h2>
             <div className="text-mc-normal text-texte space-y-1">

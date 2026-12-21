@@ -95,7 +95,6 @@ function StepCard({
         {/* Content */}
         <h3
           className="text-xl font-bold text-[var(--foreground)] mb-3"
-          style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
         >
           {step.title}
         </h3>
@@ -148,7 +147,6 @@ export default function HowItWorksSection() {
           </span>
           <h2
             className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-6"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
             <span className="text-[var(--foreground)]">Simple comme </span>
             <span className="gradient-text">1, 2, 3, 4</span>

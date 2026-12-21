@@ -186,7 +186,6 @@ function PricingCard({
         <div className="mb-6">
           <h3
             className="text-xl font-bold text-[var(--foreground)] mb-2"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
             {plan.name}
           </h3>
@@ -198,7 +197,6 @@ function PricingCard({
           <div className="flex items-baseline gap-1">
             <span
               className="text-4xl font-extrabold text-[var(--foreground)]"
-              style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
             >
               {plan.price}
             </span>
@@ -307,7 +305,6 @@ export default function PricingSection() {
           </span>
           <h2
             className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-6"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
             <span className="text-[var(--foreground)]">Un plan pour </span>
             <span className="gradient-text">chaque acteur</span>

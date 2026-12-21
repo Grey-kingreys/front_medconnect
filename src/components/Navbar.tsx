@@ -67,7 +67,6 @@ export default function Navbar() {
           <LogoMarque largeur={40} alt="" priority className="transition-transform duration-300 group-hover:scale-105" />
           <span
             className="text-xl font-bold tracking-tight text-texte"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
             MedConnecte
           </span>

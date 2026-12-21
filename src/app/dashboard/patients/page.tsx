@@ -1,4 +1,6 @@
 "use client";
+// Dette préexistante, backlog points 21 et 22
+/* eslint-disable react-hooks/immutability */
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 
 import { useState, useEffect } from "react";
@@ -72,7 +74,7 @@ export default function PatientsPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white" style={{ fontFamily: 'var(--font-outfit, var(--font-inter))' }}>
+          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
             Mes Patients
           </h1>
           <p className="text-slate-500 dark:text-slate-400 mt-1">

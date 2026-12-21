@@ -108,7 +108,6 @@ export default function RegisterPage() {
       <div className="text-center mb-8">
         <h2
           className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-2"
-          style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
         >
           Créer un compte
         </h2>

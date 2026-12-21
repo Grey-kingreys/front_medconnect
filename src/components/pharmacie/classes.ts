@@ -5,8 +5,6 @@
  */
 import { ui } from "@/theme/ui";
 
-export const POLICE_TITRE = { fontFamily: "var(--font-outfit, var(--font-inter))" } as const;
-
 export const CARTE = ui.carte;
 export const CHAMP = ui.champ;
 export const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-action";

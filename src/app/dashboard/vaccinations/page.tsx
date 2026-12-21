@@ -76,7 +76,7 @@ export default function VaccinationsPage() {
               <ShieldCheck className="w-4 h-4" />
               <span className="text-[10px] font-black uppercase tracking-widest">Protection Santé</span>
             </div>
-            <h1 className="text-4xl font-black tracking-tight" style={{ fontFamily: "var(--font-outfit)" }}>Mon Carnet Vaccinal</h1>
+            <h1 className="text-4xl font-black tracking-tight">Mon Carnet Vaccinal</h1>
             <p className="text-cyan-100/80 max-w-md text-sm leading-relaxed">Suivez vos vaccinations, rappels et protégez-vous efficacement contre les maladies infectieuses.</p>
           </div>
           <div className="bg-white/10 backdrop-blur-xl border border-white/20 p-6 rounded-3xl text-center min-w-[160px]">
