@@ -9,7 +9,6 @@ import {
   MapPin,
   Smartphone,
   Activity,
-  Stethoscope,
   Pill,
   Siren,
   Heart,
@@ -17,29 +16,6 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-
-/* ── Icônes médicales décoratives en fond de la section (à plat) ── */
-function FloatingElements() {
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-      <div className="absolute top-32 left-[10%] animate-float opacity-30">
-        <Stethoscope className="w-8 h-8 text-texte-action" />
-      </div>
-      <div className="absolute top-48 right-[15%] animate-float-delayed opacity-25">
-        <Pill className="w-7 h-7 text-texte-action" />
-      </div>
-      <div className="absolute top-64 left-[20%] animate-float-slow opacity-20">
-        <Heart className="w-6 h-6 text-danger" />
-      </div>
-      <div className="absolute bottom-48 right-[25%] animate-float opacity-25">
-        <Activity className="w-7 h-7 text-texte-action" />
-      </div>
-      <div className="absolute bottom-32 left-[8%] animate-float-delayed opacity-20">
-        <Shield className="w-8 h-8 text-texte-action" />
-      </div>
-    </div>
-  );
-}
 
 /* ── Maquette de téléphone avec aperçu de l'application ── */
 function PhoneMockup() {
@@ -155,17 +131,10 @@ export default function HeroSection() {
       id="hero"
       className="relative min-h-screen flex items-center bg-surface overflow-hidden"
     >
-      <FloatingElements />
-
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 lg:py-20">
         <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-center">
           {/* Left: Text Content */}
           <div className="text-center lg:text-left space-y-8">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-bordure bg-action-soft text-texte-action text-sm font-medium animate-slide-up">
-              <Sparkles className="w-4 h-4" />
-              <span>Propulsé par l&apos;Intelligence Artificielle</span>
-            </div>
 
             {/* Heading */}
             <h1
