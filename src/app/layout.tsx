@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.json",
   description:
-    "Carnet de santé numérique, orientation IA, pharmacie en ligne et urgences 24/7 en Guinée. Géolocalisez hôpitaux et cliniques à Conakry, Labé, Kindia. Gratuit, sécurisé, hors-ligne.",
+    "Carnet de santé numérique, orientation IA, pharmacie en ligne et urgences 24/7 en Guinée. Géolocalisez hôpitaux et cliniques à Conakry, Labé, Kindia. Gratuit et sécurisé.",
   keywords: [
     "MedConnecte Guinée",
     "santé numérique Conakry",
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "MedConnecte : Santé Numérique en Guinée",
     description:
-      "Carnet de santé intelligent, orientation IA, pharmacie en ligne et urgences 24/7. Gratuit, sécurisé, hors-ligne.",
+      "Carnet de santé intelligent, orientation IA, pharmacie en ligne et urgences 24/7. Gratuit et sécurisé.",
     images: ["/og-image.png"],
     creator: "@MedConnecteGN",
     site: "@MedConnecteGN",

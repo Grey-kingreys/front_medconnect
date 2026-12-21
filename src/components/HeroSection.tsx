@@ -191,7 +191,6 @@ export default function HeroSection() {
               {[
                 { icon: Shield, text: "Données chiffrées" },
                 { icon: Smartphone, text: "PWA installable" },
-                { icon: Activity, text: "Mode hors-ligne" },
               ].map((badge, i) => (
                 <div
                   key={i}
