@@ -39,6 +39,20 @@ function Etiquette({ nom, valeur }: { nom: string; valeur: string }) {
   );
 }
 
+// Jetons de rôle de la charte (src/theme/theme.css) : classe de fond, classe de texte posée dessus
+const JETONS_ROLE = [
+  { nom: "action", fond: "bg-action", texte: "text-on-action" },
+  { nom: "action-hover", fond: "bg-action-hover", texte: "text-on-action" },
+  { nom: "action-soft", fond: "bg-action-soft", texte: "text-texte-action" },
+  { nom: "surface", fond: "bg-surface", texte: "text-texte" },
+  { nom: "surface-alt", fond: "bg-surface-alt", texte: "text-texte-discret" },
+  { nom: "danger-fond", fond: "bg-danger-fond", texte: "text-on-action" },
+  { nom: "danger-soft", fond: "bg-danger-soft", texte: "text-danger" },
+  { nom: "attention-soft", fond: "bg-attention-soft", texte: "text-attention-texte" },
+  { nom: "succes-soft", fond: "bg-succes-soft", texte: "text-succes-texte" },
+  { nom: "neutre-soft", fond: "bg-neutre-soft", texte: "text-neutre" },
+] as const;
+
 const echelle = [
   { nom: "legende", px: "12px / 16px", classe: ui.texte.legende },
   { nom: "petit", px: "13px / 18px", classe: ui.texte.petit },
@@ -212,6 +226,17 @@ export default function DesignPage() {
           <div className={ui.alerte.info}><Info size={16} className="mt-0.5 shrink-0" />Le stock est synchronisé.</div>
           <div className={ui.alerte.succes}><CheckCircle2 size={16} className="mt-0.5 shrink-0" />Réception enregistrée.</div>
         </div>
+      </Section>
+
+      <Section titre="Jetons de rôle (charte)">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          {JETONS_ROLE.map((j) => (
+            <div key={j.nom} className={`rounded-mc-moyen border border-bordure p-3 text-mc-petit font-medium ${j.fond} ${j.texte}`}>
+              {j.nom}
+            </div>
+          ))}
+        </div>
+        <Etiquette nom="Thème pharmacie" valeur="poser data-theme=&quot;pharmacie&quot; sur la balise html pour voir le vert" />
       </Section>
 
       <Section titre="Cartes">

@@ -120,7 +120,7 @@ Gate: `tsc --noEmit` (projet) puis `eslint` (fichiers indexés) (pre-commit, via
 Règles contraignantes, détail dans docs/ORCHESTRATOR.md :
 - **Audience** (prioritaire) : avant toute UI, tout texte visible ou message d'erreur, appliquer le régime de l'audience ci-dessus (section 1). Non-dev : vocabulaire utilisateur, erreurs humaines et actionnables, empty states qui guident, preuves exigées.
 - **Code** : réutiliser l'existant > ranger au bon endroit > n'abstraire qu'à la règle de trois. Jamais de refactor non demandé.
-- **Visuel** : tokens, échelles restreintes, pas de « boîte dans une boîte », WCAG AA, tous les thèmes.
+- **Visuel** : la **charte graphique fait foi** (décision du 2026-12-21) : lire `docs/CHARTE-APPLICATION.md` à la racine du monorepo avant toute UI (trois couleurs à plat, tokens par rôle `color-action`, thème vert `data-theme="pharmacie"` pour les comptes pharmacie, aucun dégradé ni flou, logos officiels). Tokens, échelles restreintes, pas de « boîte dans une boîte », WCAG AA, tous les thèmes.
 - **Typographie** : jamais de tiret cadratin ni demi-cadratin (hook actif).
 - **Langues** : commentaires de code en français ; identifiants et noms de fichiers existants conservés tels quels, sans renommage.
 - **Multi-tâches** : lire docs/plans/ACTIVE.md d'abord, puis seulement le fichier de la prochaine tâche. Tâche unique ou petite : travailler directement.

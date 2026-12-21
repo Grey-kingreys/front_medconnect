@@ -12,6 +12,7 @@ import ActionEnLigne from "@/components/caisse/ActionEnLigne";
 import { horsLigneSurPoste, useEtatPoste } from "@/lib/caisse/etat_poste";
 import { routeHorsLigneAutorisee } from "@/lib/caisse/routes_hors_ligne";
 import { useAuth } from "@/hooks/useAuth";
+import { useThemeRole } from "@/hooks/useThemeRole";
 import { LogOut, ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
 import { lireContexteAcces, EVENEMENT_ACCES_REFUSE } from "@/lib/acces";
 import { estRouteAutorisee, sectionsMenu } from "@/lib/navigation_tableau_de_bord";
@@ -252,6 +253,7 @@ export default function DashboardLayout({
 }) {
   const { user, profile, loading } = useAuth();
   const pathname = usePathname();
+  useThemeRole(user, profile);
   const poste = useEtatPoste();
   const horsLigne = horsLigneSurPoste(poste);
   const [collapsed, setCollapsed] = useState(false);
