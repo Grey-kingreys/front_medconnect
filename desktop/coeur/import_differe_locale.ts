@@ -21,6 +21,7 @@ export const MESSAGE_FICHIER_DIFFERE_ILLISIBLE = "Ce fichier n'a pas pu être lu
 export const MESSAGE_FICHIER_DIFFERE_TROP_GROS = "Hors ligne, le fichier ne doit pas dépasser 1,4 Mo. Gardez seulement vos médicaments dans la feuille « Stock », puis réessayez.";
 export const MESSAGE_FICHIER_DIFFERE_FORMAT = "Le fichier doit être un classeur Excel (.xlsx). Téléchargez le modèle pour partir d'un fichier valide.";
 export const MESSAGE_IMPORT_MIS_DE_COTE = "Fichier mis de côté : il sera importé automatiquement au retour du réseau. Vous verrez le résultat dans les anomalies et sur la page du stock.";
+export const MESSAGE_IMPORT_ECARTE = "Ce fichier n'a pas pu être envoyé. Le titulaire l'a mis de côté : il reste sur ce poste, importez-le de nouveau depuis un poste en ligne.";
 export const MESSAGE_IMPORT_DIFFERE_REJOUE = "Ce fichier était déjà mis de côté.";
 
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
@@ -80,7 +81,7 @@ interface LigneEvenement {
   id: string | null;
   mode: string | null;
   nomFichier: string | null;
-  statut: "A_ENVOYER" | "ENVOYE" | "EN_ATTENTE" | "REJETE";
+  statut: "A_ENVOYER" | "ENVOYE" | "EN_ATTENTE" | "REJETE" | "MIS_DE_COTE";
   message: string | null;
   sequence: number;
 }
@@ -130,7 +131,8 @@ export function listerImportsDifferesLocaux(c: Contexte): ImportDiffere[] {
     const p = parId.get(l.id);
     const mode = modeValide(l.mode) ? l.mode : null;
     const base = { id: l.id, mode, nomFichier: l.nomFichier ?? "" };
-    if (l.statut === "REJETE") resultat.push({ ...base, statut: "REFUSE", message: l.message ?? p?.message ?? null, resultat: null });
+    if (l.statut === "MIS_DE_COTE") resultat.push({ ...base, statut: "REFUSE", message: MESSAGE_IMPORT_ECARTE, resultat: null });
+    else if (l.statut === "REJETE") resultat.push({ ...base, statut: "REFUSE", message: l.message ?? p?.message ?? null, resultat: null });
     else if (p !== undefined && p.statut === "APPLIQUE") resultat.push(depuisPhoto(p));
     else resultat.push({ ...base, statut: l.statut === "A_ENVOYER" ? "EN_ATTENTE" : "ENVOYE", message: null, resultat: null });
   }

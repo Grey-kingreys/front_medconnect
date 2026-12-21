@@ -8,7 +8,7 @@
  */
 import type { Referentiels } from "@/lib/api_caisse";
 import type { EtatPosteDesktop, ReponsePont, UtilisateurPoste } from "@/lib/caisse/contrat_desktop";
-import { estDomainePont, schemaUtilisateur, schemasParDomaine, type DomainePont, type NomMethodeAnomalie, type NomMethodeCaisse, type NomMethodeCatalogue, type NomMethodeCredit, type NomMethodeFiche, type NomMethodeFournisseur, type NomMethodeInventaire, type NomMethodeReception, type NomMethodeStock } from "@/lib/caisse/contrat_desktop_schemas";
+import { estDomainePont, schemaUtilisateur, schemasParDomaine, type DomainePont, type NomMethodeAnomalie, type NomMethodeCaisse, type NomMethodeCatalogue, type NomMethodeCredit, type NomMethodeFiche, type NomMethodeFournisseur, type NomMethodeInventaire, type NomMethodePoste, type NomMethodeReception, type NomMethodeStock } from "@/lib/caisse/contrat_desktop_schemas";
 import { permissionsRequises } from "@/lib/caisse/permissions_pont";
 import type { CoeurCaisse, ReponseAnnulation } from "./coeur";
 import { messageCorrectionEnregistree, MESSAGE_SORTIE_ENREGISTREE, MESSAGE_SORTIE_REJOUEE } from "./messages_stock";
@@ -18,8 +18,10 @@ import { MESSAGE_IMPORT_DIFFERE_REJOUE, MESSAGE_IMPORT_MIS_DE_COTE } from "./imp
 import { MESSAGE_INVENTAIRE_REJOUE, messageInventaireEnregistre, nombreEcartsAuDelaDeLaTolerance } from "./inventaire_locale";
 import { messageReceptionEnregistree, MESSAGE_FOURNISSEUR_ENREGISTRE, MESSAGE_RECEPTION_REJOUEE } from "./reception_locale";
 import { MESSAGE_AUCUNE_MODIFICATION, MESSAGE_FICHE_AJOUTEE_HORS_LIGNE, MESSAGE_FICHE_DEJA_PRESENTE, MESSAGE_FICHE_ENREGISTREE_HORS_LIGNE } from "./fiche_edition_locale";
+import { MESSAGE_MISE_DE_COTE } from "./mise_de_cote_locale";
 import { RefusCaisse } from "./refus";
 import type { EtatSynchro } from "./synchro";
+import type { MotifBlocage } from "./types_synchro";
 import type { Utilisateur } from "./types_caisse";
 
 export const MESSAGE_VALIDATION = "Cette demande n'est pas valide.";
@@ -29,6 +31,7 @@ export const MESSAGE_NON_CONNECTE = "Vous n'êtes pas authentifié.";
 /** Même texte que le garde de permissions du back. */
 export const MESSAGE_PERMISSION_REFUSEE = "Vous n'avez pas la permission d'effectuer cette action.";
 export const MESSAGE_FONCTION_ABSENTE = "Cette fonction n'est pas encore disponible sur ce poste.";
+export const MESSAGE_OPERATION_NON_BLOQUEE = "Cette opération n'est pas celle qui bloque les envois de ce poste.";
 export const MESSAGE_ECHEC_ENREGISTREMENT =
   "L'enregistrement sur ce poste a échoué. Réessayez. Si cela persiste, redémarrez l'application.";
 
@@ -101,6 +104,10 @@ export interface DepsPasserelle {
    * personne a fermé la boîte sans enregistrer. Absent : l'export du stock n'est pas disponible.
    */
   enregistrerFichier?(nomFichier: string, contenu: Buffer): Promise<boolean>;
+  /** L'opération seule que le moteur dit bloquée (identifiant et motif), null sinon ou si le moteur n'est pas branché. */
+  operationBloquee?(): { evenementId: string; motif: MotifBlocage } | null;
+  /** L'opération bloquée vient d'être mise de côté : le moteur lève le blocage et un cycle est lancé sans l'attendre. */
+  apresMiseDeCote?(): void;
   /** Journal sans corps, sans jeton, sans donnée de vente. */
   journal(message: string): void;
 }
@@ -210,6 +217,7 @@ export class Passerelle {
     if (domaine === "fiche") return this.appelerFiche(nom as NomMethodeFiche, valeurs);
     if (domaine === "catalogue") return this.appelerCatalogue(nom as NomMethodeCatalogue, valeurs);
     if (domaine === "anomalie") return this.appelerAnomalie(nom as NomMethodeAnomalie, valeurs);
+    if (domaine === "poste") return this.appelerPoste(nom as NomMethodePoste, valeurs);
     if (domaine === "stock") return this.appelerStock(nom as NomMethodeStock, valeurs);
     // Les autres domaines pharmacie brancheront leur cœur ici, une fonction à la fois.
     if (domaine !== "caisse") return echec(501, "NON_IMPLEMENTE", MESSAGE_FONCTION_ABSENTE);
@@ -433,6 +441,30 @@ export class Passerelle {
     }
   }
 
+  /**
+   * Mise de côté de l'opération bloquée (T3) : seule l'opération que le moteur dit bloquée est acceptée, jamais un
+   * identifiant choisi par le rendu. Écriture locale en une transaction, puis cycle de synchronisation sans l'attendre.
+   */
+  private appelerPoste(methode: NomMethodePoste, v: unknown[]): ReponsePont<unknown> {
+    const u = this.utilisateur as UtilisateurPoste;
+    try {
+      const bloquee = this.deps.operationBloquee?.() ?? null;
+      if (methode !== "mettreDeCote" || bloquee === null || bloquee.evenementId !== v[1]) {
+        throw new RefusCaisse(409, "OPERATION_NON_BLOQUEE", MESSAGE_OPERATION_NON_BLOQUEE);
+      }
+      const titulaire: Utilisateur = { id: u.id, nom: u.nom, superviseur: true };
+      this.deps.coeur.mettreDeCote(bloquee.evenementId, bloquee.motif, titulaire);
+      this.deps.apresMiseDeCote?.();
+      this.deps.etatChange();
+      this.deps.apresVente();
+      return succes(null, MESSAGE_MISE_DE_COTE);
+    } catch (e) {
+      if (e instanceof RefusCaisse) return { ok: false, status: e.status, code: e.code, message: e.message, details: e.details };
+      this.deps.journal(`échec poste.${methode} : ${e instanceof Error ? e.name : "inconnue"}`);
+      return echec(500, "ECHEC_ENREGISTREMENT", MESSAGE_ECHEC_ENREGISTREMENT);
+    }
+  }
+
   /** Utilisateur connecté, pharmacie du poste, droit de la fonction, catalogue : dans cet ordre. */
   private controler(domaine: DomainePont, methode: string, valeurs: unknown[]): ReponsePont<never> | null {
     const u = this.utilisateur;
@@ -527,5 +559,7 @@ export function construireEtat(coeur: CoeurCaisse, moteur: EtatSynchro, utilisat
     dernierContactLe: moteur.dernierContactLe,
     photographieLe: coeur.etatPourSynchro().photographieLe,
     messageEnvoi: moteur.erreur,
+    operationBloquee:
+      moteur.operationBloquee === null ? null : { evenementId: moteur.operationBloquee.evenementId, type: moteur.operationBloquee.type, horodatageLocal: moteur.operationBloquee.horodatageLocal },
   };
 }

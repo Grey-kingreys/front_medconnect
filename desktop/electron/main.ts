@@ -273,6 +273,14 @@ if (!premiereInstance) {
         service!.declencher("apres-vente");
       },
       apresRattachement: () => service!.declencher("demarrage"),
+      operationBloquee: () => {
+        const b = service!.etat().operationBloquee;
+        return b === null ? null : { evenementId: b.evenementId, motif: b.motif };
+      },
+      apresMiseDeCote: () => {
+        service!.moteur.apresMiseDeCote();
+        service!.declencher("apres-vente");
+      },
       etatChange: notifier,
       changerDePharmacie: lancerBascule,
       enregistrerFichier: async (nomFichier, contenu) => {

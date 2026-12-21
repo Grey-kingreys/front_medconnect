@@ -80,6 +80,9 @@ contextBridge.exposeInMainWorld("medconnecteDesktop", {
   catalogue: {
     rechercher: (s: string, recherche: string) => appeler("catalogue:rechercher", s, recherche),
   },
+  poste: {
+    mettreDeCote: (s: string, evenementId: string) => appeler("poste:mettreDeCote", s, evenementId),
+  },
   maj: { installer: () => appeler("maj:installer") },
   impression: {
     listerImprimantes: () => appeler("impression:listerImprimantes"),

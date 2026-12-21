@@ -301,6 +301,29 @@ const ETAPES: string[] = [
     dateLimite TEXT
   );
   `,
+  // Version 11 (T3, révise D754) : une opération que le serveur ne peut pas lire est mise de côté par le titulaire
+  // (statut MIS_DE_COTE, jamais supprimée) et remplacée à la MÊME séquence par une OPERATION_ECARTEE. La séquence ne
+  // peut donc plus être la clé : table reconstruite avec une clé propre, la séquence restant unique parmi les lignes
+  // qui ne sont pas mises de côté. Aucune ligne n'est perdue ni modifiée.
+  `
+  CREATE TABLE evenements_nouveau (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sequence INTEGER NOT NULL,
+    evenementId TEXT NOT NULL UNIQUE,
+    type TEXT NOT NULL,
+    horodatageLocal TEXT NOT NULL,
+    utilisateurId TEXT NOT NULL,
+    corps TEXT NOT NULL,
+    statut TEXT NOT NULL CHECK (statut IN ('A_ENVOYER', 'ENVOYE', 'EN_ATTENTE', 'REJETE', 'MIS_DE_COTE')),
+    code TEXT,
+    message TEXT
+  );
+  INSERT INTO evenements_nouveau (sequence, evenementId, type, horodatageLocal, utilisateurId, corps, statut, code, message)
+    SELECT sequence, evenementId, type, horodatageLocal, utilisateurId, corps, statut, code, message FROM evenements ORDER BY sequence;
+  DROP TABLE evenements;
+  ALTER TABLE evenements_nouveau RENAME TO evenements;
+  CREATE UNIQUE INDEX evenements_sequence_active ON evenements (sequence) WHERE statut <> 'MIS_DE_COTE';
+  `,
 ];
 
 export const VERSION_SCHEMA = ETAPES.length;

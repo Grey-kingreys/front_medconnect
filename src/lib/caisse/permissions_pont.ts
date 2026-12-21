@@ -44,6 +44,8 @@ export const PERMISSIONS_PAR_FONCTION: Record<DomainePont, Record<string, readon
   // Ajouter un médicament au stock ne demande que stock:write en ligne (POST /pharmacie/stock/:id) : pas de catalogue:write.
   fiche: { modifier: ["stock:write"], creer: ["stock:write"] },
   catalogue: { rechercher: ["stock:write"] },
+  // Réservé au titulaire : l'opération mise de côté n'est plus envoyée et le serveur en fait une anomalie.
+  poste: { mettreDeCote: ["caisse:superviser"] },
 };
 
 /** Permissions exigées par une fonction, ou null si la fonction n'existe pas dans ce domaine. */

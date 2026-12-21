@@ -5,12 +5,13 @@
     "COMPTAGE_SAISI": "CorpsComptageSaisiDto",
     "MOUVEMENT_CAISSE": "CorpsMouvementCaisseDto",
     "SESSION_FERMEE": "CorpsSessionFermeeDto",
-    "VENTE": "CorpsVenteDto"
+    "VENTE": "CorpsVenteDto",
+    "OPERATION_ECARTEE": "CorpsOperationEcarteeDto"
   },
   "enveloppe": {
     "evenementId": { "type": "uuid", "obligatoire": true },
     "sequence": { "type": "int", "min": 1, "max": 2147483647, "obligatoire": true },
-    "type": { "type": "enum", "valeurs": ["SESSION_OUVERTE", "COMPTAGE_SAISI", "MOUVEMENT_CAISSE", "SESSION_FERMEE", "VENTE"], "obligatoire": true },
+    "type": { "type": "enum", "valeurs": ["SESSION_OUVERTE", "COMPTAGE_SAISI", "MOUVEMENT_CAISSE", "SESSION_FERMEE", "VENTE", "OPERATION_ECARTEE"], "obligatoire": true },
     "horodatageLocal": { "type": "date", "obligatoire": true },
     "utilisateurId": { "type": "string", "longueurMin": 1, "obligatoire": true },
     "corps": { "type": "objet", "obligatoire": true }
@@ -85,6 +86,12 @@
       "clientTelephone": { "type": "string", "longueurMax": 30 },
       "ordonnanceVerifiee": { "type": "boolean", "obligatoire": true },
       "telephonePrescripteur": { "type": "string", "longueurMax": 30, "motif": "^\\+?[\\d\\s-]+$" }
+    },
+    "CorpsOperationEcarteeDto": {
+      "evenementIdEcarte": { "type": "uuid", "obligatoire": true },
+      "typeEcarte": { "type": "enum", "valeurs": ["SESSION_OUVERTE", "COMPTAGE_SAISI", "MOUVEMENT_CAISSE", "SESSION_FERMEE", "VENTE", "SORTIE_STOCK", "CORRECTION_QUANTITE", "ANOMALIE_TRAITEE", "FOURNISSEUR_CREE", "RECEPTION_ENREGISTREE", "FICHE_MODIFIEE", "FICHE_CREEE", "INVENTAIRE_ENREGISTRE", "CLIENT_CREDIT_CREE", "CLIENT_CREDIT_MODIFIE", "REMBOURSEMENT_CREDIT", "DATE_LIMITE_MODIFIEE", "IMPORT_STOCK_FICHIER", "OPERATION_ECARTEE"], "obligatoire": true },
+      "motif": { "type": "enum", "valeurs": ["400", "413", "STATUT_INCONNU"], "obligatoire": true },
+      "resume": { "type": "string", "longueurMax": 200 }
     }
   },
   "exclusifs": {

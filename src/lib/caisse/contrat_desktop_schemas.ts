@@ -259,6 +259,13 @@ export const schemasCatalogue = {
 
 export type NomMethodeCatalogue = keyof typeof schemasCatalogue;
 
+/** Fonctions du domaine `poste` : mettre de côté l'opération bloquée à l'envoi (permission `caisse:superviser`, T3). */
+export const schemasPoste = {
+  mettreDeCote: z.tuple([identifiant, z.string().uuid()]),
+} as const;
+
+export type NomMethodePoste = keyof typeof schemasPoste;
+
 const ligneInventaire = z
   .object({
     stockId: identifiant,
@@ -358,7 +365,7 @@ export const schemasAnomalie = {
 
 export type NomMethodeAnomalie = keyof typeof schemasAnomalie;
 
-export const DOMAINES_PONT = ["caisse", "stock", "reception", "fournisseur", "inventaire", "credit", "anomalie", "fiche", "catalogue"] as const;
+export const DOMAINES_PONT = ["caisse", "stock", "reception", "fournisseur", "inventaire", "credit", "anomalie", "fiche", "catalogue", "poste"] as const;
 export type DomainePont = (typeof DOMAINES_PONT)[number];
 
 export const schemasParDomaine: Record<DomainePont, SchemasDomaine> = {
@@ -371,6 +378,7 @@ export const schemasParDomaine: Record<DomainePont, SchemasDomaine> = {
   anomalie: schemasAnomalie as unknown as SchemasDomaine,
   fiche: schemasFiche as unknown as SchemasDomaine,
   catalogue: schemasCatalogue as unknown as SchemasDomaine,
+  poste: schemasPoste as unknown as SchemasDomaine,
 };
 
 export function estDomainePont(nom: string): nom is DomainePont {

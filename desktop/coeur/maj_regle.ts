@@ -4,6 +4,7 @@ import type { EtatLocal } from "./types_caisse";
 
 export type EtatPourMaj = Pick<EtatLocal, "sessionOuverte" | "fileEnAttente">;
 
+// Une opération mise de côté (`MIS_DE_COTE`) ne compte pas : elle n'est plus envoyée et ne retient jamais une mise à jour.
 export function peutInstaller(etat: EtatPourMaj): boolean {
   return !etat.sessionOuverte && etat.fileEnAttente === 0;
 }
