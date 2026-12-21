@@ -29,7 +29,7 @@ export function ChampEspeces({ id, legende, valeur, onChange, onTermine, desacti
 
   return (
     <div>
-      <label htmlFor={id} className="block text-mc-normal font-semibold text-slate-900 dark:text-white mb-2">
+      <label htmlFor={id} className="block text-mc-normal font-semibold text-texte mb-2">
         {legende}
       </label>
       <input
@@ -48,12 +48,12 @@ export function ChampEspeces({ id, legende, valeur, onChange, onTermine, desacti
         className={`${CHAMP} text-right`}
       />
       {aide && (
-        <p id={`${id}-aide`} className="text-mc-legende text-slate-600 dark:text-slate-400 mt-1">
+        <p id={`${id}-aide`} className="text-mc-legende text-texte-discret mt-1">
           {aide}
         </p>
       )}
       {erreur && (
-        <p id={`${id}-erreur`} className="text-mc-legende text-red-700 dark:text-red-400 mt-1">
+        <p id={`${id}-erreur`} className="text-mc-legende text-danger mt-1">
           {erreur}
         </p>
       )}

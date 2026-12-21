@@ -294,7 +294,7 @@ describe("Page du stock", () => {
       await screen.findByText("Doliprane");
       expect(ligne("Doliprane").textContent).toContain("02/11/2026");
       expect(ligne("Doliprane").textContent).toContain("Périmé");
-      expect(screen.getByText(/02\/11\/2026/).className).toContain("text-rose-700");
+      expect(screen.getByText(/02\/11\/2026/).className).toContain("text-danger");
     });
 
     it("ne marque pas périmée une date du jour même", async () => {

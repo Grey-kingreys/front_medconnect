@@ -92,7 +92,7 @@ function ContenuCorrection({ lot, structureId, onClose, onSucces }: ContenuProps
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-      <div className={`${ui.dialogue.fond} backdrop-blur-sm`} onClick={envoiEnCours ? undefined : fermer} aria-hidden="true" />
+      <div className={`${ui.dialogue.fond}`} onClick={envoiEnCours ? undefined : fermer} aria-hidden="true" />
       <div
         {...dialogProps}
         className={ui.dialogue.panneau}
@@ -107,7 +107,7 @@ function ContenuCorrection({ lot, structureId, onClose, onSucces }: ContenuProps
             </h3>
           </div>
 
-          <p className="text-mc-normal font-semibold text-slate-900 dark:text-slate-100">
+          <p className="text-mc-normal font-semibold text-texte">
             {lot.nom}, lot {numero}, date actuelle : {dateActuelle}
           </p>
 
@@ -134,17 +134,17 @@ function ContenuCorrection({ lot, structureId, onClose, onSucces }: ContenuProps
                 className={`${ui.champ} disabled:opacity-60`}
               />
               {messageDate ? (
-                <p id="info-date-correction" className="mt-1 text-mc-normal text-rose-700 dark:text-rose-300">
+                <p id="info-date-correction" className="mt-1 text-mc-normal text-danger">
                   {messageDate}
                 </p>
               ) : (
                 dateLue && (
-                  <p id="info-date-correction" className="mt-1 text-mc-normal text-slate-700 dark:text-slate-300">
+                  <p id="info-date-correction" className="mt-1 text-mc-normal text-texte">
                     {dateLue}
                   </p>
                 )
               )}
-              <label className="mt-3 flex items-center gap-3 text-mc-normal text-slate-800 dark:text-slate-200">
+              <label className="mt-3 flex items-center gap-3 text-mc-normal text-texte">
                 <input
                   type="checkbox"
                   checked={sansDate}
@@ -152,7 +152,7 @@ function ContenuCorrection({ lot, structureId, onClose, onSucces }: ContenuProps
                     setSansDate(e.target.checked);
                     setRefusLocal(false);
                   }}
-                  className={`w-5 h-5 rounded-mc-petit accent-primary-600 ${FOCUS}`}
+                  className={`w-5 h-5 rounded-mc-petit accent-action ${FOCUS}`}
                 />
                 Sans date de péremption
               </label>
@@ -174,14 +174,14 @@ function ContenuCorrection({ lot, structureId, onClose, onSucces }: ContenuProps
                 aria-describedby="aide-motif-date"
                 className={ui.zoneTexte}
               />
-              <p id="aide-motif-date" className="mt-1 text-mc-legende text-slate-600 dark:text-slate-400">
+              <p id="aide-motif-date" className="mt-1 text-mc-legende text-texte-discret">
                 Par exemple : erreur de saisie, date relue sur la boîte
               </p>
             </div>
           </fieldset>
 
           {refusLocal && (
-            <p role="alert" className="text-mc-normal text-rose-700 dark:text-rose-300">
+            <p role="alert" className="text-mc-normal text-danger">
               {MESSAGE_REFUS_LOCAL}
             </p>
           )}

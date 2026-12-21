@@ -228,7 +228,7 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
       <section className={`${ui.carte} flex flex-wrap items-center justify-between gap-4`} aria-label="Reste à payer">
         <div>
           <p className={ui.texte.petit}>Reste à payer</p>
-          <p className="whitespace-nowrap text-3xl font-semibold tabular-nums text-slate-900 dark:text-white" style={POLICE_TITRE}>
+          <p className="whitespace-nowrap text-3xl font-semibold tabular-nums text-texte" style={POLICE_TITRE}>
             {formaterGNF(fiche.resteAPayer)}
           </p>
           <p className={ui.texte.legende}>
@@ -302,7 +302,7 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
             </div>
           </form>
         ) : (
-          <dl className="space-y-1 text-mc-normal text-slate-800 dark:text-slate-200">
+          <dl className="space-y-1 text-mc-normal text-texte">
             <div className="flex gap-2">
               <dt className="font-medium">Téléphone :</dt>
               <dd>{fiche.telephone ?? "non renseigné"}</dd>
@@ -322,11 +322,11 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
         {fiche.prises.length === 0 ? (
           <p className={ui.texte.petit}>Aucune prise à crédit pour ce client.</p>
         ) : (
-          <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+          <ul className="divide-y divide-bordure">
             {fiche.prises.map((p) => (
               <li key={p.venteId} className="space-y-1 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-medium text-slate-900 dark:text-white">
+                  <p className="font-medium text-texte">
                     {formaterDateHeure(p.createdAt)} <span className={ui.texte.legende}>({p.numero})</span>
                   </p>
                   <div className="flex items-center gap-2">
@@ -363,11 +363,11 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
         {fiche.remboursements.length === 0 ? (
           <p className={ui.texte.petit}>Aucun remboursement pour le moment.</p>
         ) : (
-          <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+          <ul className="divide-y divide-bordure">
             {fiche.remboursements.map((r) => (
               <li key={r.id} className="flex flex-wrap items-start justify-between gap-2 py-3">
                 <div>
-                  <p className="font-medium text-slate-900 dark:text-white">{formaterDateHeure(r.createdAt)}</p>
+                  <p className="font-medium text-texte">{formaterDateHeure(r.createdAt)}</p>
                   {r.note && <p className={ui.texte.normal}>{r.note}</p>}
                   <p className={ui.texte.legende}>
                     {r.verseEnCaisse ? "Versé en caisse" : "Non versé en caisse"}, enregistré par {r.auteurNom}

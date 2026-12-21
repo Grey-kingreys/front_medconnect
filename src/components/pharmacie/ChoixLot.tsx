@@ -46,7 +46,7 @@ export function ChoixLot({ lots, valeur, onChange, legende, coefficient, unite }
   const aujourdhui = jourConakry(new Date());
   return (
     <fieldset className="space-y-2">
-      <legend className="text-sm font-medium text-slate-800 dark:text-slate-200 mb-2">{legende}</legend>
+      <legend className="text-sm font-medium text-texte mb-2">{legende}</legend>
       {lots.map((lot) => {
         const id = `${nom}-${lot.id}`;
         return (
@@ -58,9 +58,9 @@ export function ChoixLot({ lots, valeur, onChange, legende, coefficient, unite }
               value={lot.id}
               checked={valeur === lot.id}
               onChange={() => onChange(lot.id)}
-              className={`mt-0.5 w-5 h-5 accent-primary-600 ${FOCUS}`}
+              className={`mt-0.5 w-5 h-5 accent-action ${FOCUS}`}
             />
-            <label htmlFor={id} className="text-sm text-slate-800 dark:text-slate-200">
+            <label htmlFor={id} className="text-sm text-texte">
               {libelleLot(lot, coefficient, unite, aujourdhui)}
             </label>
           </div>

@@ -49,8 +49,8 @@ const entier = (valeur: string) => (valeur === "" ? 0 : Number(valeur));
 const CLASSE_MODE = (actif: boolean) =>
   `h-mc-controle px-4 rounded-mc-moyen border text-mc-normal font-medium transition-colors ${FOCUS} ${
     actif
-      ? "border-primary-600 bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300"
-      : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+      ? "border-action bg-action-soft text-texte-action"
+      : "border-bordure text-texte hover:bg-surface-alt"
   }`;
 
 interface SaisieMode {
@@ -81,7 +81,7 @@ function ChampMontant({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-mc-normal text-slate-700 dark:text-slate-300 mb-1">
+      <label htmlFor={id} className="block text-mc-normal text-texte mb-1">
         {libelle}
       </label>
       <input
@@ -93,7 +93,7 @@ function ChampMontant({
         onChange={(e) => onChange(chiffres(e.target.value))}
         className={CHAMP}
       />
-      {aide && <p className="text-mc-normal text-slate-700 dark:text-slate-300 mt-1">{aide}</p>}
+      {aide && <p className="text-mc-normal text-texte mt-1">{aide}</p>}
     </div>
   );
 }
@@ -101,7 +101,7 @@ function ChampMontant({
 function ChampReference({ id, valeur, onChange }: { id: string; valeur: string; onChange: (v: string) => void }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-mc-normal text-slate-700 dark:text-slate-300 mb-1">
+      <label htmlFor={id} className="block text-mc-normal text-texte mb-1">
         Référence de la transaction (facultatif)
       </label>
       <input
@@ -214,15 +214,15 @@ function ContenuConfirmation({
       >
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-mc-moyen bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
-              <ShoppingCart className="w-6 h-6 text-primary-700 dark:text-primary-300" aria-hidden="true" />
+            <div className="h-10 w-10 rounded-mc-moyen bg-action-soft flex items-center justify-center shrink-0">
+              <ShoppingCart className="w-6 h-6 text-texte-action" aria-hidden="true" />
             </div>
             <h3 id={titleId} className={ui.texte.section}>
               Valider la vente ?
             </h3>
           </div>
 
-          <ul className="space-y-2 text-mc-normal text-slate-700 dark:text-slate-200">
+          <ul className="space-y-2 text-mc-normal text-texte">
             {lignes.map((ligne) => (
               <li key={ligne.cle} className="flex items-start justify-between gap-4">
                 <span>
@@ -235,14 +235,14 @@ function ContenuConfirmation({
             ))}
           </ul>
 
-          <div className="space-y-1 border-t border-slate-200 dark:border-slate-800 pt-4 text-mc-normal text-slate-700 dark:text-slate-200">
-            <p className="font-semibold text-slate-900 dark:text-white">Total : {formaterGNF(total)}</p>
+          <div className="space-y-1 border-t border-bordure pt-4 text-mc-normal text-texte">
+            <p className="font-semibold text-texte">Total : {formaterGNF(total)}</p>
             {client !== "" && <p>Client : {client}</p>}
             {ordonnanceVue && <p>Ordonnance vue</p>}
           </div>
 
           <div className="space-y-3">
-            <p id="libelle-mode-paiement" className="text-mc-normal font-medium text-slate-800 dark:text-slate-200">
+            <p id="libelle-mode-paiement" className="text-mc-normal font-medium text-texte">
               Mode de paiement
             </p>
             <div
@@ -288,7 +288,7 @@ function ContenuConfirmation({
               <div className="space-y-4">
                 {modesTries.map((mode) => (
                   <fieldset key={mode.code} className="space-y-2">
-                    <legend className="text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-1">{mode.libelle}</legend>
+                    <legend className="text-mc-normal font-medium text-texte mb-1">{mode.libelle}</legend>
                     <ChampMontant
                       id={`partage-montant-${mode.code}`}
                       libelle={`Montant en ${mode.libelle}`}
@@ -312,20 +312,20 @@ function ContenuConfirmation({
                     )}
                   </fieldset>
                 ))}
-                <p aria-live="polite" className="text-mc-normal font-semibold text-slate-900 dark:text-white">
+                <p aria-live="polite" className="text-mc-normal font-semibold text-texte">
                   Reste à répartir : {formaterGNF(reste)}
                 </p>
               </div>
             )}
 
             {erreurPaiement !== null && (
-              <p role="alert" className="text-mc-normal text-rose-700 dark:text-rose-300">
+              <p role="alert" className="text-mc-normal text-danger">
                 {erreurPaiement}
               </p>
             )}
           </div>
 
-          <p className="text-mc-normal text-slate-600 dark:text-slate-300">Les quantités seront retirées de votre stock.</p>
+          <p className="text-mc-normal text-texte-discret">Les quantités seront retirées de votre stock.</p>
 
           <div className="flex flex-col-reverse sm:flex-row gap-3 w-full">
             <button

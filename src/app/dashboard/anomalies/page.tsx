@@ -122,21 +122,21 @@ function ContenuTraitement({ anomalie, envoiEnCours, erreur, bloque, onClose, on
       >
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-mc-moyen bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-6 h-6 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+            <div className="h-10 w-10 rounded-mc-moyen bg-succes-soft flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-6 h-6 text-succes-texte" aria-hidden="true" />
             </div>
             <h3 id={titleId} className={ui.texte.section}>
               Marquer comme traitée
             </h3>
           </div>
 
-          <div className="space-y-1 text-mc-normal text-slate-700 dark:text-slate-200">
-            <p className="font-semibold text-slate-900 dark:text-white">{titreAnomalie(anomalie)}</p>
+          <div className="space-y-1 text-mc-normal text-texte">
+            <p className="font-semibold text-texte">{titreAnomalie(anomalie)}</p>
             <p>{texteDetail(anomalie)}</p>
           </div>
 
           <div>
-            <label htmlFor="commentaire-anomalie" className="block text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-2">
+            <label htmlFor="commentaire-anomalie" className="block text-mc-normal font-medium text-texte mb-2">
               Ce que vous avez vérifié ou fait
             </label>
             <textarea
@@ -152,21 +152,21 @@ function ContenuTraitement({ anomalie, envoiEnCours, erreur, bloque, onClose, on
               aria-describedby="aide-commentaire-anomalie"
               className={CHAMP}
             />
-            <div className="flex items-center justify-between gap-3 mt-1 text-mc-legende text-slate-600 dark:text-slate-400">
+            <div className="flex items-center justify-between gap-3 mt-1 text-mc-legende text-texte-discret">
               <p id="aide-commentaire-anomalie">Entre 3 et 500 caractères.</p>
               <p>
                 {commentaire.length} / {LONGUEUR_MAX_COMMENTAIRE}
               </p>
             </div>
             {refuse && (
-              <p role="alert" className="text-mc-normal text-rose-700 dark:text-rose-300 mt-1">
+              <p role="alert" className="text-mc-normal text-danger mt-1">
                 {MESSAGE_COMMENTAIRE}
               </p>
             )}
           </div>
 
           {erreur && (
-            <div role="alert" className="p-4 rounded-mc-moyen bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-mc-normal">
+            <div role="alert" className="p-4 rounded-mc-moyen bg-danger-soft text-danger text-mc-normal">
               {erreur}
             </div>
           )}
@@ -339,7 +339,7 @@ function AnomaliesContenu() {
 
   if (loading || user === null) {
     return (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement...
       </div>
@@ -351,7 +351,7 @@ function AnomaliesContenu() {
       <h1 className={ui.titrePage} style={POLICE_TITRE}>
         Anomalies
       </h1>
-      <p className="text-mc-normal text-slate-600 dark:text-slate-400 mt-1">
+      <p className="text-mc-normal text-texte-discret mt-1">
         Ce qui demande votre attention : écarts de caisse et d&apos;inventaire, ventes sans stock, ventes remontées après une clôture.
       </p>
     </div>
@@ -362,7 +362,7 @@ function AnomaliesContenu() {
       <div className="max-w-mc-contenu mx-auto space-y-6 animate-fade-in">
         {enTete}
         <div className={CARTE}>
-          <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+          <p className="text-mc-normal text-texte">
             {structureId
               ? "Vous n'avez pas accès aux anomalies de cette pharmacie. Adressez-vous au titulaire."
               : "Votre compte n'est rattaché à aucune pharmacie. Adressez-vous à l'administrateur de votre pharmacie."}
@@ -378,7 +378,7 @@ function AnomaliesContenu() {
   let corps;
   if (etat.statut === "chargement") {
     corps = (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement des anomalies...
       </div>
@@ -392,7 +392,7 @@ function AnomaliesContenu() {
       <>
         {anomalies.length === 0 ? (
           <div className={CARTE}>
-            <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+            <p className="text-mc-normal text-texte">
               {type !== ""
                 ? onglet === "OUVERTE"
                   ? "Aucune anomalie de ce type à traiter."
@@ -415,16 +415,16 @@ function AnomaliesContenu() {
                   <h2 className={ui.texte.section} style={POLICE_TITRE}>
                     {titreAnomalie(a)}
                   </h2>
-                  <p className="text-mc-normal text-slate-600 dark:text-slate-400">{formaterDateHeure(a.creeLe)}</p>
+                  <p className="text-mc-normal text-texte-discret">{formaterDateHeure(a.creeLe)}</p>
                 </div>
-                {a.attribueeA && <p className="text-mc-normal text-slate-700 dark:text-slate-300">Pour : {a.attribueeA.nom}</p>}
-                <p className="text-mc-normal text-slate-800 dark:text-slate-200">{texteDetail(a)}</p>
+                {a.attribueeA && <p className="text-mc-normal text-texte">Pour : {a.attribueeA.nom}</p>}
+                <p className="text-mc-normal text-texte">{texteDetail(a)}</p>
                 {montantAnomalie(a) !== null && (
-                  <p className="text-mc-normal font-semibold text-slate-900 dark:text-white">Montant : {formaterGNF(montantAnomalie(a) ?? 0)}</p>
+                  <p className="text-mc-normal font-semibold text-texte">Montant : {formaterGNF(montantAnomalie(a) ?? 0)}</p>
                 )}
                 {a.rattachement && (
                   <>
-                    <p className="text-mc-normal text-slate-800 dark:text-slate-200">{a.rattachement.message}</p>
+                    <p className="text-mc-normal text-texte">{a.rattachement.message}</p>
                     {(a.rattachement.etat === "RATTACHEE" || a.rattachement.etat === "VENTE_ANNULEE") && (
                       <div className={ALERTE_SUCCES}>
                         Le stock est déjà régularisé : il reste seulement à confirmer que c&apos;est vérifié.
@@ -433,7 +433,7 @@ function AnomaliesContenu() {
                   </>
                 )}
                 {a.statut === "TRAITEE" ? (
-                  <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+                  <p className="text-mc-normal text-texte">
                     Traitée{a.traiteeLe ? ` le ${formaterDateHeure(a.traiteeLe)}` : ""}
                     {a.traiteePar ? ` par ${a.traiteePar.nom}` : ""}
                     {a.commentaireTraitement ? ` : ${a.commentaireTraitement}` : ""}
@@ -453,7 +453,7 @@ function AnomaliesContenu() {
             <button type="button" onClick={() => changerPage(page - 1)} disabled={page <= 1} className={BOUTON_PAGE}>
               Page précédente
             </button>
-            <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+            <p className="text-mc-normal text-texte">
               Page {page} sur {totalPages}
             </p>
             <button type="button" onClick={() => changerPage(page + 1)} disabled={page >= totalPages} className={BOUTON_PAGE}>
@@ -468,8 +468,8 @@ function AnomaliesContenu() {
   const classeOnglet = (actif: boolean) =>
     `h-mc-controle px-4 rounded-mc-moyen text-mc-normal font-medium transition-colors ${FOCUS} ${
       actif
-        ? "bg-primary-600 text-white"
-        : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50"
+        ? "bg-action text-on-action"
+        : "text-texte hover:bg-surface-alt"
     }`;
 
   return (
@@ -512,7 +512,7 @@ function AnomaliesContenu() {
           </button>
         </div>
         <div>
-          <label htmlFor="type-anomalie" className="block text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-2">
+          <label htmlFor="type-anomalie" className="block text-mc-normal font-medium text-texte mb-2">
             Type
           </label>
           <select id="type-anomalie" value={type} onChange={(e) => changerType(e.target.value)} className={`${CHAMP} w-auto`}>
@@ -552,7 +552,7 @@ export default function AnomaliesPage() {
   return (
     <Suspense
       fallback={
-        <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+        <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
           <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
           Chargement...
         </div>

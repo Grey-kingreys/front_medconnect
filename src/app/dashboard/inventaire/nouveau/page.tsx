@@ -36,8 +36,8 @@ import { ui } from "@/theme/ui";
 import { formaterDateCourte, jourConakry } from "../../ventes/affichage";
 import { rechercherDansStock } from "../../vente/panier";
 
-const CHAMP_INVALIDE = CHAMP.replace("border-slate-300", "border-rose-500").replace("dark:border-slate-700", "dark:border-rose-500");
-const ICONE = "w-4 h-4 text-slate-600 dark:text-slate-400";
+const CHAMP_INVALIDE = CHAMP.replace("border-bordure", "border-danger");
+const ICONE = "w-4 h-4 text-texte-discret";
 
 const SUGGESTIONS_MAX = 8;
 const LIGNES_MAX = 500;
@@ -166,8 +166,8 @@ function ecartLisible(ecart: number, coefficient: number, unite: UniteMinimale):
 }
 
 const classeEcart = (l: LigneInventaireEcrite): string => {
-  if (l.sousTolerance || l.ecart === 0) return "text-slate-900 dark:text-white";
-  return l.ecart < 0 ? "text-rose-700 dark:text-rose-300" : "text-amber-700 dark:text-amber-300";
+  if (l.sousTolerance || l.ecart === 0) return "text-texte";
+  return l.ecart < 0 ? "text-danger" : "text-attention-texte";
 };
 
 export default function InventairePage() {
@@ -596,7 +596,7 @@ export default function InventairePage() {
 
   if (loading || user === null) {
     return (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement...
       </div>
@@ -608,7 +608,7 @@ export default function InventairePage() {
       <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
         {enTete}
         <div className={CARTE}>
-          <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+          <p className="text-mc-normal text-texte">
             Votre compte n&apos;est rattaché à aucune pharmacie. Adressez-vous à l&apos;administrateur de votre pharmacie.
           </p>
           <Link href="/dashboard" className={`${BOUTON_PRIMAIRE} mt-4`}>
@@ -628,7 +628,7 @@ export default function InventairePage() {
       <div className="max-w-5xl mx-auto space-y-6 animate-fade-in">
         {enTete}
         <div className={`${CARTE} flex flex-col items-start gap-4`}>
-          <CircleCheck className="w-10 h-10 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+          <CircleCheck className="w-10 h-10 text-succes-texte" aria-hidden="true" />
           <h2
             ref={titreSucces}
             tabIndex={-1}
@@ -637,7 +637,7 @@ export default function InventairePage() {
             {message}
           </h2>
           {inventaire.cree === false && (
-            <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+            <p className="text-mc-normal text-texte">
               Cet inventaire était déjà enregistré : rien n&apos;a été compté deux fois.
             </p>
           )}
@@ -662,7 +662,7 @@ export default function InventairePage() {
                   <th scope="col" className={ui.celluleEntete}>Signalé au titulaire</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+              <tbody className="divide-y divide-bordure">
                 {inventaire.lignes.map((l) => {
                   const fiche = ficheDe(l.stockId);
                   const unite = fiche?.uniteMinimale ?? "UNITE";
@@ -678,7 +678,7 @@ export default function InventairePage() {
                       <td className={`${ui.cellule} py-3`}>
                         {formaterQuantite(l.quantiteTheorique, coefficient, unite)}
                         {aRegulariser !== null && (
-                          <span className="block text-mc-legende text-amber-700 dark:text-amber-300">{`dont ${aRegulariser}`}</span>
+                          <span className="block text-mc-legende text-attention-texte">{`dont ${aRegulariser}`}</span>
                         )}
                       </td>
                       <td className={`${ui.cellule} py-3`}>
@@ -713,7 +713,7 @@ export default function InventairePage() {
       <div className="max-w-5xl mx-auto space-y-6 animate-fade-in">
         {enTete}
         {erreurChargement === null ? (
-          <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+          <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
             <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
             Chargement du stock...
           </div>
@@ -739,7 +739,7 @@ export default function InventairePage() {
     const titre = l.genre === "propose" ? l.libelle : l.genre === "stock" ? "Stock de ce médicament" : "Autre lot trouvé en rayon";
     const champPeremption = l.genre !== "propose" && (
       <div className="w-44">
-        <label htmlFor={`peremption-${l.cle}`} className="block text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-2">
+        <label htmlFor={`peremption-${l.cle}`} className="block text-mc-normal font-medium text-texte mb-2">
           {l.genre === "stock" ? "Péremption (si nouveau lot)" : "Péremption"}
         </label>
         <input
@@ -758,24 +758,24 @@ export default function InventairePage() {
           className={`${messagePeremption ? CHAMP_INVALIDE : CHAMP} disabled:opacity-60`}
         />
         {messagePeremption ? (
-          <p id={`info-${l.cle}-peremption`} className="mt-1 text-mc-normal text-rose-700 dark:text-rose-300">
+          <p id={`info-${l.cle}-peremption`} className="mt-1 text-mc-normal text-danger">
             {messagePeremption}
           </p>
         ) : (
           dateLue && (
-            <p id={`info-${l.cle}-peremption`} className="mt-1 text-mc-normal text-slate-700 dark:text-slate-300">
+            <p id={`info-${l.cle}-peremption`} className="mt-1 text-mc-normal text-texte">
               {dateLue}
             </p>
           )
         )}
         {l.genre === "autre" && (
-          <label className="mt-2 flex items-center gap-2 text-mc-normal text-slate-800 dark:text-slate-200">
+          <label className="mt-2 flex items-center gap-2 text-mc-normal text-texte">
             <input
               type="checkbox"
               checked={l.sansDate}
               disabled={verrouille}
               onChange={(ev) => modifierLigne(l.cle, { sansDate: ev.target.checked }, "peremption")}
-              className={`w-5 h-5 rounded-mc-petit accent-primary-600 ${FOCUS}`}
+              className={`w-5 h-5 rounded-mc-petit accent-action ${FOCUS}`}
             />
             Sans date
           </label>
@@ -784,7 +784,7 @@ export default function InventairePage() {
     );
     const champBoites = (
       <div className="w-28">
-        <label htmlFor={`boites-${l.cle}`} className="block text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-2">
+        <label htmlFor={`boites-${l.cle}`} className="block text-mc-normal font-medium text-texte mb-2">
           Boîtes
         </label>
         <input
@@ -804,7 +804,7 @@ export default function InventairePage() {
     );
     const champUnites = l.coefficient > 1 && (
       <div className="w-36">
-        <label htmlFor={`unites-${l.cle}`} className="block text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-2">
+        <label htmlFor={`unites-${l.cle}`} className="block text-mc-normal font-medium text-texte mb-2">
           {libelleUnites} en plus
         </label>
         <input
@@ -824,7 +824,7 @@ export default function InventairePage() {
     );
     return (
       <fieldset key={l.cle} className="min-w-0 border-0 m-0 p-0 py-4">
-        <legend className="text-mc-normal font-semibold text-slate-900 dark:text-white mb-3 float-left w-full">{titre}</legend>
+        <legend className="text-mc-normal font-semibold text-texte mb-3 float-left w-full">{titre}</legend>
         <div className="clear-both flex flex-wrap items-start gap-3">
           {l.genre === "autre" ? (
             <>
@@ -852,12 +852,12 @@ export default function InventairePage() {
           )}
         </div>
         {e.boites && (
-          <p id={`erreur-${l.cle}-boites`} className="mt-1 text-mc-normal text-rose-700 dark:text-rose-300">
+          <p id={`erreur-${l.cle}-boites`} className="mt-1 text-mc-normal text-danger">
             {e.boites}
           </p>
         )}
         {e.unites && (
-          <p id={`erreur-${l.cle}-unites`} className="mt-1 text-mc-normal text-rose-700 dark:text-rose-300">
+          <p id={`erreur-${l.cle}-unites`} className="mt-1 text-mc-normal text-danger">
             {e.unites}
           </p>
         )}
@@ -874,7 +874,7 @@ export default function InventairePage() {
           Ajouter un médicament à compter
         </h2>
         <div>
-          <label htmlFor="recherche-inventaire" className="block text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-2">
+          <label htmlFor="recherche-inventaire" className="block text-mc-normal font-medium text-texte mb-2">
             Nom ou nom générique
           </label>
           <input
@@ -903,7 +903,7 @@ export default function InventairePage() {
               id="suggestions-inventaire"
               role="listbox"
               aria-label="Médicaments trouvés"
-              className="mt-1 max-h-56 overflow-y-auto rounded-mc-moyen border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-200 dark:divide-slate-800"
+              className="mt-1 max-h-56 overflow-y-auto rounded-mc-moyen border border-bordure bg-surface divide-y divide-bordure"
             >
               {suggestions.map((s, i) => (
                 <li
@@ -915,28 +915,28 @@ export default function InventairePage() {
                     ev.preventDefault();
                     ajouterFiche(s);
                   }}
-                  className={`px-4 py-2 cursor-pointer text-mc-normal text-slate-900 dark:text-white ${
+                  className={`px-4 py-2 cursor-pointer text-mc-normal text-texte ${
                     i === Math.min(indexSuggestion, suggestions.length - 1)
-                      ? "bg-primary-50 dark:bg-primary-500/15"
-                      : "hover:bg-slate-100 dark:hover:bg-slate-800"
+                      ? "bg-action-soft"
+                      : "hover:bg-surface-alt"
                   }`}
                 >
                   <span className="font-semibold">{s.medicament.nom}</span>
                   {s.medicament.nomGenerique && (
-                    <span className="block text-mc-legende text-slate-600 dark:text-slate-400">{s.medicament.nomGenerique}</span>
+                    <span className="block text-mc-legende text-texte-discret">{s.medicament.nomGenerique}</span>
                   )}
                 </li>
               ))}
             </ul>
           )}
           {aucunResultat && (
-            <p className="mt-1 text-mc-normal text-slate-700 dark:text-slate-300">
+            <p className="mt-1 text-mc-normal text-texte">
               Aucun médicament à ajouter ne correspond à « {recherche.trim()} ».
             </p>
           )}
         </div>
         {erreurChargement && (
-          <p role="alert" className="text-mc-normal text-rose-700 dark:text-rose-300">
+          <p role="alert" className="text-mc-normal text-danger">
             La liste des médicaments n&apos;a pas pu être actualisée. Vérifiez votre connexion puis réessayez.
           </p>
         )}
@@ -944,7 +944,7 @@ export default function InventairePage() {
 
       <div ref={zoneBlocs} className="space-y-6">
         {blocs.length === 0 && (
-          <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+          <p className="text-mc-normal text-texte">
             Ajoutez les médicaments que vous comptez : leurs lots s&apos;affichent ici, prêts à être comptés.
           </p>
         )}
@@ -970,7 +970,7 @@ export default function InventairePage() {
                 </button>
               </div>
               {bloc.statut === "chargement" && (
-                <div role="status" className="mt-3 flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+                <div role="status" className="mt-3 flex items-center gap-3 text-mc-normal text-texte-discret">
                   <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
                   Chargement des lots...
                 </div>
@@ -988,10 +988,10 @@ export default function InventairePage() {
                       <span>{bloc.rappel}</span>
                     </p>
                   )}
-                  <div className="mt-2 divide-y divide-slate-200 dark:divide-slate-800">
+                  <div className="mt-2 divide-y divide-bordure">
                     {bloc.lignes.map((l) => ligneEn(l, bloc.stockId, nom, unite))}
                   </div>
-                  {aDesLots && <p className="mt-2 text-mc-normal text-slate-600 dark:text-slate-400">{AIDE_LOT_VIDE}</p>}
+                  {aDesLots && <p className="mt-2 text-mc-normal text-texte-discret">{AIDE_LOT_VIDE}</p>}
                   <div className="mt-4 space-y-2">
                     <button
                       type="button"
@@ -1002,7 +1002,7 @@ export default function InventairePage() {
                       <Plus className="w-4 h-4" aria-hidden="true" />
                       Autre lot trouvé en rayon
                     </button>
-                    <p className="text-mc-normal text-slate-600 dark:text-slate-400">{AIDE_AUTRE_LOT}</p>
+                    <p className="text-mc-normal text-texte-discret">{AIDE_AUTRE_LOT}</p>
                   </div>
                 </>
               )}
@@ -1015,7 +1015,7 @@ export default function InventairePage() {
         <h2 id="titre-commentaire" className="sr-only">
           Commentaire
         </h2>
-        <label htmlFor="commentaire-inventaire" className="block text-mc-normal font-medium text-slate-800 dark:text-slate-200">
+        <label htmlFor="commentaire-inventaire" className="block text-mc-normal font-medium text-texte">
           Commentaire (facultatif)
         </label>
         <textarea
@@ -1040,7 +1040,7 @@ export default function InventairePage() {
                   type="button"
                   onClick={() => corpsEnvoye.current && envoyer(corpsEnvoye.current)}
                   disabled={envoi}
-                  className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-semibold bg-rose-700 text-white hover:bg-rose-800 disabled:opacity-60 ${FOCUS}`}
+                  className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-semibold bg-danger-fond text-on-action hover:bg-danger-fond-hover disabled:opacity-60 ${FOCUS}`}
                 >
                   Réessayer l&apos;envoi
                 </button>
@@ -1048,7 +1048,7 @@ export default function InventairePage() {
                   type="button"
                   onClick={() => setConfirmationModif(true)}
                   disabled={envoi}
-                  className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-medium hover:bg-rose-100 dark:hover:bg-rose-500/20 disabled:opacity-60 ${FOCUS}`}
+                  className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-medium hover:bg-danger-soft disabled:opacity-60 ${FOCUS}`}
                 >
                   Modifier la saisie
                 </button>
@@ -1061,14 +1061,14 @@ export default function InventairePage() {
                   <button
                     type="button"
                     onClick={modifierLaSaisie}
-                    className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-semibold bg-rose-700 text-white hover:bg-rose-800 ${FOCUS}`}
+                    className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-semibold bg-danger-fond text-on-action hover:bg-danger-fond-hover ${FOCUS}`}
                   >
                     Modifier
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmationModif(false)}
-                    className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-medium hover:bg-rose-100 dark:hover:bg-rose-500/20 ${FOCUS}`}
+                    className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-medium hover:bg-danger-soft ${FOCUS}`}
                   >
                     Annuler
                   </button>

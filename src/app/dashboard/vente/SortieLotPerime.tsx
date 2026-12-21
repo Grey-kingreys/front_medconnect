@@ -63,15 +63,15 @@ function ContenuSortie({
       >
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-mc-moyen bg-amber-50 dark:bg-amber-500/15 flex items-center justify-center shrink-0">
-              <AlertTriangle className="w-6 h-6 text-amber-700 dark:text-amber-300" aria-hidden="true" />
+            <div className="h-10 w-10 rounded-mc-moyen bg-attention-soft flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-6 h-6 text-attention-texte" aria-hidden="true" />
             </div>
             <h3 id={titleId} className={ui.texte.section}>
               Sortie d&apos;un lot périmé
             </h3>
           </div>
 
-          <p className="text-mc-normal text-slate-700 dark:text-slate-200">
+          <p className="text-mc-normal text-texte">
             Il ne reste que des boîtes périmées de {nom}. Choisissez le lot à sortir et indiquez pourquoi vous le vendez.
           </p>
 
@@ -88,7 +88,7 @@ function ContenuSortie({
           />
 
           <div>
-            <label htmlFor="motif-sortie-lot" className="block text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-2">
+            <label htmlFor="motif-sortie-lot" className="block text-mc-normal font-medium text-texte mb-2">
               Motif
             </label>
             <textarea
@@ -103,18 +103,18 @@ function ContenuSortie({
               aria-describedby="aide-motif-sortie-lot"
               className={CHAMP}
             />
-            <p id="aide-motif-sortie-lot" className="text-mc-legende text-slate-600 dark:text-slate-400 mt-1">
+            <p id="aide-motif-sortie-lot" className="text-mc-legende text-texte-discret mt-1">
               Par exemple : demande du médecin, aucun autre lot disponible
             </p>
           </div>
 
           {refuse && (
-            <p role="alert" className="text-mc-normal text-rose-700 dark:text-rose-300">
+            <p role="alert" className="text-mc-normal text-danger">
               Choisissez un lot et indiquez un motif de 3 caractères au moins.
             </p>
           )}
           {erreur && (
-            <div role="alert" className="p-4 rounded-mc-moyen bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-mc-normal">
+            <div role="alert" className="p-4 rounded-mc-moyen bg-danger-soft text-danger text-mc-normal">
               {erreur}
             </div>
           )}

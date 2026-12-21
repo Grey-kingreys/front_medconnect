@@ -216,7 +216,7 @@ export default function NouveauCreditPage() {
         <h1 className={ui.titrePage} style={POLICE_TITRE}>
           Nouveau crédit
         </h1>
-        <p className="mt-1 text-mc-normal text-slate-600 dark:text-slate-400">
+        <p className="mt-1 text-mc-normal text-texte-discret">
           Choisissez le client, ajoutez les médicaments qu&apos;il emporte, puis enregistrez le crédit. Le stock baisse comme pour une vente.
         </p>
       </div>
@@ -263,7 +263,7 @@ export default function NouveauCreditPage() {
               <div className="space-y-3">
                 {clientChoisi ? (
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-semibold text-slate-900 dark:text-white">
+                    <p className="font-semibold text-texte">
                       {clientChoisi.nomComplet}
                       {clientChoisi.telephone && <span className={`ml-2 ${ui.texte.legende}`}>{clientChoisi.telephone}</span>}
                     </p>
@@ -277,7 +277,7 @@ export default function NouveauCreditPage() {
                       <label htmlFor="recherche-client" className="sr-only">
                         Rechercher un client
                       </label>
-                      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+                      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-texte-discret" aria-hidden="true" />
                       <input
                         id="recherche-client"
                         type="search"
@@ -296,7 +296,7 @@ export default function NouveauCreditPage() {
                       <p className={ui.texte.petit}>Aucun client trouvé. Passez à « Nouveau client » pour l&apos;ajouter.</p>
                     )}
                     {clients !== null && clients.length > 0 && (
-                      <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+                      <ul className="divide-y divide-bordure">
                         {clients.map((c) => (
                           <li key={c.id}>
                             <button
@@ -305,10 +305,10 @@ export default function NouveauCreditPage() {
                                 setClientChoisi(c);
                                 setErreurs((x) => ({ ...x, client: undefined }));
                               }}
-                              className={`flex w-full items-center justify-between gap-3 px-1 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 ${FOCUS}`}
+                              className={`flex w-full items-center justify-between gap-3 px-1 py-2 text-left hover:bg-surface-alt ${FOCUS}`}
                             >
                               <span className="min-w-0">
-                                <span className="block truncate font-medium text-slate-900 dark:text-white">{c.nomComplet}</span>
+                                <span className="block truncate font-medium text-texte">{c.nomComplet}</span>
                                 {c.telephone && <span className={`block ${ui.texte.legende}`}>{c.telephone}</span>}
                               </span>
                               {c.resteAPayer > 0 && (
@@ -363,7 +363,7 @@ export default function NouveauCreditPage() {
                 Rechercher un médicament
               </label>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-texte-discret" aria-hidden="true" />
                 <input
                   id="recherche-medicament"
                   type="search"
@@ -385,7 +385,7 @@ export default function NouveauCreditPage() {
             ) : resultats.length === 0 ? (
               <p className={ui.texte.petit}>Aucun médicament ne correspond à « {texte.trim()} ». Vérifiez l&apos;orthographe ou essayez le nom générique.</p>
             ) : (
-              <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+              <ul className="divide-y divide-bordure">
                 {resultats.map((s) => {
                   const unite = uniteParDefaut(s);
                   const raison = raisonListe(s, unite);
@@ -394,7 +394,7 @@ export default function NouveauCreditPage() {
                   return (
                     <li key={s.id} className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center">
                       <div className="min-w-0">
-                        <p className="font-semibold text-slate-900 dark:text-white">{s.medicament.nom}</p>
+                        <p className="font-semibold text-texte">{s.medicament.nom}</p>
                         <p className={ui.texte.normal}>
                           Reste : {formaterQuantite(s.quantite, coefficient, s.uniteMinimale ?? "UNITE")}
                           {prix !== null && <span className="whitespace-nowrap tabular-nums">{`, ${formaterGNF(prix)}`}</span>}
@@ -435,7 +435,7 @@ export default function NouveauCreditPage() {
           {panier.lignes.length === 0 ? (
             <p className={ui.texte.petit}>Aucun médicament pour le moment. Recherchez un médicament puis appuyez sur « Ajouter ».</p>
           ) : (
-            <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+            <ul className="divide-y divide-bordure">
               {panier.lignes.map((ligne) => {
                 const s = stocks.find((x) => x.id === ligne.stockId);
                 const montant = s ? montantLigne(ligne, s) : null;
@@ -452,7 +452,7 @@ export default function NouveauCreditPage() {
                 return (
                   <li key={cle} className="space-y-2 py-3">
                     <div className="flex items-start justify-between gap-3">
-                      <p className="min-w-0 font-semibold text-slate-900 dark:text-white">{nom}</p>
+                      <p className="min-w-0 font-semibold text-texte">{nom}</p>
                       <p className="whitespace-nowrap text-mc-normal font-semibold tabular-nums">{formaterGNF(montant)}</p>
                     </div>
                     <div role="group" aria-label={`Unité de ${nom}`} className="flex flex-wrap gap-2">
@@ -467,8 +467,8 @@ export default function NouveauCreditPage() {
                             onClick={() => !actif && modifierPanier(changerUnite(panier, cle, s))}
                             className={`rounded-mc-moyen border px-3 py-1.5 text-mc-normal font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS} ${
                               actif
-                                ? "border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300"
-                                : "border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                ? "border-action bg-action-soft text-texte-action"
+                                : "border-bordure text-texte hover:bg-surface-alt"
                             }`}
                           >
                             {b.libelle}
@@ -477,7 +477,7 @@ export default function NouveauCreditPage() {
                       })}
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="inline-flex items-center rounded-mc-moyen border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900">
+                      <div className="inline-flex items-center rounded-mc-moyen border border-bordure bg-surface">
                         <button
                           type="button"
                           onClick={() => modifierPanier(changerNombre(panier, cle, -1, s))}
@@ -503,7 +503,7 @@ export default function NouveauCreditPage() {
                         onClick={() => modifierPanier(retirerDuPanier(panier, cle))}
                         disabled={verrouille}
                         aria-label={`Retirer ${nom}`}
-                        className={`ml-auto inline-flex h-mc-controle-petit items-center gap-1.5 rounded-mc-moyen px-2 text-mc-normal text-rose-700 hover:bg-rose-50 disabled:opacity-40 dark:text-rose-300 dark:hover:bg-rose-500/15 ${FOCUS}`}
+                        className={`ml-auto inline-flex h-mc-controle-petit items-center gap-1.5 rounded-mc-moyen px-2 text-mc-normal text-danger hover:bg-danger-soft disabled:opacity-40 ${FOCUS}`}
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                         Retirer
@@ -522,12 +522,12 @@ export default function NouveauCreditPage() {
 
           {surOrdonnance.length > 0 && (
             <div>
-              <label className="flex items-start gap-3 text-mc-normal text-slate-800 dark:text-slate-200">
+              <label className="flex items-start gap-3 text-mc-normal text-texte">
                 <input
                   type="checkbox"
                   checked={ordonnanceVue}
                   onChange={(e) => setOrdonnanceVue(e.target.checked)}
-                  className={`mt-0.5 h-4 w-4 accent-primary-600 ${FOCUS}`}
+                  className={`mt-0.5 h-4 w-4 accent-action ${FOCUS}`}
                 />
                 J&apos;ai vu l&apos;ordonnance
               </label>
@@ -539,9 +539,9 @@ export default function NouveauCreditPage() {
             </div>
           )}
 
-          <div className="flex items-baseline justify-between gap-3 border-t border-slate-200 pt-3 dark:border-slate-800">
+          <div className="flex items-baseline justify-between gap-3 border-t border-bordure pt-3">
             <span className="text-mc-normal font-medium">Total à crédit</span>
-            <span className="whitespace-nowrap text-xl font-semibold tabular-nums text-slate-900 dark:text-white" style={POLICE_TITRE}>
+            <span className="whitespace-nowrap text-xl font-semibold tabular-nums text-texte" style={POLICE_TITRE}>
               {formaterGNF(total)}
             </span>
           </div>

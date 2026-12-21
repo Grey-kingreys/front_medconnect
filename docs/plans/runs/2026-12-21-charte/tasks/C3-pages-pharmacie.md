@@ -1,0 +1,41 @@
+# C3 : pages pharmacie à la charte
+
+Référence : `../docs/CHARTE-APPLICATION.md` (racine du monorepo) et fiches C1 et C2 du même dossier.
+Branche : `orch/charte-c3-pages-pharmacie` (depuis dev, après C2).
+
+## But
+
+Les pages de l'espace pharmacie (aussi servies dans la caisse desktop) n'utilisent plus que les
+tokens `--mc-*` de `src/theme/theme.css` (via les classes Tailwind déjà exposées : `bg-surface`,
+`bg-surface-alt`, `border-bordure`, `text-texte`, `text-texte-discret`, `bg-action`,
+`text-on-action`, `text-texte-action`, `bg-action-soft`, `danger*`, `attention*`, `succes*`,
+`neutre*`) et les classes composées de `src/theme/ui.ts`. Ainsi le vert pharmacie, le mode
+sombre et les contrastes corrigés suivent automatiquement.
+
+## Règles
+
+- Plus de `bg-gradient-*`, `from-*/to-*`, `backdrop-blur*`, fonds translucides (`bg-white/80`…),
+  hexadécimal en dur, `slate-*`, `gray-*`, ni couleurs Tailwind nommées (`blue-500`,
+  `emerald-600`, `red-50`…) dans le périmètre.
+- Sens des couleurs : action principale = `action` ; erreur, rupture, suppression = `danger` ;
+  péremption proche, écart, avertissement = `attention` ; réussi, payé, synchronisé = `succes` ;
+  états neutres = `neutre`. Ne pas inventer de nouvelle couleur ; s'il manque un token, le signaler
+  dans le rapport plutôt que d'en créer un.
+- Ombres : au plus `shadow-sm` sur les cartes, aucune ombre colorée. Coins : garder l'existant.
+- Les graphiques (`src/components/charts`) sont hors périmètre.
+- Aucun changement de comportement, de texte ou de structure : uniquement des classes.
+  Les tests existants doivent passer sans modification de leurs attentes (sauf attente
+  portant explicitement sur une ancienne classe de couleur).
+- Ajouter un test de garde (sur le modèle de `src/theme/cadre_charte.test.ts`) qui lit les
+  sources du périmètre et échoue si un motif interdit réapparaît.
+
+## Lots
+
+- **C3a** : `src/components/pharmacie/`, `src/components/caisse/`, et `src/app/dashboard/`
+  `vente`, `ventes`, `caisse`, `clotures`, `poste`, `anomalies`.
+- **C3b** : `src/app/dashboard/` `stock`, `receptions`, `inventaire`, `credits`, `appareils`,
+  `medicaments`. Étendre le test de garde de C3a à ces dossiers.
+
+## Fin
+
+`npx vitest run`, `npx tsc --noEmit`, `npx eslint` sur les fichiers touchés, verts.

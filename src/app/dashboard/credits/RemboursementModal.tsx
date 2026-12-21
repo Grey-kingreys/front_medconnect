@@ -151,7 +151,7 @@ function Contenu({ structureId, userId, client: clientFixe, onClose, onSucces }:
                   Qui rembourse ?
                 </label>
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-texte-discret" aria-hidden="true" />
                   <input
                     id="rembours-recherche"
                     type="search"
@@ -174,16 +174,16 @@ function Contenu({ structureId, userId, client: clientFixe, onClose, onSucces }:
               ) : resultats.length === 0 ? (
                 <p className={ui.texte.petit}>Aucun client ne doit d&apos;argent pour cette recherche.</p>
               ) : (
-                <ul className="max-h-60 divide-y divide-slate-200 overflow-y-auto dark:divide-slate-800">
+                <ul className="max-h-60 divide-y divide-bordure overflow-y-auto">
                   {resultats.map((c) => (
                     <li key={c.id}>
                       <button
                         type="button"
                         onClick={() => setClient({ id: c.id, nomComplet: c.nomComplet, resteAPayer: c.resteAPayer })}
-                        className={`flex w-full items-center justify-between gap-3 px-1 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 ${FOCUS}`}
+                        className={`flex w-full items-center justify-between gap-3 px-1 py-2 text-left hover:bg-surface-alt ${FOCUS}`}
                       >
                         <span className="min-w-0">
-                          <span className="block truncate font-medium text-slate-900 dark:text-white">{c.nomComplet}</span>
+                          <span className="block truncate font-medium text-texte">{c.nomComplet}</span>
                           {c.telephone && <span className={`block ${ui.texte.legende}`}>{c.telephone}</span>}
                         </span>
                         <span className="whitespace-nowrap tabular-nums text-mc-normal font-semibold">{formaterGNF(c.resteAPayer)}</span>
@@ -196,7 +196,7 @@ function Contenu({ structureId, userId, client: clientFixe, onClose, onSucces }:
           ) : (
             <>
               <div className="space-y-1">
-                <p className="font-semibold text-slate-900 dark:text-white">{client.nomComplet}</p>
+                <p className="font-semibold text-texte">{client.nomComplet}</p>
                 <p className={ui.texte.normal}>
                   Reste à payer : <span className="whitespace-nowrap font-semibold tabular-nums">{formaterGNF(reste)}</span>
                 </p>
@@ -242,12 +242,12 @@ function Contenu({ structureId, userId, client: clientFixe, onClose, onSucces }:
               </div>
 
               {caisseOuverte && (
-                <label className="flex items-start gap-3 text-mc-normal text-slate-800 dark:text-slate-200">
+                <label className="flex items-start gap-3 text-mc-normal text-texte">
                   <input
                     type="checkbox"
                     checked={verseEnCaisse}
                     onChange={(e) => setVerseEnCaisse(e.target.checked)}
-                    className={`mt-0.5 h-4 w-4 accent-primary-600 ${FOCUS}`}
+                    className={`mt-0.5 h-4 w-4 accent-action ${FOCUS}`}
                   />
                   Mettre cet argent dans ma caisse
                 </label>

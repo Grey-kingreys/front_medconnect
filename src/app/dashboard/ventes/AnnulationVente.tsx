@@ -61,23 +61,23 @@ function ContenuAnnulation({
       >
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-mc-moyen bg-rose-50 dark:bg-rose-500/15 flex items-center justify-center shrink-0">
-              <Ban className="w-6 h-6 text-rose-700 dark:text-rose-300" aria-hidden="true" />
+            <div className="h-10 w-10 rounded-mc-moyen bg-danger-soft flex items-center justify-center shrink-0">
+              <Ban className="w-6 h-6 text-danger" aria-hidden="true" />
             </div>
             <h3 id={titleId} className={ui.texte.section}>
               Annuler la vente {numero} ?
             </h3>
           </div>
 
-          <div className="space-y-2 text-mc-normal text-slate-700 dark:text-slate-200">
-            <p className="font-semibold text-slate-900 dark:text-white">Montant : {formaterGNF(total)}</p>
+          <div className="space-y-2 text-mc-normal text-texte">
+            <p className="font-semibold text-texte">Montant : {formaterGNF(total)}</p>
             <p>
               Les quantités seront remises dans votre stock et le remboursement sera enregistré dans votre caisse. Une pièce d&apos;annulation est créée ; la vente reste visible, marquée « Annulée ».
             </p>
           </div>
 
           <div>
-            <label htmlFor="motif-annulation" className="block text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-2">
+            <label htmlFor="motif-annulation" className="block text-mc-normal font-medium text-texte mb-2">
               Motif de l&apos;annulation
             </label>
             <textarea
@@ -93,21 +93,21 @@ function ContenuAnnulation({
               aria-describedby="aide-motif"
               className={CHAMP}
             />
-            <div className="flex items-center justify-between gap-3 mt-1 text-mc-legende text-slate-600 dark:text-slate-400">
+            <div className="flex items-center justify-between gap-3 mt-1 text-mc-legende text-texte-discret">
               <p id="aide-motif">Entre 3 et 300 caractères.</p>
               <p>
                 {motif.length} / {LONGUEUR_MAX_MOTIF}
               </p>
             </div>
             {motifRefuse && (
-              <p role="alert" className="text-mc-normal text-rose-700 dark:text-rose-300 mt-1">
+              <p role="alert" className="text-mc-normal text-danger mt-1">
                 Indiquez un motif de 3 à 300 caractères.
               </p>
             )}
           </div>
 
           {erreur && (
-            <div role="alert" className="p-4 rounded-mc-moyen bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-mc-normal">
+            <div role="alert" className="p-4 rounded-mc-moyen bg-danger-soft text-danger text-mc-normal">
               {erreur}
             </div>
           )}

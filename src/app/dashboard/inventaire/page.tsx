@@ -54,7 +54,7 @@ export default function InventairesPage() {
 
   if (loading || user === null) {
     return (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement...
       </div>
@@ -83,7 +83,7 @@ export default function InventairesPage() {
       <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
         {enTete}
         <div className={CARTE}>
-          <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+          <p className="text-mc-normal text-texte">
             Votre compte n&apos;est rattaché à aucune pharmacie. Adressez-vous à l&apos;administrateur de votre pharmacie.
           </p>
           <Link href="/dashboard" className={`${BOUTON_PRIMAIRE} mt-4`}>
@@ -97,7 +97,7 @@ export default function InventairesPage() {
   let corps;
   if (etat.statut === "chargement") {
     corps = (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement des inventaires...
       </div>
@@ -126,12 +126,12 @@ export default function InventairesPage() {
                   <th scope="col" className={ui.celluleEntete}>Commentaire</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+              <tbody className="divide-y divide-bordure">
                 {inventaires.map((i) => {
                   const lien = `/dashboard/inventaire/${encodeURIComponent(i.id)}`;
-                  const classeLien = `block px-3 py-3 text-mc-normal text-slate-900 dark:text-white hover:underline ${FOCUS}`;
+                  const classeLien = `block px-3 py-3 text-mc-normal text-texte hover:underline ${FOCUS}`;
                   return (
-                    <tr key={i.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <tr key={i.id} className="hover:bg-surface-alt">
                       <td>
                         <Link href={lien} className={`${classeLien} font-semibold`}>
                           {formaterDateHeure(i.createdAt)}
