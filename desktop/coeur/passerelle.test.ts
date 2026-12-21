@@ -400,6 +400,7 @@ describe("état du poste", () => {
           erreur: null,
           rejets: 0,
           fileEnAttente: 0,
+          operationBloquee: null,
         },
         null,
       );
@@ -424,6 +425,7 @@ describe("état du poste", () => {
       erreur: "Des ventes de ce poste ne peuvent pas être envoyées.",
       rejets: 2,
       fileEnAttente: 3,
+      operationBloquee: null,
     } as const;
     const e = construireEtat(coeur, moteur, { ...UTILISATEUR, structureId: "autre" });
     expect(e).toMatchObject({

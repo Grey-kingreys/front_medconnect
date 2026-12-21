@@ -71,6 +71,8 @@ export interface EtatPosteDesktop {
   photographieLe: string | null;
   /** Message de `moteur.etat().erreur` (envoi bloqué D754, refus 403), null sinon. */
   messageEnvoi: string | null;
+  /** L'opération seule que le serveur ne peut pas lire (type et heure, jamais son contenu) : les envois sont arrêtés tant qu'elle n'est pas mise de côté. */
+  operationBloquee?: { evenementId: string; type: string; horodatageLocal: string } | null;
   /** Version d'une mise à jour téléchargée, prête à s'installer à la fermeture. Absent ou null : aucune. */
   majPrete?: string | null;
   /** Vrai si la règle autorise l'installation tout de suite (caisse fermée, ventes toutes envoyées). */
@@ -218,6 +220,12 @@ export interface PontCatalogue extends PontDomaine {
   rechercher(s: string, recherche: string): Promise<ReponsePont<Medicament[]>>;
 }
 
+/** Domaine `poste` du pont : mettre de côté l'opération bloquée à l'envoi (permission `caisse:superviser`). */
+export interface PontPoste extends PontDomaine {
+  /** L'opération reste enregistrée sur ce poste, n'est plus envoyée, et une opération de remplacement part à sa place. */
+  mettreDeCote(s: string, evenementId: string): Promise<ReponsePont<null>>;
+}
+
 export interface PontDesktop {
   version: string;
   /** Le rendu ne pousse que le jeton : le processus principal en tire l'identité auprès du serveur (`/auth/me`). */
@@ -252,6 +260,7 @@ export interface PontDesktop {
   anomalie?: PontAnomalie;
   fiche?: PontFiche;
   catalogue?: PontCatalogue;
+  poste?: PontPoste;
   maj: {
     /** Installe la mise à jour prête et relance l'application ; refusé si une caisse est ouverte ou si des ventes attendent. */
     installer(): Promise<ReponsePont<null>>;

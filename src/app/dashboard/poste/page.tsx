@@ -3,8 +3,10 @@
 import { ui } from "@/theme/ui";
 import { useEffect, useState } from "react";
 import { notFound } from "next/navigation";
-import { AlertCircle, CircleCheck, Loader2, Printer } from "lucide-react";
+import { Archive, AlertCircle, CircleCheck, Loader2, Printer, TriangleAlert } from "lucide-react";
+import { DeleteConfirmModal } from "@/components/modals/DeleteConfirmModal";
 import { useAuth } from "@/hooks/useAuth";
+import { lireContexteAcces } from "@/lib/acces";
 import {
   MESSAGE_IMPRESSION_ECHOUEE,
   type FormatTicket,
@@ -13,16 +15,17 @@ import {
   type ReglagesPoste,
 } from "@/lib/caisse/contrat_desktop";
 import { useEtatPoste } from "@/lib/caisse/etat_poste";
-import { ALERTE_ERREUR, ALERTE_SUCCES, BOUTON_PRIMAIRE, BOUTON_SECONDAIRE, CARTE, CHAMP, FOCUS, POLICE_TITRE } from "@/components/pharmacie/classes";
+import { ALERTE_ATTENTION, ALERTE_ERREUR, ALERTE_SUCCES, BOUTON_PRIMAIRE, BOUTON_SECONDAIRE, CARTE, CHAMP, FOCUS, POLICE_TITRE } from "@/components/pharmacie/classes";
 import { FORMATS_RECU, formaterDateHeure } from "../ventes/affichage";
 
 const MESSAGE_CHARGEMENT = "Impossible de lire les réglages de ce poste. Redémarrez l'application puis réessayez.";
 const SANS_IMPRIMANTE = "";
+const MESSAGE_MISE_DE_COTE_ECHOUEE = "L'opération n'a pas pu être mise de côté. Réessayez. Si cela persiste, redémarrez l'application.";
 
 type Bandeau = { texte: string; ton: "succes" | "erreur" } | null;
 
 export default function PostePage() {
-  const { user, loading } = useAuth();
+  const { user, profile, loading } = useAuth();
   const { pont, etat } = useEtatPoste();
   const [reglages, setReglages] = useState<ReglagesPoste | null>(null);
   const [imprimantes, setImprimantes] = useState<ImprimanteSysteme[]>([]);
@@ -30,6 +33,7 @@ export default function PostePage() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [bandeau, setBandeau] = useState<Bandeau>(null);
   const [essaiEnCours, setEssaiEnCours] = useState(false);
+  const [confirmerMiseDeCote, setConfirmerMiseDeCote] = useState(false);
 
   useEffect(() => {
     if (pont === null) return;
@@ -114,6 +118,21 @@ export default function PostePage() {
     }
   };
 
+  // Opération que le serveur ne peut pas lire : les envois sont arrêtés tant que le titulaire ne l'a pas mise de côté.
+  const bloquee = etat?.operationBloquee ?? null;
+  const peutMettreDeCote = lireContexteAcces(user, profile ?? null).permissions.has("caisse:superviser") && typeof pont.poste?.mettreDeCote === "function";
+  const mettreDeCote = async () => {
+    if (bloquee === null || pont.poste === undefined) return;
+    let rep;
+    try {
+      rep = await pont.poste.mettreDeCote(user.structureId ?? "", bloquee.evenementId);
+    } catch {
+      throw new Error(MESSAGE_MISE_DE_COTE_ECHOUEE);
+    }
+    if (!rep.ok) throw new Error(rep.message);
+    setBandeau({ texte: "L'opération est mise de côté sur ce poste. Les envois reprennent.", ton: "succes" });
+  };
+
   const peutEssayer = reglages?.imprimante != null && infos?.derniereVenteId != null;
   // Une imprimante réglée mais absente de la liste (débranchée) reste choisie : elle est proposée telle quelle.
   const choisieAbsente = reglages?.imprimante != null && !imprimantes.some((p) => p.name === reglages.imprimante);
@@ -128,6 +147,34 @@ export default function PostePage() {
           Choisissez l&apos;imprimante de ce comptoir : le ticket sort sans fenêtre de confirmation.
         </p>
       </div>
+
+      {bloquee !== null && (
+        <div role="alert" className={`${ALERTE_ATTENTION} flex-col items-start`}>
+          <div className="flex items-start gap-3">
+            <TriangleAlert className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+            <p>{`Une opération de ce poste ne passe pas (${bloquee.type === "VENTE" ? "vente" : "opération"} du ${formaterDateHeure(bloquee.horodatageLocal)}). Les envois sont arrêtés.`}</p>
+          </div>
+          {peutMettreDeCote ? (
+            <button type="button" onClick={() => setConfirmerMiseDeCote(true)} className={BOUTON_SECONDAIRE}>
+              <Archive className="w-4 h-4" aria-hidden="true" />
+              Mettre cette opération de côté
+            </button>
+          ) : (
+            <p>Prévenez le titulaire de la pharmacie.</p>
+          )}
+        </div>
+      )}
+
+      <DeleteConfirmModal
+        isOpen={confirmerMiseDeCote}
+        onClose={() => setConfirmerMiseDeCote(false)}
+        onConfirm={mettreDeCote}
+        title="Mettre cette opération de côté ?"
+        description="Elle restera enregistrée sur ce poste et sera signalée dans les anomalies. Les envois reprendront."
+        confirmLabel="Mettre de côté"
+        icone={Archive}
+        libelleEnCours="Mise de côté..."
+      />
 
       {erreur !== null && (
         <div role="alert" className={ALERTE_ERREUR}>

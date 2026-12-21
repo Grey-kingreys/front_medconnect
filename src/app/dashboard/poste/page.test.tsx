@@ -15,8 +15,13 @@ const { listerImprimantes, lireReglages, enregistrerReglages, lireInfosPoste, im
 }));
 
 vi.mock("next/navigation", () => ({ notFound }));
+const droits = vi.hoisted(() => ({ permissions: ["caisse:utiliser"] as string[] }));
 vi.mock("@/hooks/useAuth", () => ({
-  useAuth: () => ({ user: { id: "u1", structureId: "p1", nom: "Diallo", prenom: "Mariama", role: "PHARMACIEN" }, loading: false }),
+  useAuth: () => ({
+    user: { id: "u1", structureId: "p1", nom: "Diallo", prenom: "Mariama", role: "PHARMACIEN" },
+    profile: { permissions: droits.permissions, structureType: "PHARMACIE" },
+    loading: false,
+  }),
 }));
 
 const IMPRIMANTES = [
@@ -36,6 +41,7 @@ function installerPont() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  droits.permissions = ["caisse:utiliser"];
   listerImprimantes.mockResolvedValue({ ok: true, data: IMPRIMANTES, message: "ok" });
   lireReglages.mockResolvedValue({ ok: true, data: { imprimante: null, formatRecu: "58", impressionAutomatique: false }, message: "ok" });
   lireInfosPoste.mockResolvedValue({ ok: true, data: { posteCode: "D3", posteLibelle: "Comptoir principal", derniereVenteId: VENTE_ID }, message: "ok" });
@@ -156,5 +162,76 @@ describe("Réglages de ce poste", () => {
     await waitFor(() => expect(bouton).not.toBeDisabled());
     fireEvent.click(bouton);
     await waitFor(() => expect(installer).toHaveBeenCalled());
+  });
+
+  describe("opération bloquée à l'envoi", () => {
+    const BLOQUEE = { evenementId: "55555555-5555-4555-8555-555555555555", type: "VENTE", horodatageLocal: "2026-10-22T10:05:00.000Z" };
+    const mettreDeCote = vi.fn();
+
+    function installerBloque(operationBloquee: typeof BLOQUEE | null = BLOQUEE) {
+      installerPont();
+      const pont = window.medconnecteDesktop as unknown as { etat: ReturnType<typeof vi.fn>; poste: { mettreDeCote: typeof mettreDeCote } };
+      pont.etat.mockResolvedValue({ dernierContactLe: null, operationBloquee });
+      pont.poste = { mettreDeCote };
+    }
+
+    beforeEach(() => {
+      mettreDeCote.mockReset();
+      mettreDeCote.mockResolvedValue({ ok: true, data: null, message: "ok" });
+    });
+
+    it("rien à signaler quand aucune opération n'est bloquée", async () => {
+      installerBloque(null);
+      render(<PostePage />);
+      await screen.findByRole("heading", { name: "Réglages de ce poste" });
+      expect(screen.queryByText(/ne passe pas/)).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Mettre cette opération de côté" })).not.toBeInTheDocument();
+    });
+
+    it("encadré d'alerte quand une opération est bloquée, sans bouton pour un compte qui n'est pas titulaire", async () => {
+      installerBloque();
+      render(<PostePage />);
+
+      const alerte = await screen.findByText(/Une opération de ce poste ne passe pas \(vente du 22\/10\/2026/);
+      expect(alerte).toHaveTextContent("Les envois sont arrêtés.");
+      expect(screen.getByText("Prévenez le titulaire de la pharmacie.")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Mettre cette opération de côté" })).not.toBeInTheDocument();
+    });
+
+    it("le titulaire voit le bouton, confirme, et l'appel du pont part avec l'identifiant de l'opération", async () => {
+      droits.permissions = ["caisse:utiliser", "caisse:superviser"];
+      installerBloque();
+      render(<PostePage />);
+
+      fireEvent.click(await screen.findByRole("button", { name: "Mettre cette opération de côté" }));
+      expect(mettreDeCote).not.toHaveBeenCalled();
+      const dialogue = await screen.findByRole("dialog");
+      expect(dialogue).toHaveTextContent("Elle restera enregistrée sur ce poste et sera signalée dans les anomalies. Les envois reprendront.");
+
+      fireEvent.click(screen.getByRole("button", { name: "Mettre de côté" }));
+      await waitFor(() => expect(mettreDeCote).toHaveBeenCalledWith("p1", BLOQUEE.evenementId));
+      expect(screen.queryByText("Prévenez le titulaire de la pharmacie.")).not.toBeInTheDocument();
+    });
+
+    it("annuler la confirmation n'appelle pas le pont", async () => {
+      droits.permissions = ["caisse:utiliser", "caisse:superviser"];
+      installerBloque();
+      render(<PostePage />);
+
+      fireEvent.click(await screen.findByRole("button", { name: "Mettre cette opération de côté" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Annuler" }));
+      expect(mettreDeCote).not.toHaveBeenCalled();
+    });
+
+    it("un refus du poste est montré dans la fenêtre de confirmation", async () => {
+      droits.permissions = ["caisse:utiliser", "caisse:superviser"];
+      mettreDeCote.mockResolvedValue({ ok: false, status: 409, code: "OPERATION_NON_BLOQUEE", message: "Cette opération n'est pas celle qui bloque les envois de ce poste." });
+      installerBloque();
+      render(<PostePage />);
+
+      fireEvent.click(await screen.findByRole("button", { name: "Mettre cette opération de côté" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Mettre de côté" }));
+      expect(await screen.findByText("Cette opération n'est pas celle qui bloque les envois de ce poste.")).toBeInTheDocument();
+    });
   });
 });

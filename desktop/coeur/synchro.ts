@@ -9,7 +9,7 @@
  * - jamais d'exception hors de `cycle`.
  */
 import type { CoeurCaisse } from "./coeur";
-import type { EtatPourSynchro, EvenementAEnvoyer, Photographie, PlageLue, ResultatLocal } from "./types_synchro";
+import type { EtatPourSynchro, EvenementAEnvoyer, MotifBlocage, OperationBloquee, Photographie, PlageLue, ResultatLocal } from "./types_synchro";
 
 export interface ReponseHttp {
   status: number;
@@ -73,6 +73,8 @@ export interface EtatSynchro {
   erreur: string | null;
   rejets: number;
   fileEnAttente: number;
+  /** Opération seule que le serveur ne peut pas lire (type et heure, jamais son contenu), null si rien ne bloque ou si on ne sait pas laquelle. */
+  operationBloquee: OperationBloquee | null;
 }
 
 /** Limites d'un lot (D742, D663). */
@@ -153,6 +155,8 @@ export class MoteurSynchro {
   private erreur: string | null = null;
   /** Des ventes sont bloquées (voir `bloquerEnvoi`) : `erreur` reste affichée jusqu'au prochain envoi accepté. */
   private envoiBloque = false;
+  /** L'opération seule en cause dans le blocage (400, 413, statut inconnu), pour que le titulaire puisse la mettre de côté (T3). */
+  private enCause: OperationBloquee | null = null;
   private enCours: Promise<BilanCycle> | null = null;
   /** Une photographie est demandée au prochain cycle (`force`). */
   private photographieDemandee = false;
@@ -212,7 +216,18 @@ export class MoteurSynchro {
       erreur: this.erreur,
       rejets: local.rejetes,
       fileEnAttente: local.fileEnAttente,
+      operationBloquee: this.enCause,
     };
+  }
+
+  /**
+   * L'opération en cause vient d'être mise de côté : le blocage est levé tout de suite, sans attendre un envoi accepté.
+   * S'il reste un autre obstacle, le prochain cycle le dira.
+   */
+  apresMiseDeCote(): void {
+    this.enCause = null;
+    this.envoiBloque = false;
+    this.erreur = null;
   }
 
   /**
@@ -427,17 +442,15 @@ export class MoteurSynchro {
       }, true);
       if (rep === null) return;
 
-      if (rep.status === 400) {
-        this.bloquerEnvoi(passe, "400 sur l'envoi des événements");
-        return;
-      }
-      if (rep.status === 413) {
-        if (lot.evenements.length <= 1) {
-          this.bloquerEnvoi(passe, "413 sur un événement seul");
-          return;
+      // Sur un 400 comme sur un 413, le lot est coupé en deux jusqu'à l'opération seule : c'est elle qui est isolée.
+      if (rep.status === 400 || rep.status === 413) {
+        if (lot.evenements.length > 1) {
+          taille = Math.max(1, Math.floor(lot.evenements.length / 2));
+          continue;
         }
-        taille = Math.max(1, Math.floor(lot.evenements.length / 2));
-        continue;
+        const motif: MotifBlocage = rep.status === 400 ? "400" : "413";
+        this.bloquerEnvoi(passe, rep.status === 400 ? "400 sur l'envoi des événements" : "413 sur un événement seul", lot.evenements[0], motif);
+        return;
       }
       if (rep.status === 409 && lireCorps(rep)?.code === "POSTE_INCONNU") {
         this.posteDesactive = true;
@@ -463,13 +476,18 @@ export class MoteurSynchro {
    * Des ventes ne peuvent pas partir (400, 413 sur un événement seul, statut inconnu) : jamais écartées,
    * toujours A_ENVOYER. Blocage visible (`erreur`), échec compté pour la reprise de 5 s à 5 min, et le
    * cycle continue (plage, photographie) pour que le poste reste utilisable. Raison technique au journal
-   * seulement, sans corps de vente.
+   * seulement, sans corps de vente. L'opération seule en cause, quand on la connaît, est mémorisée (identifiant,
+   * type, motif, heure) : le titulaire peut alors la mettre de côté (T3).
    */
-  private bloquerEnvoi(passe: Passe, raison: string): void {
+  private bloquerEnvoi(passe: Passe, raison: string, enCause?: EvenementAEnvoyer, motif?: MotifBlocage): void {
     this.journal(`envoi bloqué : ${raison}`);
     passe.echec = true;
     this.envoiBloque = true;
     this.erreur = MESSAGE_ENVOI_BLOQUE;
+    this.enCause =
+      enCause !== undefined && motif !== undefined
+        ? { evenementId: enCause.evenementId, type: enCause.type, motif, horodatageLocal: enCause.horodatageLocal }
+        : null;
   }
 
   /** Range les résultats ; vrai si chaque événement du lot a reçu un sort définitif ou en attente. */
@@ -477,7 +495,7 @@ export class MoteurSynchro {
     const locaux: ResultatLocal[] = [];
     const ids = new Set<string>();
     let aRenvoyer = false;
-    let inconnu = false;
+    let inconnu: EvenementAEnvoyer | null | undefined;
     for (const r of donnees.resultats ?? []) {
       switch (r.statut) {
         case "APPLIQUE":
@@ -503,7 +521,7 @@ export class MoteurSynchro {
           break;
         default:
           // Statut que ce poste ne connaît pas (contrat changé ?) : la ligne reste A_ENVOYER.
-          inconnu = true;
+          inconnu ??= lot.find((e) => e.evenementId === r.evenementId) ?? null;
           break;
       }
     }
@@ -512,9 +530,10 @@ export class MoteurSynchro {
       // Envoi accepté, ou battement à vide accepté : le blocage est levé.
       this.envoiBloque = false;
       this.erreur = null;
+      this.enCause = null;
     }
-    if (inconnu) {
-      this.bloquerEnvoi(passe, "statut de résultat inconnu");
+    if (inconnu !== undefined) {
+      this.bloquerEnvoi(passe, "statut de résultat inconnu", inconnu ?? undefined, "STATUT_INCONNU");
       return false;
     }
     if (typeof donnees.sequenceAppliquee === "number") this.sequenceServeur = donnees.sequenceAppliquee;

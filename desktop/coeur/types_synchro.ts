@@ -282,6 +282,17 @@ export interface EvenementAEnvoyer {
   corps: string;
 }
 
+/** Pourquoi une opération ne part pas : refus de format (400), trop volumineuse (413), résultat que ce poste ne connaît pas. */
+export type MotifBlocage = "400" | "413" | "STATUT_INCONNU";
+
+/** Opération qui bloque l'envoi : type et heure seulement, jamais son contenu. */
+export interface OperationBloquee {
+  evenementId: string;
+  type: string;
+  motif: MotifBlocage;
+  horodatageLocal: string;
+}
+
 /** Sort d'un événement après un accusé du serveur (A_RENVOYER n'a pas d'équivalent : la ligne ne bouge pas). */
 export interface ResultatLocal {
   evenementId: string;

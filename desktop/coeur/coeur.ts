@@ -35,6 +35,7 @@ import {
   type CorpsRemboursementLocal,
   type OptionsListeCredits,
 } from "./credit_locale";
+import { mettreDeCoteLocal } from "./mise_de_cote_locale";
 import { importDejaMisDeCote, listerImportsDifferesLocaux, mettreImportDeCoteLocal, purgerContenusImportsFinaux, rangerImportsDifferesPhoto } from "./import_differe_locale";
 import { enregistrerInventaireLocal, listerInventairesLocaux, lireInventaireLocal } from "./inventaire_locale";
 import {
@@ -55,6 +56,7 @@ import type { ComptageEntree, EtatLocal, FermetureEntree, MouvementEntree, Utili
 import type {
   EtatPourSynchro,
   EvenementAEnvoyer,
+  MotifBlocage,
   PlageLue,
   Photographie,
   ResultatLocal,
@@ -542,6 +544,14 @@ export class CoeurCaisse {
       "SELECT sequence, evenementId, type, horodatageLocal, utilisateurId, corps FROM evenements WHERE statut = 'A_ENVOYER' ORDER BY sequence LIMIT ?",
       [limite],
     );
+  }
+
+  /**
+   * Met de côté l'opération bloquée `evenementId` : elle reste dans la base du poste (`MIS_DE_COTE`, jamais renvoyée ni
+   * purgée) et une `OPERATION_ECARTEE` reprend sa séquence, à envoyer. Voir `mise_de_cote_locale.ts`.
+   */
+  mettreDeCote(evenementId: string, motif: MotifBlocage, titulaire: Utilisateur): void {
+    mettreDeCoteLocal(this.ctx, evenementId, motif, titulaire);
   }
 
   /** Vrai s'il reste un événement à envoyer ou qui attend un trou au serveur, au-delà de `sequenceMax`. */
