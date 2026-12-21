@@ -41,9 +41,9 @@ const features = [
   },
   {
     icon: Sparkles,
-    title: "Diagnostic par IA",
+    title: "Orientation par IA",
     description:
-      "Décrivez vos symptômes par texte ou vocal. Notre IA analyse et suggère des pathologies possibles avec des recommandations personnalisées.",
+      "Décrivez vos symptômes par texte ou vocal. Notre IA analyse et propose des pistes d'orientation avec des recommandations personnalisées.",
     gradient: "from-accent-500 to-accent-600",
     glowColor: "accent-500",
     badge: "IA avancée",

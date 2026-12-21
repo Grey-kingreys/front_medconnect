@@ -84,7 +84,7 @@ export default function DiagnosticPage() {
               <span className="text-xs font-black uppercase tracking-widest text-amber-400">Intelligence Artificielle</span>
             </div>
             <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-tight">
-              Auto-Diagnostic <span className="text-primary-400">IA</span>
+              Orientation <span className="text-primary-400">IA</span>
             </h1>
             <p className="text-slate-400 text-lg leading-relaxed max-w-xl">
               Décrivez vos symptômes en langage naturel. Notre IA médicale analyse vos données pour vous orienter vers la meilleure prise en charge.

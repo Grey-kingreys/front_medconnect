@@ -37,7 +37,7 @@ const testimonials = [
     location: "Conakry, Guinée",
     avatar: "MT",
     rating: 4,
-    text: "Le diagnostic IA m'a orienté vers le bon spécialiste quand j'avais des douleurs persistantes. C'est rassurant d'avoir un premier avis même tard le soir.",
+    text: "L'orientation IA m'a dirigé vers le bon spécialiste quand j'avais des douleurs persistantes. C'est rassurant d'avoir un premier avis même tard le soir.",
     gradient: "from-cyan-500 to-secondary-500",
   },
   {
