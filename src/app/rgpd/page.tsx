@@ -1,12 +1,14 @@
+// Dette préexistante, backlog points 21 et 22
+/* eslint-disable react/no-unescaped-entities */
 export default function RGPD() {
   return (
-    <div className="min-h-screen bg-gray-50 py-16 px-4">
+    <div className="min-h-screen bg-surface-alt py-16 px-4">
       <div className="max-w-3xl mx-auto">
         <h1 className="text-4xl font-bold mb-8">Conformité RGPD</h1>
 
         <section className="mb-8">
           <h2 className="text-2xl font-semibold mb-4">Vos Droits RGPD</h2>
-          <ul className="list-disc list-inside space-y-2 text-gray-700">
+          <ul className="list-disc list-inside space-y-2 text-texte">
             <li><strong>Droit d'accès</strong> : Consulter vos données traitées</li>
             <li><strong>Droit de rectification</strong> : Corriger vos informations</li>
             <li><strong>Droit à l'oubli</strong> : Demander la suppression (sous conditions)</li>
@@ -18,10 +20,10 @@ export default function RGPD() {
 
         <section className="mb-8">
           <h2 className="text-2xl font-semibold mb-4">Base Légale du Traitement</h2>
-          <p className="text-gray-700 mb-4">
+          <p className="text-texte mb-4">
             MedConnecte traite vos données de santé sur la base de :
           </p>
-          <ul className="list-disc list-inside space-y-2 text-gray-700">
+          <ul className="list-disc list-inside space-y-2 text-texte">
             <li>Votre consentement explicite à partager votre dossier</li>
             <li>L'intérêt légitime du suivi médical de qualité</li>
             <li>Les obligations légales de confidentialité médical</li>
@@ -30,21 +32,21 @@ export default function RGPD() {
 
         <section className="mb-8">
           <h2 className="text-2xl font-semibold mb-4">Exercer Vos Droits</h2>
-          <p className="text-gray-700">
+          <p className="text-texte">
             Pour exercer vos droits RGPD, envoyez une demande écrite à :
           </p>
-          <p className="text-gray-700 mt-2 font-semibold">
+          <p className="text-texte mt-2 font-semibold">
             contact@medconnecte.com
           </p>
-          <p className="text-gray-700 mt-4">
+          <p className="text-texte mt-4">
             Nous traiterons votre demande dans un délai de 30 jours.
           </p>
         </section>
 
-        <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mt-8">
-          <p className="text-sm text-gray-600">
+        <div className="bg-action-soft border-l-4 border-action p-4 mt-8">
+          <p className="text-sm text-texte-discret">
             <strong>Note</strong> : Cette page renvoie à la confidentialité pour des détails complets.
-            Consultez <a href="/confidentialite" className="text-blue-600 hover:underline">notre politique de confidentialité</a>.
+            Consultez <a href="/confidentialite" className="text-texte-action hover:underline">notre politique de confidentialité</a>.
           </p>
         </div>
       </div>

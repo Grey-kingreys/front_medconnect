@@ -66,7 +66,6 @@ interface EntreeTableauDeBord {
   raccourci?: {
     libelle?: TexteSelonType;
     description: TexteSelonType;
-    degrade: string;
     rolesRepli: readonly RoleUtilisateur[];
   };
 }
@@ -97,7 +96,6 @@ export interface Raccourci {
   description: string;
   href: string;
   icone: IconeComposant;
-  degrade: string;
 }
 export interface CarteCompteur {
   cle: CleCompteur;
@@ -169,7 +167,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     raccourci: {
       libelle: { defaut: "Mon Carnet de Santé" },
       description: { defaut: "Consultez votre profil médical, allergies, traitements" },
-      degrade: "from-primary-500 to-cyan-500",
       rolesRepli: PATIENT,
     },
   },
@@ -184,7 +181,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     raccourci: {
       libelle: { defaut: "Mes Consultations" },
       description: { defaut: "Historique de vos visites médicales" },
-      degrade: "from-amber-500 to-orange-500",
       rolesRepli: PATIENT,
     },
   },
@@ -198,7 +194,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: PATIENT,
     raccourci: {
       description: { defaut: "Vos ordonnances et prescriptions médicales" },
-      degrade: "from-rose-500 to-pink-500",
       rolesRepli: PATIENT,
     },
   },
@@ -239,7 +234,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: PATIENT,
     raccourci: {
       description: { defaut: "Décrivez vos symptômes et obtenez une orientation" },
-      degrade: "from-accent-500 to-primary-500",
       rolesRepli: PATIENT,
     },
   },
@@ -253,7 +247,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: PATIENT,
     raccourci: {
       description: { defaut: "Localisez les structures de santé proches de vous" },
-      degrade: "from-secondary-500 to-cyan-500",
       rolesRepli: PATIENT,
     },
   },
@@ -276,7 +269,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: PATIENT,
     raccourci: {
       description: { defaut: "Trouvez les pharmacies et médicaments disponibles" },
-      degrade: "from-emerald-500 to-teal-500",
       rolesRepli: PATIENT,
     },
   },
@@ -308,7 +300,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: ["MEDECIN", "ACCUEIL"],
     raccourci: {
       description: { defaut: "Messages adressés à la structure" },
-      degrade: "from-primary-500 to-cyan-500",
       rolesRepli: ["ACCUEIL"],
     },
   },
@@ -322,7 +313,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: ["ACCUEIL"],
     raccourci: {
       description: { defaut: "Enregistrer le partage d'un dossier (code / QR / SMS)" },
-      degrade: "from-violet-500 to-purple-500",
       rolesRepli: ["ACCUEIL"],
     },
   },
@@ -336,7 +326,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: ["MEDECIN", "STRUCTURE_ADMIN", "ACCUEIL"],
     raccourci: {
       description: { defaut: "Liste des patients suivis par la structure" },
-      degrade: "from-primary-500 to-cyan-500",
       rolesRepli: ["MEDECIN", "ACCUEIL"],
     },
   },
@@ -350,7 +339,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: ["MEDECIN"],
     raccourci: {
       description: { defaut: "Gérez vos consultations du jour" },
-      degrade: "from-secondary-500 to-cyan-500",
       rolesRepli: ["MEDECIN"],
     },
   },
@@ -364,7 +352,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: ["MEDECIN"],
     raccourci: {
       description: { defaut: "Créez et consultez les ordonnances" },
-      degrade: "from-accent-500 to-primary-500",
       rolesRepli: ["MEDECIN"],
     },
   },
@@ -378,7 +365,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: [],
     raccourci: {
       description: { defaut: "Enregistrez la vente de médicaments de votre stock" },
-      degrade: "from-emerald-500 to-teal-500",
       rolesRepli: [],
     },
   },
@@ -392,7 +378,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: [],
     raccourci: {
       description: { defaut: "Retrouvez les ventes, réimprimez un reçu" },
-      degrade: "from-primary-500 to-cyan-500",
       rolesRepli: [],
     },
   },
@@ -417,7 +402,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: [],
     raccourci: {
       description: { defaut: "Ouvrez, comptez et fermez votre caisse" },
-      degrade: "from-emerald-500 to-teal-500",
       rolesRepli: [],
     },
   },
@@ -459,7 +443,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: ["PHARMACIEN"],
     raccourci: {
       description: { defaut: "Consultez les ordonnances en attente" },
-      degrade: "from-primary-500 to-cyan-500",
       rolesRepli: ["PHARMACIEN"],
     },
   },
@@ -483,7 +466,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     raccourci: {
       libelle: { defaut: "Mon Stock" },
       description: { defaut: "Gérez votre inventaire de médicaments" },
-      degrade: "from-accent-500 to-primary-500",
       rolesRepli: ["PHARMACIEN"],
     },
   },
@@ -530,7 +512,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: ["MEDECIN", "ACCUEIL"],
     raccourci: {
       description: { defaut: "Prenez et suivez les rendez-vous de la structure" },
-      degrade: "from-amber-500 to-orange-500",
       rolesRepli: ["MEDECIN", "ACCUEIL"],
     },
   },
@@ -547,7 +528,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
         defaut: "Paramètres et informations de votre structure",
         PHARMACIE: "Informations, horaires et garde de votre pharmacie",
       },
-      degrade: "from-primary-500 to-cyan-500",
       rolesRepli: ["PHARMACIEN", "STRUCTURE_ADMIN"],
     },
   },
@@ -564,7 +544,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
         defaut: "Gérez l'équipe de votre structure",
         PHARMACIE: "Gérez l'équipe de votre pharmacie",
       },
-      degrade: "from-secondary-500 to-cyan-500",
       rolesRepli: ["STRUCTURE_ADMIN"],
     },
   },
@@ -578,7 +557,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: ADMINS,
     raccourci: {
       description: { defaut: "Gérez tous les utilisateurs de la plateforme" },
-      degrade: "from-primary-500 to-cyan-500",
       rolesRepli: ADMINS,
     },
   },
@@ -592,7 +570,6 @@ const ENTREES: readonly EntreeTableauDeBord[] = [
     rolesRepli: ADMINS,
     raccourci: {
       description: { defaut: "Gérez les hôpitaux, cliniques et pharmacies" },
-      degrade: "from-secondary-500 to-cyan-500",
       rolesRepli: ADMINS,
     },
   },
@@ -615,7 +592,6 @@ interface RaccourciSupplementaire {
   icone: IconeComposant;
   libelle: TexteSelonType;
   description: TexteSelonType;
-  degrade: string;
   acces: RegleAcces;
 }
 
@@ -627,7 +603,6 @@ const RACCOURCIS_SUPPLEMENTAIRES: readonly RaccourciSupplementaire[] = [
     icone: FileSpreadsheet,
     libelle: { defaut: "Importer le stock" },
     description: { defaut: "Ajoutez une livraison ou un inventaire depuis un fichier Excel" },
-    degrade: "from-secondary-500 to-cyan-500",
     acces: perm(["reception:write", "inventaire:write"], { typesStructure: P }),
   },
   {
@@ -637,29 +612,28 @@ const RACCOURCIS_SUPPLEMENTAIRES: readonly RaccourciSupplementaire[] = [
     icone: Pill,
     libelle: { defaut: "Catalogue des médicaments" },
     description: { defaut: "Cherchez un médicament et ajoutez-le à votre stock" },
-    degrade: "from-amber-500 to-orange-500",
     acces: perm(["catalogue:write", "catalogue:manage", "stock:read", "stock:write"], { typesStructure: P }),
   },
 ];
 
 const CARTES: readonly DefinitionCarte[] = [
-  { cle: "patientConsultations", libelle: "Consultations", icone: Stethoscope, couleur: "text-primary-400", acces: patient, rolesRepli: PATIENT },
-  { cle: "patientOrdonnances", libelle: "Ordonnances", icone: ClipboardList, couleur: "text-secondary-400", acces: patient, rolesRepli: PATIENT },
-  { cle: "patientVaccinations", libelle: "Vaccinations", icone: Activity, couleur: "text-accent-400", acces: patient, rolesRepli: PATIENT },
-  { cle: "patientDiagnosticsIA", libelle: "Orientations IA", icone: Bot, couleur: "text-cyan-400", acces: patient, rolesRepli: PATIENT },
-  { cle: "medecinPatients", libelle: "Patients de la structure", icone: Users, couleur: "text-primary-400", acces: perm(["carnet:read"], { typesStructure: HC }), rolesRepli: ["MEDECIN"] },
-  { cle: "medecinConsultationsAujourdhui", libelle: "Consultations aujourd'hui", icone: Stethoscope, couleur: "text-secondary-400", acces: perm(["consultation:write", "carnet:read"], { typesStructure: HC }), rolesRepli: ["MEDECIN"] },
-  { cle: "medecinRendezVousAVenir", libelle: "Rendez-vous à venir", icone: Calendar, couleur: "text-amber-400", acces: perm(["carnet:read"], { typesStructure: HC }), rolesRepli: ["MEDECIN"] },
-  { cle: "pharmacieMedicamentsEnStock", libelle: "Médicaments en stock", icone: Package, couleur: "text-primary-400", acces: perm(["stock:read", "stock:write"], { typesStructure: P }), rolesRepli: ["PHARMACIEN"] },
-  { cle: "pharmacieRuptures", libelle: "Ruptures de stock", icone: Pill, couleur: "text-emergency-500", acces: perm(["stock:read", "stock:write"], { typesStructure: P }), rolesRepli: ["PHARMACIEN"] },
-  { cle: "adminUtilisateurs", libelle: "Utilisateurs", icone: Users, couleur: "text-primary-400", acces: perm(["user:admin"]), rolesRepli: ADMINS },
-  { cle: "adminStructures", libelle: "Structures en service", icone: Building2, couleur: "text-secondary-400", acces: perm(["platform:structures", "user:admin"]), rolesRepli: ADMINS },
-  { cle: "structureMedecins", libelle: "Médecins", icone: Stethoscope, couleur: "text-primary-400", acces: perm(["membre:manage"], { typesStructure: HC }), rolesRepli: ["STRUCTURE_ADMIN"] },
-  { cle: "structurePharmaciens", libelle: "Pharmaciens", icone: Pill, couleur: "text-secondary-400", acces: perm(["membre:manage"], { typesStructure: P }), rolesRepli: ["STRUCTURE_ADMIN"] },
-  { cle: "structurePatients", libelle: "Patients de la structure", icone: Users, couleur: "text-accent-400", acces: perm(["patient:read"], { sauf: ["carnet:read"], typesStructure: HC }), rolesRepli: ["STRUCTURE_ADMIN"] },
-  { cle: "accueilRdvEnAttente", libelle: "RDV en attente", icone: Clock, couleur: "text-amber-400", acces: perm(["rendezvous:write"], { sauf: ["carnet:read"], typesStructure: HC }), rolesRepli: ["ACCUEIL"] },
-  { cle: "accueilRdvAujourdhui", libelle: "RDV aujourd'hui", icone: Calendar, couleur: "text-primary-400", acces: perm(["rendezvous:write"], { sauf: ["carnet:read"], typesStructure: HC }), rolesRepli: ["ACCUEIL"] },
-  { cle: "accueilRdvAVenir", libelle: "RDV à venir", icone: Activity, couleur: "text-secondary-400", acces: perm(["rendezvous:write"], { sauf: ["carnet:read"], typesStructure: HC }), rolesRepli: ["ACCUEIL"] },
+  { cle: "patientConsultations", libelle: "Consultations", icone: Stethoscope, couleur: "text-texte-action", acces: patient, rolesRepli: PATIENT },
+  { cle: "patientOrdonnances", libelle: "Ordonnances", icone: ClipboardList, couleur: "text-texte-action", acces: patient, rolesRepli: PATIENT },
+  { cle: "patientVaccinations", libelle: "Vaccinations", icone: Activity, couleur: "text-texte-action", acces: patient, rolesRepli: PATIENT },
+  { cle: "patientDiagnosticsIA", libelle: "Orientations IA", icone: Bot, couleur: "text-texte-action", acces: patient, rolesRepli: PATIENT },
+  { cle: "medecinPatients", libelle: "Patients de la structure", icone: Users, couleur: "text-texte-action", acces: perm(["carnet:read"], { typesStructure: HC }), rolesRepli: ["MEDECIN"] },
+  { cle: "medecinConsultationsAujourdhui", libelle: "Consultations aujourd'hui", icone: Stethoscope, couleur: "text-texte-action", acces: perm(["consultation:write", "carnet:read"], { typesStructure: HC }), rolesRepli: ["MEDECIN"] },
+  { cle: "medecinRendezVousAVenir", libelle: "Rendez-vous à venir", icone: Calendar, couleur: "text-attention-texte", acces: perm(["carnet:read"], { typesStructure: HC }), rolesRepli: ["MEDECIN"] },
+  { cle: "pharmacieMedicamentsEnStock", libelle: "Médicaments en stock", icone: Package, couleur: "text-texte-action", acces: perm(["stock:read", "stock:write"], { typesStructure: P }), rolesRepli: ["PHARMACIEN"] },
+  { cle: "pharmacieRuptures", libelle: "Ruptures de stock", icone: Pill, couleur: "text-danger", acces: perm(["stock:read", "stock:write"], { typesStructure: P }), rolesRepli: ["PHARMACIEN"] },
+  { cle: "adminUtilisateurs", libelle: "Utilisateurs", icone: Users, couleur: "text-texte-action", acces: perm(["user:admin"]), rolesRepli: ADMINS },
+  { cle: "adminStructures", libelle: "Structures en service", icone: Building2, couleur: "text-texte-action", acces: perm(["platform:structures", "user:admin"]), rolesRepli: ADMINS },
+  { cle: "structureMedecins", libelle: "Médecins", icone: Stethoscope, couleur: "text-texte-action", acces: perm(["membre:manage"], { typesStructure: HC }), rolesRepli: ["STRUCTURE_ADMIN"] },
+  { cle: "structurePharmaciens", libelle: "Pharmaciens", icone: Pill, couleur: "text-texte-action", acces: perm(["membre:manage"], { typesStructure: P }), rolesRepli: ["STRUCTURE_ADMIN"] },
+  { cle: "structurePatients", libelle: "Patients de la structure", icone: Users, couleur: "text-texte-action", acces: perm(["patient:read"], { sauf: ["carnet:read"], typesStructure: HC }), rolesRepli: ["STRUCTURE_ADMIN"] },
+  { cle: "accueilRdvEnAttente", libelle: "RDV en attente", icone: Clock, couleur: "text-attention-texte", acces: perm(["rendezvous:write"], { sauf: ["carnet:read"], typesStructure: HC }), rolesRepli: ["ACCUEIL"] },
+  { cle: "accueilRdvAujourdhui", libelle: "RDV aujourd'hui", icone: Calendar, couleur: "text-texte-action", acces: perm(["rendezvous:write"], { sauf: ["carnet:read"], typesStructure: HC }), rolesRepli: ["ACCUEIL"] },
+  { cle: "accueilRdvAVenir", libelle: "RDV à venir", icone: Activity, couleur: "text-texte-action", acces: perm(["rendezvous:write"], { sauf: ["carnet:read"], typesStructure: HC }), rolesRepli: ["ACCUEIL"] },
 ];
 
 // ─── Évaluation ─────────────────────────────────────────────────
@@ -728,7 +702,6 @@ export function raccourcis(ctx: ContexteAcces): Raccourci[] {
         description: texte(raccourci.description, ctx),
         href: entree.href,
         icone: entree.icone,
-        degrade: raccourci.degrade,
       });
     }
     for (const sup of RACCOURCIS_SUPPLEMENTAIRES) {
@@ -739,7 +712,6 @@ export function raccourcis(ctx: ContexteAcces): Raccourci[] {
         description: texte(sup.description, ctx),
         href: sup.href,
         icone: sup.icone,
-        degrade: sup.degrade,
       });
     }
   }

@@ -11,14 +11,14 @@ export function LoadingSpinner({ message = "Chargement...", fullPage = false }: 
   const content = (
     <div className="flex flex-col items-center gap-4">
       <div className="relative">
-        <LogoMarque largeur={fullPage ? 64 : 48} className="animate-pulse-glow" />
+        <LogoMarque largeur={fullPage ? 64 : 48} />
       </div>
       <div className="flex flex-col items-center">
-        <p className="text-sm font-semibold bg-gradient-to-r from-primary-400 to-cyan-400 bg-clip-text text-transparent animate-pulse">
+        <p className="text-sm font-semibold text-texte-action animate-pulse">
           {message}
         </p>
-        <div className="mt-2 w-32 h-1 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-          <div className="w-1/2 h-full bg-gradient-to-r from-primary-500 to-cyan-500 animate-loading-bar" />
+        <div className="mt-2 w-32 h-1 bg-surface-alt rounded-full overflow-hidden">
+          <div className="w-1/2 h-full bg-action animate-loading-bar" />
         </div>
       </div>
     </div>
@@ -26,11 +26,7 @@ export function LoadingSpinner({ message = "Chargement...", fullPage = false }: 
 
   if (fullPage) {
     return (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-white dark:bg-[#030712] transition-colors duration-300">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary-500/5 rounded-full blur-[120px]" />
-          <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-cyan-500/5 rounded-full blur-[120px]" />
-        </div>
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-surface">
         {content}
       </div>
     );

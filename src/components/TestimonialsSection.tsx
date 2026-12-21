@@ -11,7 +11,6 @@ const testimonials = [
     avatar: "AD",
     rating: 5,
     text: "MedConnecte m'a sauvé la vie quand mon fils a fait une crise nocturne. Le bouton SOS et les guides de premiers secours m'ont permis de réagir vite en attendant l'ambulance.",
-    gradient: "from-primary-500 to-cyan-500",
   },
   {
     name: "Dr. Ibrahima Koné",
@@ -20,7 +19,6 @@ const testimonials = [
     avatar: "IK",
     rating: 5,
     text: "Le carnet de santé numérique de mes patients me facilite énormément le travail. Je peux consulter l'historique complet en quelques secondes. Un outil révolutionnaire.",
-    gradient: "from-secondary-500 to-cyan-500",
   },
   {
     name: "Fatou Sow",
@@ -29,7 +27,6 @@ const testimonials = [
     avatar: "FS",
     rating: 5,
     text: "La fonctionnalité de recherche en pharmacie est incroyable. Mes clients trouvent facilement leurs médicaments et vérifient la disponibilité avant de se déplacer.",
-    gradient: "from-accent-500 to-primary-500",
   },
   {
     name: "Moussa Traoré",
@@ -38,7 +35,6 @@ const testimonials = [
     avatar: "MT",
     rating: 4,
     text: "L'orientation IA m'a dirigé vers le bon spécialiste quand j'avais des douleurs persistantes. C'est rassurant d'avoir un premier avis même tard le soir.",
-    gradient: "from-cyan-500 to-secondary-500",
   },
   {
     name: "Awa Camara",
@@ -47,7 +43,6 @@ const testimonials = [
     avatar: "AC",
     rating: 5,
     text: "L'accès hors-ligne au carnet de santé est un game-changer dans les zones rurales. Nos patients gardent leurs données même sans connexion internet.",
-    gradient: "from-primary-500 to-accent-500",
   },
   {
     name: "Ousmane Bah",
@@ -56,7 +51,6 @@ const testimonials = [
     avatar: "OB",
     rating: 5,
     text: "Grâce à la géolocalisation, j'ai trouvé une pharmacie de garde à 2h du matin pour mon enfant fiévreux. Simple, rapide et efficace.",
-    gradient: "from-emergency-500 to-accent-500",
   },
 ];
 
@@ -76,9 +70,9 @@ function TestimonialCard({
       }`}
       style={{ transitionDelay: `${index * 100}ms` }}
     >
-      <div className="relative h-full p-6 sm:p-8 rounded-3xl bg-[var(--surface)] border border-[var(--border)] hover:border-primary-500/20 transition-all duration-500 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary-500/5">
+      <div className="relative h-full p-6 sm:p-8 rounded-3xl bg-surface border border-bordure hover:border-action transition-colors duration-300">
         {/* Quote icon */}
-        <Quote className="w-8 h-8 text-primary-500/20 mb-4" />
+        <Quote className="w-8 h-8 text-texte-action mb-4" />
 
         {/* Stars */}
         <div className="flex gap-1 mb-4">
@@ -87,32 +81,32 @@ function TestimonialCard({
               key={i}
               className={`w-4 h-4 ${
                 i < testimonial.rating
-                  ? "text-amber-400 fill-amber-400"
-                  : "text-slate-600"
+                  ? "text-attention fill-attention"
+                  : "text-bordure"
               }`}
             />
           ))}
         </div>
 
         {/* Text */}
-        <p className="text-[var(--foreground)] leading-relaxed mb-6 text-sm sm:text-base">
+        <p className="text-texte leading-relaxed mb-6 text-sm sm:text-base">
           &ldquo;{testimonial.text}&rdquo;
         </p>
 
         {/* Author */}
-        <div className="flex items-center gap-3 pt-4 border-t border-[var(--border)]">
+        <div className="flex items-center gap-3 pt-4 border-t border-bordure">
           <div
-            className={`w-11 h-11 rounded-full bg-gradient-to-br ${testimonial.gradient} flex items-center justify-center shadow-md`}
+            className={`w-11 h-11 rounded-full bg-action flex items-center justify-center`}
           >
-            <span className="text-sm font-bold text-white">
+            <span className="text-sm font-bold text-on-action">
               {testimonial.avatar}
             </span>
           </div>
           <div>
-            <p className="text-sm font-semibold text-[var(--foreground)]">
+            <p className="text-sm font-semibold text-texte">
               {testimonial.name}
             </p>
-            <p className="text-xs text-[var(--muted)]">
+            <p className="text-xs text-texte-discret">
               {testimonial.role} • {testimonial.location}
             </p>
           </div>
@@ -144,7 +138,7 @@ export default function TestimonialsSection() {
     <section
       ref={sectionRef}
       id="testimonials"
-      className="relative section-padding"
+      className="relative section-padding bg-surface"
     >
       <div className="max-w-7xl mx-auto">
         {/* Header */}
@@ -153,16 +147,16 @@ export default function TestimonialsSection() {
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           }`}
         >
-          <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest text-accent-400 bg-accent-500/10 border border-accent-500/20 mb-6">
+          <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest text-texte-action bg-action-soft border border-bordure mb-6">
             Témoignages
           </span>
           <h2
             className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-6"
           >
-            <span className="text-[var(--foreground)]">Ils nous font </span>
-            <span className="gradient-text">confiance</span>
+            <span className="text-texte">Ils nous font </span>
+            <span className="text-texte-action">confiance</span>
           </h2>
-          <p className="text-lg text-[var(--muted)] leading-relaxed">
+          <p className="text-lg text-texte-discret leading-relaxed">
             Des milliers d&apos;utilisateurs à travers l&apos;Afrique de l&apos;Ouest comptent
             sur MedConnecte pour leur santé au quotidien.
           </p>

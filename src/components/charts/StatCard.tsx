@@ -6,16 +6,14 @@ interface StatCardProps {
   label: string;
   value: string | number;
   icon: React.ReactNode;
-  iconColor?: string;       // e.g. "text-primary-400"
-  iconBg?: string;          // e.g. "bg-primary-500/10"
+  iconColor?: string;       // e.g. "text-texte-action"
+  iconBg?: string;          // e.g. "bg-action-soft"
   trend?: {
     value: string;          // e.g. "+12%"
     positive?: boolean;
   };
   sublabel?: string;
   className?: string;
-  /** @deprecated sans effet (charte : pas de halo) */
-  gradient?: boolean;
   /** @deprecated sans effet (charte : pas de halo) */
   accentColor?: string;
 }

@@ -13,6 +13,7 @@ import {
   getUsers, getUserStats, createUser, toggleUserActive, deleteUser,
   AdminUser, UserStats,
 } from "@/lib/api_admin";
+import { ui } from "@/theme/ui";
 import { UserModal } from "@/components/modals/UserModal";
 import { DeleteConfirmModal } from "@/components/modals/DeleteConfirmModal";
 
@@ -28,12 +29,12 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 const ROLE_COLORS: Record<string, { bg: string; text: string }> = {
-  PATIENT: { bg: "bg-blue-500/10", text: "text-blue-400" },
-  MEDECIN: { bg: "bg-cyan-500/10", text: "text-cyan-400" },
-  PHARMACIEN: { bg: "bg-emerald-500/10", text: "text-emerald-400" },
-  STRUCTURE_ADMIN: { bg: "bg-amber-500/10", text: "text-amber-400" },
-  ADMIN: { bg: "bg-violet-500/10", text: "text-violet-400" },
-  SUPER_ADMIN: { bg: "bg-emergency-500/10", text: "text-emergency-400" },
+  PATIENT: { bg: "bg-action-soft", text: "text-texte-action" },
+  MEDECIN: { bg: "bg-action-soft", text: "text-texte-action" },
+  PHARMACIEN: { bg: "bg-succes-soft", text: "text-succes-texte" },
+  STRUCTURE_ADMIN: { bg: "bg-attention-soft", text: "text-attention-texte" },
+  ADMIN: { bg: "bg-action-soft", text: "text-texte-action" },
+  SUPER_ADMIN: { bg: "bg-danger-soft", text: "text-danger" },
 };
 
 // Roles that admin can create (not SUPER_ADMIN)
@@ -117,10 +118,10 @@ export default function UtilisateursPage() {
       {/* Toast */}
       {toast && (
         <div
-          className={`fixed top-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl text-sm font-medium animate-slide-up ${
+          className={`fixed top-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium animate-slide-up ${
             toast.ok
-              ? "bg-secondary-500/20 border border-secondary-500/30 text-secondary-300"
-              : "bg-emergency-500/20 border border-emergency-500/30 text-emergency-300"
+              ? "bg-action-soft border border-action/30 text-texte-action"
+              : "bg-danger-soft border border-danger/30 text-danger"
           }`}
         >
           {toast.ok ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
@@ -132,22 +133,22 @@ export default function UtilisateursPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1
-            className="text-2xl font-extrabold text-slate-900 dark:text-white"
+            className="text-2xl font-extrabold text-texte"
           >
             Utilisateurs
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-texte-discret mt-1">
             {userStats?.total ?? "-"} comptes inscrits sur la plateforme
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <button onClick={fetchData} className="p-2.5 rounded-xl text-slate-500 dark:text-slate-400 border border-slate-700/50 hover:text-slate-900 dark:text-white hover:bg-slate-800/50 transition-colors">
+          <button onClick={fetchData} className="p-2.5 rounded-xl text-texte-discret border border-bordure hover:text-texte hover:bg-surface-alt transition-colors">
             <RefreshCw className="w-4 h-4" />
           </button>
           {isSuperAdmin && (
             <button
               onClick={() => setShowSuperAdminModal(true)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-emergency-300 border border-emergency-500/30 bg-emergency-500/10 hover:bg-emergency-500/20 transition-all"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-danger border border-danger/30 bg-danger-soft hover:bg-danger-soft transition-all"
             >
               <ShieldCheck className="w-4 h-4" />
               Créer Super Admin
@@ -156,12 +157,10 @@ export default function UtilisateursPage() {
           {!isSuperAdmin && (
             <button
               onClick={() => setShowCreateModal(true)}
-              className="group relative flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-900 dark:text-white overflow-hidden transition-all hover:shadow-lg hover:shadow-primary-500/25"
+              className={ui.bouton.primaire}
             >
-              <span className="absolute inset-0 bg-gradient-to-r from-primary-600 to-cyan-500" />
-              <span className="absolute inset-0 bg-gradient-to-r from-primary-500 to-secondary-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-              <Plus className="relative w-4 h-4" />
-              <span className="relative">Nouvel utilisateur</span>
+              <Plus className="w-4 h-4" />
+            Nouvel utilisateur
             </button>
           )}
         </div>
@@ -171,21 +170,21 @@ export default function UtilisateursPage() {
       {userStats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { label: "Total", value: userStats.total, color: "text-slate-900 dark:text-white" },
-            { label: "Actifs", value: userStats.actifs, color: "text-secondary-400" },
-            { label: "Inactifs", value: userStats.inactifs, color: "text-emergency-400" },
+            { label: "Total", value: userStats.total, color: "text-texte" },
+            { label: "Actifs", value: userStats.actifs, color: "text-texte-action" },
+            { label: "Inactifs", value: userStats.inactifs, color: "text-danger" },
             {
               label: "Patients",
               value: userStats.parRole.find((r) => r.role === "PATIENT")?._count ?? 0,
-              color: "text-primary-400",
+              color: "text-texte-action",
             },
           ].map((s) => (
             <div
               key={s.label}
-              className="bg-white dark:bg-[#0f172a]/60 border border-slate-200 dark:border-slate-800/50 rounded-xl p-3.5"
+              className="bg-surface border border-bordure rounded-xl p-3.5"
             >
               <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
-              <p className="text-xs text-slate-600 mt-0.5">{s.label}</p>
+              <p className="text-xs text-texte-discret mt-0.5">{s.label}</p>
             </div>
           ))}
         </div>
@@ -194,13 +193,13 @@ export default function UtilisateursPage() {
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret" />
           <input
             type="text"
             placeholder="Rechercher par nom, email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/50 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none focus:border-primary-500/50 text-sm transition-all"
+            className="w-full pl-10 pr-4 py-2.5 bg-surface border border-bordure rounded-xl text-texte placeholder:text-texte-discret focus:outline-none focus:border-action/30 text-sm transition-all"
           />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -210,8 +209,8 @@ export default function UtilisateursPage() {
               onClick={() => setFilterRole(r)}
               className={`px-3 py-2 rounded-xl text-xs font-medium transition-all ${
                 filterRole === r
-                  ? "bg-primary-500/20 text-primary-300 border border-primary-500/30"
-                  : "text-slate-500 border border-slate-200 dark:border-slate-800/50 hover:text-slate-600 dark:text-slate-300"
+                  ? "bg-action-soft text-texte-action border border-action/30"
+                  : "text-texte-discret border border-bordure hover:text-texte-discret"
               }`}
             >
               {r === "ALL" ? "Tous" : ROLE_LABELS[r]}
@@ -225,8 +224,8 @@ export default function UtilisateursPage() {
               onClick={() => setFilterStatus(s)}
               className={`px-3 py-2 rounded-xl text-xs font-medium transition-all ${
                 filterStatus === s
-                  ? "bg-accent-500/20 text-accent-300 border border-accent-500/30"
-                  : "text-slate-500 border border-slate-200 dark:border-slate-800/50 hover:text-slate-600 dark:text-slate-300"
+                  ? "bg-action-soft text-texte-action border border-action/30"
+                  : "text-texte-discret border border-bordure hover:text-texte-discret"
               }`}
             >
               {s === "ALL" ? "Tout" : s === "ACTIVE" ? "Actifs" : "Inactifs"}
@@ -237,20 +236,20 @@ export default function UtilisateursPage() {
 
       {/* Error */}
       {error && (
-        <div className="flex items-center gap-3 p-4 rounded-2xl bg-emergency-500/10 border border-emergency-500/20 text-emergency-400 text-sm">
+        <div className="flex items-center gap-3 p-4 rounded-2xl bg-danger-soft border border-danger/30 text-danger text-sm">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Table */}
-      <div className="bg-white dark:bg-[#0f172a]/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800/50 rounded-2xl overflow-hidden">
+      <div className="bg-surface border border-bordure rounded-2xl overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center py-16">
             <LoadingSpinner />
           </div>
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-slate-600">
+          <div className="flex flex-col items-center justify-center py-16 text-texte-discret">
             <Users className="w-10 h-10 mb-3 opacity-30" />
             <p className="text-sm">Aucun utilisateur trouvé</p>
           </div>
@@ -258,25 +257,25 @@ export default function UtilisateursPage() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800/50">
+                <tr className="border-b border-bordure">
                   {["Utilisateur", "Email", "Rôle", "Structure", "Statut", "Inscrit le", "Actions"].map((h) => (
                     <th
                       key={h}
-                      className="px-5 py-4 text-left text-[10px] font-bold uppercase tracking-wider text-slate-600"
+                      className="px-5 py-4 text-left text-[10px] font-bold uppercase tracking-wider text-texte-discret"
                     >
                       {h}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/30">
+              <tbody className="divide-y divide-bordure">
                 {filtered.map((u) => {
-                  const roleStyle = ROLE_COLORS[u.role] ?? { bg: "bg-slate-800/50", text: "text-slate-500 dark:text-slate-400" };
+                  const roleStyle = ROLE_COLORS[u.role] ?? { bg: "bg-surface-alt", text: "text-texte-discret" };
                   const initials = `${u.prenom[0] ?? ""}${u.nom[0] ?? ""}`.toUpperCase();
                   const isToggling = actionLoading === u.id + "-toggle";
 
                   return (
-                    <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors">
+                    <tr key={u.id} className="hover:bg-surface-alt transition-colors">
                       {/* Name */}
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
@@ -284,11 +283,11 @@ export default function UtilisateursPage() {
                             <span className={`text-xs font-bold ${roleStyle.text}`}>{initials}</span>
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-slate-900 dark:text-white">
+                            <p className="text-sm font-medium text-texte">
                               {u.prenom} {u.nom}
                             </p>
                             {u.telephone && (
-                              <p className="text-xs text-slate-600">{u.telephone}</p>
+                              <p className="text-xs text-texte-discret">{u.telephone}</p>
                             )}
                           </div>
                         </div>
@@ -296,7 +295,7 @@ export default function UtilisateursPage() {
 
                       {/* Email */}
                       <td className="px-5 py-4">
-                        <span className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[180px] block">{u.email}</span>
+                        <span className="text-xs text-texte-discret truncate max-w-[180px] block">{u.email}</span>
                       </td>
 
                       {/* Role */}
@@ -310,9 +309,9 @@ export default function UtilisateursPage() {
                       {/* Structure */}
                       <td className="px-5 py-4">
                         {u.structure ? (
-                          <span className="text-xs text-slate-500 dark:text-slate-400">{u.structure.nom}</span>
+                          <span className="text-xs text-texte-discret">{u.structure.nom}</span>
                         ) : (
-                          <span className="text-xs text-slate-700">-</span>
+                          <span className="text-xs text-texte">-</span>
                         )}
                       </td>
 
@@ -321,18 +320,18 @@ export default function UtilisateursPage() {
                         <span
                           className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-full ${
                             u.isActive
-                              ? "bg-secondary-500/10 text-secondary-400"
-                              : "bg-slate-700/50 text-slate-500"
+                              ? "bg-action-soft text-texte-action"
+                              : "bg-surface-alt text-texte-discret"
                           }`}
                         >
-                          <span className={`w-1.5 h-1.5 rounded-full ${u.isActive ? "bg-secondary-500" : "bg-slate-600"}`} />
+                          <span className={`w-1.5 h-1.5 rounded-full ${u.isActive ? "bg-action" : "bg-surface-alt"}`} />
                           {u.isActive ? "Actif" : "Inactif"}
                         </span>
                       </td>
 
                       {/* Date */}
                       <td className="px-5 py-4">
-                        <span className="text-xs text-slate-600">
+                        <span className="text-xs text-texte-discret">
                           {new Date(u.createdAt).toLocaleDateString("fr-FR")}
                         </span>
                       </td>
@@ -347,8 +346,8 @@ export default function UtilisateursPage() {
                             title={u.isActive ? "Désactiver" : "Activer"}
                             className={`p-2 rounded-lg transition-all disabled:opacity-30 ${
                               u.isActive
-                                ? "text-slate-500 hover:text-emergency-400 hover:bg-emergency-500/10"
-                                : "text-slate-500 hover:text-secondary-400 hover:bg-secondary-500/10"
+                                ? "text-texte-discret hover:text-danger hover:bg-danger-soft"
+                                : "text-texte-discret hover:text-texte-action hover:bg-action-soft"
                             }`}
                           >
                             {isToggling ? (
@@ -365,7 +364,7 @@ export default function UtilisateursPage() {
                             onClick={() => setDeleteTarget(u)}
                             disabled={u.role === "SUPER_ADMIN" && u.id === user?.id}
                             title="Supprimer"
-                            className="p-2 rounded-lg text-slate-500 hover:text-emergency-400 hover:bg-emergency-500/10 transition-all disabled:opacity-30"
+                            className="p-2 rounded-lg text-texte-discret hover:text-danger hover:bg-danger-soft transition-all disabled:opacity-30"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -380,7 +379,7 @@ export default function UtilisateursPage() {
         )}
 
         {!loading && filtered.length > 0 && (
-          <div className="px-5 py-3 border-t border-slate-200 dark:border-slate-800/50 text-xs text-slate-600">
+          <div className="px-5 py-3 border-t border-bordure text-xs text-texte-discret">
             {filtered.length} utilisateur{filtered.length > 1 ? "s" : ""} affiché{filtered.length > 1 ? "s" : ""}
             {users.length !== filtered.length && ` sur ${users.length}`}
           </div>

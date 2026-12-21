@@ -1,4 +1,6 @@
 "use client";
+// Dette préexistante, backlog points 21 et 22
+/* eslint-disable react-hooks/set-state-in-effect */
 
 import { useState, useEffect } from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
@@ -17,7 +19,7 @@ export function DonutChart({ data, centerLabel, centerSub }: DonutChartProps) {
     setMounted(true);
   }, []);
 
-  if (!mounted) return <div className="h-[200px] w-full flex items-center justify-center bg-slate-100 dark:bg-slate-800/50 rounded-full animate-pulse mx-auto max-w-[160px]" />;
+  if (!mounted) return <div className="h-[200px] w-full flex items-center justify-center bg-surface-alt rounded-full animate-pulse mx-auto max-w-[160px]" />;
 
   return (
     <div className="h-[200px] w-full flex items-center justify-center relative">
@@ -38,13 +40,13 @@ export function DonutChart({ data, centerLabel, centerSub }: DonutChartProps) {
             ))}
           </Pie>
           <Tooltip 
-            contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px', fontSize: '12px' }}
+            contentStyle={{ backgroundColor: "var(--mc-surface)", color: "var(--mc-texte)", border: "1px solid var(--mc-bordure)", borderRadius: "12px", fontSize: "12px" }}
           />
         </PieChart>
       </ResponsiveContainer>
       <div className="absolute flex flex-col items-center justify-center pointer-events-none">
-        <span className="text-2xl font-black text-slate-900 dark:text-white leading-none">{centerLabel}</span>
-        <span className="text-[10px] font-bold text-slate-500 uppercase mt-1">{centerSub}</span>
+        <span className="text-2xl font-black text-texte leading-none">{centerLabel}</span>
+        <span className="text-[10px] font-bold text-texte-discret uppercase mt-1">{centerSub}</span>
       </div>
     </div>
   );

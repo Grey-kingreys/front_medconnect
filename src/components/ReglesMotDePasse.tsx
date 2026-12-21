@@ -23,7 +23,7 @@ export default function ReglesMotDePasse({ motDePasse, idChamp, erreur }: Regles
   return (
     <>
       {erreur && (
-        <p id={`${idChamp}-erreur`} role="alert" className="mt-1.5 text-xs text-emergency-500">
+        <p id={`${idChamp}-erreur`} role="alert" className="mt-1.5 text-xs text-danger">
           {erreur}
         </p>
       )}
@@ -34,7 +34,7 @@ export default function ReglesMotDePasse({ motDePasse, idChamp, erreur }: Regles
             <li
               key={regle.id}
               className={`flex items-center gap-1.5 text-xs transition-colors duration-200 ${
-                faite ? "text-secondary-600 dark:text-secondary-400" : "text-slate-500 dark:text-slate-400"
+                faite ? "text-succes-texte" : "text-texte-discret"
               }`}
             >
               <Check aria-hidden="true" className={`w-3.5 h-3.5 flex-shrink-0 ${faite ? "opacity-100" : "opacity-30"}`} />

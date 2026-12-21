@@ -102,13 +102,13 @@ export default function SetupStructurePage() {
   };
 
   const inputCls =
-    "w-full py-3 pr-4 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/50 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20 transition-all text-sm";
+    "w-full py-3 pr-4 bg-surface  border border-bordure  rounded-xl text-texte  placeholder:text-texte-discret focus:outline-none focus:border-action focus:ring-2 focus:ring-action/40 transition-all text-sm";
 
   if (loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-8 h-8 text-primary-400 animate-spin mb-4" />
-        <p className="text-slate-500 dark:text-slate-400 animate-pulse">Vérification de l&apos;invitation...</p>
+        <Loader2 className="w-8 h-8 text-texte-action animate-spin mb-4" />
+        <p className="text-texte-discret animate-pulse">Vérification de l&apos;invitation...</p>
       </div>
     );
   }
@@ -116,18 +116,17 @@ export default function SetupStructurePage() {
   if (error && !structure) {
     return (
       <div className="w-full max-w-md mx-auto relative group">
-        <div className="absolute -inset-1 bg-gradient-to-r from-emergency-500 to-rose-500 rounded-2xl blur opacity-20" />
-        <div className="relative bg-white dark:bg-[#0f172a]/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800/50 rounded-2xl p-8 text-center shadow-2xl">
-          <div className="w-16 h-16 rounded-full bg-emergency-500/10 flex items-center justify-center mx-auto mb-6">
-            <ShieldCheck className="w-8 h-8 text-emergency-500" />
+        <div className="relative bg-surface border border-bordure rounded-2xl p-8 text-center shadow-sm">
+          <div className="w-16 h-16 rounded-full bg-danger-soft flex items-center justify-center mx-auto mb-6">
+            <ShieldCheck className="w-8 h-8 text-danger" />
           </div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+          <h2 className="text-2xl font-bold text-texte mb-2">
             Lien Invalide
           </h2>
-          <p className="text-slate-500 dark:text-slate-400 mb-8 text-sm">{error}</p>
+          <p className="text-texte-discret mb-8 text-sm">{error}</p>
           <Link
             href="/auth/login"
-            className="inline-flex items-center justify-center w-full px-4 py-3 rounded-xl text-sm font-semibold text-slate-900 dark:text-white bg-slate-800 hover:bg-slate-700 transition-all"
+            className="inline-flex items-center justify-center w-full px-4 py-3 rounded-xl text-sm font-semibold bg-action text-on-action hover:bg-action-hover transition-colors"
           >
             Retour à la connexion
           </Link>
@@ -138,25 +137,24 @@ export default function SetupStructurePage() {
 
   return (
     <div className="w-full max-w-lg mx-auto relative group animate-fade-in">
-      <div className="absolute -inset-1 bg-gradient-to-r from-primary-500 to-cyan-500 rounded-2xl blur opacity-20 group-hover:opacity-30 transition duration-1000" />
-      <div className="relative bg-white dark:bg-[#0f172a]/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800/50 rounded-2xl p-8 shadow-2xl">
+      <div className="relative bg-surface border border-bordure rounded-2xl p-8 shadow-sm">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-primary-500/10 to-cyan-500/10 mb-4 border border-primary-500/20">
-            <Building2 className="w-8 h-8 text-primary-400" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-action-soft mb-4 border border-bordure">
+            <Building2 className="w-8 h-8 text-texte-action" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+          <h1 className="text-2xl font-bold text-texte mb-2">
             Configuration
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Bienvenue ! Configurez votre compte administrateur pour <strong className="text-slate-900 dark:text-white">{structure?.nom}</strong>.
+          <p className="text-sm text-texte-discret ">
+            Bienvenue ! Configurez votre compte administrateur pour <strong className="text-texte ">{structure?.nom}</strong>.
           </p>
         </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-5">
           {error && (
-            <div className="p-3 rounded-xl bg-emergency-500/10 border border-emergency-500/20 text-emergency-400 text-sm">
+            <div className="p-3 rounded-xl bg-danger-soft border border-danger/30 text-danger text-sm">
               {error}
             </div>
           )}
@@ -164,46 +162,46 @@ export default function SetupStructurePage() {
           {step === 1 && (
             <div className="space-y-4 animate-slide-up">
               <div className="flex items-center gap-2 mb-4">
-                <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary-500/20 text-primary-400 text-xs font-bold border border-primary-500/30">1</div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Vos informations</h3>
+                <div className="flex items-center justify-center w-6 h-6 rounded-full bg-action-soft text-texte-action text-xs font-bold border border-bordure">1</div>
+                <h3 className="text-sm font-semibold text-texte ">Vos informations</h3>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Prénom <span className="text-emergency-500">*</span></label>
+                  <label className="block text-sm font-medium text-texte-discret mb-2">Prénom <span className="text-danger">*</span></label>
                   <div className="relative">
-                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret" />
                     <input type="text" required placeholder="Mamadou" className={`${inputCls} pl-12`} value={form.prenom} onChange={e => setForm({ ...form, prenom: e.target.value })} />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Nom <span className="text-emergency-500">*</span></label>
+                  <label className="block text-sm font-medium text-texte-discret mb-2">Nom <span className="text-danger">*</span></label>
                   <input type="text" required placeholder="Diallo" className={`${inputCls} pl-4`} value={form.nom} onChange={e => setForm({ ...form, nom: e.target.value })} />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Téléphone (Admin) <span className="text-emergency-500">*</span></label>
+                <label className="block text-sm font-medium text-texte-discret mb-2">Téléphone (Admin) <span className="text-danger">*</span></label>
                 <div className="relative">
-                  <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                  <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret" />
                   <input type="tel" required placeholder="+224 622..." className={`${inputCls} pl-12`} value={form.telephone} onChange={e => setForm({ ...form, telephone: e.target.value })} />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Email</label>
+                <label className="block text-sm font-medium text-texte-discret mb-2">Email</label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret" />
                   <input type="email" disabled value={structure?.email || ""} className={`${inputCls} pl-12 opacity-60 cursor-not-allowed`} />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Mot de passe <span className="text-emergency-500">*</span></label>
+                <label htmlFor="password" className="block text-sm font-medium text-texte-discret mb-2">Mot de passe <span className="text-danger">*</span></label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret" />
                   <input id="password" name="password" ref={champMotDePasse} type={showPassword ? "text" : "password"} required maxLength={LONGUEUR_MAX_MOT_DE_PASSE} autoComplete="new-password" aria-invalid={passwordError ? true : undefined} aria-describedby={descriptionMotDePasse("password", passwordError)} className={`${inputCls} pl-12 pr-12`} value={form.password} onChange={e => { setForm({ ...form, password: e.target.value }); setPasswordError(""); }} />
-                  <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"} aria-pressed={showPassword} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors focus:outline-none focus:text-primary-500">
+                  <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"} aria-pressed={showPassword} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-texte-discret hover:text-texte transition-colors focus:outline-none focus:text-texte-action">
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
@@ -211,19 +209,17 @@ export default function SetupStructurePage() {
               </div>
 
               <div>
-                <label htmlFor="passwordConfirm" className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Confirmer mot de passe <span className="text-emergency-500">*</span></label>
+                <label htmlFor="passwordConfirm" className="block text-sm font-medium text-texte-discret mb-2">Confirmer mot de passe <span className="text-danger">*</span></label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret" />
                   <input id="passwordConfirm" type={showPasswordConfirm ? "text" : "password"} required maxLength={LONGUEUR_MAX_MOT_DE_PASSE} autoComplete="new-password" placeholder="Confirmez" className={`${inputCls} pl-12 pr-12`} value={form.passwordConfirm} onChange={e => setForm({ ...form, passwordConfirm: e.target.value })} />
-                  <button type="button" onClick={() => setShowPasswordConfirm(v => !v)} aria-label={showPasswordConfirm ? "Masquer le mot de passe" : "Afficher le mot de passe"} aria-pressed={showPasswordConfirm} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors focus:outline-none focus:text-primary-500">
+                  <button type="button" onClick={() => setShowPasswordConfirm(v => !v)} aria-label={showPasswordConfirm ? "Masquer le mot de passe" : "Afficher le mot de passe"} aria-pressed={showPasswordConfirm} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-texte-discret hover:text-texte transition-colors focus:outline-none focus:text-texte-action">
                     {showPasswordConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
 
-              <button type="submit" className="w-full group relative flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white mt-6 overflow-hidden">
-                <span className="absolute inset-0 bg-gradient-to-r from-primary-600 to-cyan-500" />
-                <span className="absolute inset-0 bg-gradient-to-r from-primary-500 to-secondary-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <button type="submit" className="w-full group relative flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-action text-on-action hover:bg-action-hover transition-colors mt-6">
                 <span className="relative flex items-center gap-2">Suivant <ArrowRight className="w-4 h-4" /></span>
               </button>
             </div>
@@ -232,46 +228,44 @@ export default function SetupStructurePage() {
           {step === 2 && (
             <div className="space-y-4 animate-slide-up">
               <div className="flex items-center gap-2 mb-4">
-                <div className="flex items-center justify-center w-6 h-6 rounded-full bg-primary-500/20 text-primary-400 text-xs font-bold border border-primary-500/30">2</div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Infos de la structure</h3>
+                <div className="flex items-center justify-center w-6 h-6 rounded-full bg-action-soft text-texte-action text-xs font-bold border border-bordure">2</div>
+                <h3 className="text-sm font-semibold text-texte ">Infos de la structure</h3>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Nom de la structure <span className="text-emergency-500">*</span></label>
+                <label className="block text-sm font-medium text-texte-discret mb-2">Nom de la structure <span className="text-danger">*</span></label>
                 <div className="relative">
-                  <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                  <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret" />
                   <input type="text" required className={`${inputCls} pl-12`} value={form.structureNom} onChange={e => setForm({ ...form, structureNom: e.target.value })} />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Téléphone (Structure)</label>
+                <label className="block text-sm font-medium text-texte-discret mb-2">Téléphone (Structure)</label>
                 <div className="relative">
-                  <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                  <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret" />
                   <input type="tel" placeholder="+224 622..." className={`${inputCls} pl-12`} value={form.structureTelephone} onChange={e => setForm({ ...form, structureTelephone: e.target.value })} />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Ville <span className="text-emergency-500">*</span></label>
+                <label className="block text-sm font-medium text-texte-discret mb-2">Ville <span className="text-danger">*</span></label>
                 <div className="relative">
-                  <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                  <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret" />
                   <input type="text" required placeholder="Conakry" className={`${inputCls} pl-12`} value={form.ville} onChange={e => setForm({ ...form, ville: e.target.value })} />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Adresse détaillée <span className="text-emergency-500">*</span></label>
+                <label className="block text-sm font-medium text-texte-discret mb-2">Adresse détaillée <span className="text-danger">*</span></label>
                 <input type="text" required placeholder="Quartier, commune..." className={`${inputCls} pl-4`} value={form.adresse} onChange={e => setForm({ ...form, adresse: e.target.value })} />
               </div>
 
               <div className="flex gap-3 mt-6">
-                <button type="button" onClick={() => setStep(1)} className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700/50 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-all">
+                <button type="button" onClick={() => setStep(1)} className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-texte-discret border border-bordure hover:bg-surface-alt transition-all">
                   Retour
                 </button>
-                <button type="submit" disabled={saving} className="flex-[2] group relative flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white overflow-hidden disabled:opacity-60">
-                  <span className="absolute inset-0 bg-gradient-to-r from-primary-600 to-cyan-500" />
-                  <span className="absolute inset-0 bg-gradient-to-r from-primary-500 to-secondary-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <button type="submit" disabled={saving} className="flex-[2] group relative flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-action text-on-action hover:bg-action-hover transition-colors disabled:opacity-60">
                   <span className="relative flex items-center gap-2">
                     {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                     {saving ? "Configuration..." : "Terminer"}
