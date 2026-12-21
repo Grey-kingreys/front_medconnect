@@ -114,7 +114,6 @@ export default function InstallAppButton() {
             <h2
               id="titre-install-ios"
               className="text-xl font-bold text-[var(--foreground)] mb-2 pr-8"
-              style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
             >
               Installer MedConnecte
             </h2>

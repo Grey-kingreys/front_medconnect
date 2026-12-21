@@ -29,7 +29,6 @@ import {
   type ResultatCorps,
 } from "./enregistrement";
 
-const POLICE_TITRE = { fontFamily: "var(--font-outfit, var(--font-inter))" } as const;
 const CARTE = "bg-white dark:bg-[#0f172a]/80 border border-slate-200 dark:border-slate-800/50 rounded-3xl p-6";
 const CHAMP =
   "w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm text-slate-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 transition-all";
@@ -135,7 +134,7 @@ function EnTete({
                 {structure.isActive ? "Active" : "Inactive"}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white" style={POLICE_TITRE}>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
               {structure.nom}
             </h1>
             {(structure.ville || structure.adresse) && (
@@ -247,7 +246,7 @@ function BandeauOuverture({
 
   return (
     <section aria-labelledby={idTitre} className={CARTE}>
-      <h2 id={idTitre} className={TITRE_H2} style={POLICE_TITRE}>
+      <h2 id={idTitre} className={TITRE_H2}>
         Ouverture et garde
       </h2>
       <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -682,7 +681,7 @@ function Equipe({
 
   return (
     <section aria-labelledby={idTitre} className="space-y-4">
-      <h2 id={idTitre} className={TITRE_H2} style={POLICE_TITRE}>
+      <h2 id={idTitre} className={TITRE_H2}>
         Équipe
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

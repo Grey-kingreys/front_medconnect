@@ -331,7 +331,6 @@ export default function ProfilePage() {
       <div>
         <h1
           className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white"
-          style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
         >
           Mon Profil
         </h1>
@@ -458,7 +457,7 @@ export default function ProfilePage() {
       {/* Profile Form */}
       <div className="bg-white dark:bg-[#0f172a]/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800/50 rounded-3xl p-6 sm:p-8">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white" style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}>
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
             Informations personnelles
           </h3>
           {editing && (
@@ -666,7 +665,7 @@ export default function ProfilePage() {
       {/* Password Section */}
       <div className="bg-white dark:bg-[#0f172a]/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800/50 rounded-3xl p-6 sm:p-8">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white" style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}>
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
             Sécurité
           </h3>
         </div>
@@ -906,7 +905,7 @@ export default function ProfilePage() {
 
       {/* Account Info */}
       <div className="bg-white dark:bg-[#0f172a]/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800/50 rounded-3xl p-6 sm:p-8">
-        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-6" style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}>
+        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-6">
           Informations du compte
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

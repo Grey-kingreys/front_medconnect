@@ -13,7 +13,6 @@ export default function PageNonDisponible() {
       <h1
         id="titre-page-non-disponible"
         className="text-lg font-semibold text-slate-900 dark:text-white mb-2"
-        style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
       >
         Cette page n&apos;est pas disponible pour votre compte.
       </h1>

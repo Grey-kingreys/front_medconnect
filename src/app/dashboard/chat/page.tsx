@@ -181,7 +181,7 @@ export default function ChatPage() {
       {/* Sidebar */}
       <div className={`${showSidebar ? 'w-full md:w-80' : 'hidden md:block md:w-80'} flex-shrink-0 border-r border-slate-200 dark:border-slate-800/50 flex flex-col bg-slate-50/50 dark:bg-slate-900/30`}>
         <div className="p-4 border-b border-slate-200 dark:border-slate-800/50">
-          <h2 className="text-xl font-black text-slate-900 dark:text-white" style={{ fontFamily: "var(--font-outfit)" }}>Messagerie</h2>
+          <h2 className="text-xl font-black text-slate-900 dark:text-white">Messagerie</h2>
           
           <div className="mt-4 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />

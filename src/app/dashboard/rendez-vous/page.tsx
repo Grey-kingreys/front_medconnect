@@ -105,7 +105,7 @@ export default function RendezVousPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: "var(--font-outfit)" }}>
+          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
             Mes Rendez-vous
           </h1>
           <p className="text-slate-500 text-sm mt-1">Gérez vos consultations programmées et votre agenda.</p>

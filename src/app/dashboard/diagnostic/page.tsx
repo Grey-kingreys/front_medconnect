@@ -83,7 +83,7 @@ export default function DiagnosticPage() {
               <Sparkles className="w-4 h-4 text-amber-400" />
               <span className="text-xs font-black uppercase tracking-widest text-amber-400">Intelligence Artificielle</span>
             </div>
-            <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-tight" style={{ fontFamily: "var(--font-outfit)" }}>
+            <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-tight">
               Auto-Diagnostic <span className="text-primary-400">IA</span>
             </h1>
             <p className="text-slate-400 text-lg leading-relaxed max-w-xl">

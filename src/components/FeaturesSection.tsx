@@ -124,7 +124,6 @@ function FeatureCard({
         {/* Content */}
         <h3
           className="text-xl font-bold text-[var(--foreground)] mb-3 group-hover:gradient-text transition-all duration-300"
-          style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
         >
           {feature.title}
         </h3>
@@ -180,7 +179,6 @@ export default function FeaturesSection() {
           </span>
           <h2
             className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-6"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
             <span className="text-[var(--foreground)]">Tout pour votre </span>
             <span className="gradient-text-accent">santé</span>

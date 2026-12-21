@@ -121,7 +121,7 @@ export default function SetupStructurePage() {
           <div className="w-16 h-16 rounded-full bg-emergency-500/10 flex items-center justify-center mx-auto mb-6">
             <ShieldCheck className="w-8 h-8 text-emergency-500" />
           </div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2" style={{ fontFamily: "var(--font-outfit)" }}>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
             Lien Invalide
           </h2>
           <p className="text-slate-500 dark:text-slate-400 mb-8 text-sm">{error}</p>
@@ -145,7 +145,7 @@ export default function SetupStructurePage() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-primary-500/10 to-cyan-500/10 mb-4 border border-primary-500/20">
             <Building2 className="w-8 h-8 text-primary-400" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2" style={{ fontFamily: "var(--font-outfit)" }}>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
             Configuration
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">

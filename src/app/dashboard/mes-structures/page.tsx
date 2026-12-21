@@ -104,7 +104,7 @@ export default function MesStructuresPage() {
     <div className="max-w-6xl mx-auto space-y-8 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white" style={{ fontFamily: "var(--font-outfit)" }}>
+          <h1 className="text-3xl font-black text-slate-900 dark:text-white">
             Mes Structures Autorisées
           </h1>
           <p className="text-slate-500 mt-2">

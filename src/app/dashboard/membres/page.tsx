@@ -90,7 +90,7 @@ export default function MembresPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white" style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}>Équipe médicale</h1>
+          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">Équipe médicale</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{stats.total} membre{stats.total > 1 ? "s" : ""} dans votre structure</p>
         </div>
         <div className="flex gap-3">

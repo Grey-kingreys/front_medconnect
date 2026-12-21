@@ -1,4 +1,6 @@
 "use client";
+// Dette préexistante, backlog points 21 et 22
+/* eslint-disable react-hooks/set-state-in-effect */
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -188,7 +190,6 @@ export default function HeroSection() {
             {/* Heading */}
             <h1
               className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold leading-[1.1] tracking-tight animate-slide-up animate-delay-100"
-              style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
             >
               <span className="text-slate-900 dark:text-white">Votre santé,</span>
               <br />

@@ -283,7 +283,6 @@ export default function DashboardPage() {
           <div>
             <h1
               className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-2"
-              style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
             >
               {greeting},{" "}
               <span className="gradient-text">{user.prenom} {user.nom}</span>
@@ -367,7 +366,7 @@ export default function DashboardPage() {
       {/* Stats */}
       {statsCards.length > 0 && (
         <section aria-busy={compteursEnChargement}>
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4" style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}>
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
             Aperçu
           </h2>
           <StatsGrid cards={statsCards} etats={etatsCompteurs} />
@@ -390,7 +389,7 @@ export default function DashboardPage() {
       {showCharts && (
         <section className="animate-slide-up" style={{ animationDelay: '0.2s' }}>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-white" style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}>
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
               Analyses et Tendances
             </h2>
           </div>
@@ -401,7 +400,7 @@ export default function DashboardPage() {
       {/* Quick Actions */}
       {quickActions.length > 0 && (
         <section>
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4" style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}>
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
             {vue !== null ? "Autres accès" : "Accès rapide"}
           </h2>
           <QuickActionsGrid actions={quickActions} />

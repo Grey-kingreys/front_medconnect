@@ -30,8 +30,6 @@ import {
   libelleArticles,
 } from "./affichage";
 
-const POLICE_TITRE = { fontFamily: "var(--font-outfit, var(--font-inter))" } as const;
-
 const CARTE = ui.carte;
 const CHAMP = ui.champ;
 const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-action";
@@ -250,7 +248,7 @@ export default function VentesDuJourPage() {
 
   const enTete = (
     <div>
-      <h1 className={ui.titrePage} style={POLICE_TITRE}>
+      <h1 className={ui.titrePage}>
         Ventes du jour
       </h1>
       <p className="text-mc-normal text-texte-discret mt-1">
@@ -313,7 +311,6 @@ export default function VentesDuJourPage() {
           <h2
             id="titre-resume"
             className="text-mc-section font-semibold text-texte first-letter:uppercase"
-            style={POLICE_TITRE}
           >
             {formaterJour(date)}
           </h2>

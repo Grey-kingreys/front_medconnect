@@ -179,7 +179,7 @@ export default function PatientCarnetViewPage() {
           </div>
           
           <div className="flex-1 text-center sm:text-left space-y-2">
-            <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight" style={{ fontFamily: "var(--font-outfit)" }}>
+            <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
               {patient.prenom} {patient.nom}
             </h1>
             <div className="flex flex-wrap justify-center sm:justify-start gap-4 text-white/80 text-sm">

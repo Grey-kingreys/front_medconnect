@@ -160,7 +160,6 @@ export default function StructuresPage() {
         <div>
           <h1
             className="text-2xl font-extrabold text-slate-900 dark:text-white"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
             Structures de santé
           </h1>

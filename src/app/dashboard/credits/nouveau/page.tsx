@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2, Minus, Plus, Search, Trash2 } from "lucide-react";
 import { ui } from "@/theme/ui";
-import { FOCUS, POLICE_TITRE } from "@/components/pharmacie/classes";
+import { FOCUS } from "@/components/pharmacie/classes";
 import { ErreurAvecReessai } from "@/components/pharmacie/ErreurAvecReessai";
 import { useAuth } from "@/hooks/useAuth";
 import { messageErreurPour } from "@/hooks/useToast";
@@ -213,7 +213,7 @@ export default function NouveauCreditPage() {
     <div className="mx-auto max-w-mc-contenu space-y-6 animate-fade-in">
       {retour}
       <div>
-        <h1 className={ui.titrePage} style={POLICE_TITRE}>
+        <h1 className={ui.titrePage}>
           Nouveau crédit
         </h1>
         <p className="mt-1 text-mc-normal text-texte-discret">
@@ -237,7 +237,7 @@ export default function NouveauCreditPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <div className="space-y-6 lg:col-span-3">
           <section className={`${ui.carte} space-y-3`} aria-labelledby="titre-client">
-            <h2 id="titre-client" className={ui.texte.section} style={POLICE_TITRE}>
+            <h2 id="titre-client" className={ui.texte.section}>
               Client
             </h2>
             <div className={ui.filtre.groupe} role="group" aria-label="Type de client">
@@ -429,7 +429,7 @@ export default function NouveauCreditPage() {
         </div>
 
         <section className={`${ui.carte} h-fit space-y-4 lg:col-span-2`} aria-labelledby="titre-prise">
-          <h2 id="titre-prise" className={ui.texte.section} style={POLICE_TITRE}>
+          <h2 id="titre-prise" className={ui.texte.section}>
             Ce qu&apos;il emporte
           </h2>
           {panier.lignes.length === 0 ? (
@@ -541,7 +541,7 @@ export default function NouveauCreditPage() {
 
           <div className="flex items-baseline justify-between gap-3 border-t border-bordure pt-3">
             <span className="text-mc-normal font-medium">Total à crédit</span>
-            <span className="whitespace-nowrap text-xl font-semibold tabular-nums text-texte" style={POLICE_TITRE}>
+            <span className="whitespace-nowrap text-xl font-semibold tabular-nums text-texte">
               {formaterGNF(total)}
             </span>
           </div>

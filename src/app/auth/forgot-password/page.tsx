@@ -44,7 +44,6 @@ export default function ForgotPasswordPage() {
         <div>
           <h2
             className="text-2xl font-extrabold text-slate-900 dark:text-white mb-2"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
             Email envoyé !
           </h2>
@@ -98,7 +97,6 @@ export default function ForgotPasswordPage() {
         </div>
         <h2
           className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-2"
-          style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
         >
           Mot de passe oublié ?
         </h2>

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { HandCoins, Plus, Search } from "lucide-react";
 import { ui } from "@/theme/ui";
-import { POLICE_TITRE } from "@/components/pharmacie/classes";
 import { ErreurAvecReessai } from "@/components/pharmacie/ErreurAvecReessai";
 import { useAuth } from "@/hooks/useAuth";
 import { messageErreurPour } from "@/hooks/useToast";
@@ -72,7 +71,7 @@ export default function CreditsPage() {
     <div className="mx-auto max-w-mc-contenu space-y-6 animate-fade-in">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className={ui.titrePage} style={POLICE_TITRE}>
+          <h1 className={ui.titrePage}>
             Cahier de crédit
           </h1>
           <p className="mt-1 text-mc-normal text-texte-discret">

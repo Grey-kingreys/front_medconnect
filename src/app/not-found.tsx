@@ -271,7 +271,6 @@ export default function NotFound() {
             <h1
               className="text-[120px] sm:text-[160px] lg:text-[200px] font-black leading-none tracking-tighter select-none"
               style={{
-                fontFamily: "var(--font-outfit, var(--font-inter))",
                 background:
                   "linear-gradient(135deg, #ef4444 0%, #dc2626 30%, #1e293b 70%, #0f172a 100%)",
                 WebkitBackgroundClip: "text",
@@ -286,7 +285,6 @@ export default function NotFound() {
             <h1
               className="absolute inset-0 text-[120px] sm:text-[160px] lg:text-[200px] font-black leading-none tracking-tighter select-none opacity-20 pointer-events-none"
               style={{
-                fontFamily: "var(--font-outfit, var(--font-inter))",
                 color: "#ef4444",
                 animation: "glitch-1 3s ease-in-out infinite",
               }}
@@ -321,7 +319,6 @@ export default function NotFound() {
 
           <h2
             className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
             Cette page a besoin d&apos;un{" "}
             <span className="gradient-text">médecin</span>
@@ -376,7 +373,6 @@ export default function NotFound() {
             <LogoMarque largeur={24} alt="" className="opacity-60 hover:opacity-100 transition-opacity duration-300" />
             <span
               className="text-sm font-bold"
-              style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
             >
               MedConnecte
             </span>

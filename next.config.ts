@@ -19,7 +19,7 @@ const nextConfig = {
             // R2 : img-src pour l'affichage (avatars/logos publics via *.r2.dev / cdn ; images
             // privées via URL présignée sur *.r2.cloudflarestorage.com) ; connect-src pour
             // l'upload PUT direct et la lecture présignée sur l'endpoint S3.
-            value: `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.mapbox.com https://*.r2.dev https://*.r2.cloudflarestorage.com https://cdn.medconnecte.com; connect-src 'self' ${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'} ${process.env.NEXT_PUBLIC_API_URL?.replace('http', 'ws') || 'ws://localhost:3001'} https://*.mapbox.com https://raw.githubusercontent.com https://*.r2.cloudflarestorage.com https://*.r2.dev; worker-src 'self' blob:; child-src blob:;`,
+            value: `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.mapbox.com https://*.r2.dev https://*.r2.cloudflarestorage.com https://cdn.medconnecte.com; connect-src 'self' ${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'} ${process.env.NEXT_PUBLIC_API_URL?.replace('http', 'ws') || 'ws://localhost:3001'} https://*.mapbox.com https://raw.githubusercontent.com https://*.r2.cloudflarestorage.com https://*.r2.dev; worker-src 'self' blob:; child-src blob:;`,
           },
           {
             key: 'X-Frame-Options',

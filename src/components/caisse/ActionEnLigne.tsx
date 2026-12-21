@@ -16,7 +16,6 @@ export default function ActionEnLigne() {
       <h1
         id="titre-action-en-ligne"
         className="text-lg font-semibold text-texte mb-2"
-        style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
       >
         Cette action demande une connexion.
       </h1>

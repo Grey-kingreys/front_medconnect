@@ -132,7 +132,6 @@ export default function StatsSection() {
               {/* Number */}
               <div
                 className="text-4xl sm:text-5xl font-extrabold text-white mb-2"
-                style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
               >
                 <AnimatedCounter
                   target={stat.value}

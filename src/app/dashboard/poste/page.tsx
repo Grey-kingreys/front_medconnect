@@ -15,7 +15,7 @@ import {
   type ReglagesPoste,
 } from "@/lib/caisse/contrat_desktop";
 import { useEtatPoste } from "@/lib/caisse/etat_poste";
-import { ALERTE_ATTENTION, ALERTE_ERREUR, ALERTE_SUCCES, BOUTON_PRIMAIRE, BOUTON_SECONDAIRE, CARTE, CHAMP, FOCUS, POLICE_TITRE } from "@/components/pharmacie/classes";
+import { ALERTE_ATTENTION, ALERTE_ERREUR, ALERTE_SUCCES, BOUTON_PRIMAIRE, BOUTON_SECONDAIRE, CARTE, CHAMP, FOCUS } from "@/components/pharmacie/classes";
 import { FORMATS_RECU, formaterDateHeure } from "../ventes/affichage";
 
 const MESSAGE_CHARGEMENT = "Impossible de lire les réglages de ce poste. Redémarrez l'application puis réessayez.";
@@ -140,7 +140,7 @@ export default function PostePage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6 animate-fade-in">
       <div>
-        <h1 className={ui.titrePage} style={POLICE_TITRE}>
+        <h1 className={ui.titrePage}>
           Réglages de ce poste
         </h1>
         <p className="text-mc-normal text-texte-discret mt-1">
@@ -203,7 +203,7 @@ export default function PostePage() {
 
       {reglages !== null && (
         <section className={`${CARTE} space-y-6`} aria-labelledby="titre-impression">
-          <h2 id="titre-impression" className={ui.texte.section} style={POLICE_TITRE}>
+          <h2 id="titre-impression" className={ui.texte.section}>
             Impression
           </h2>
 
@@ -291,7 +291,7 @@ export default function PostePage() {
       )}
 
       <section className={`${CARTE} space-y-3`} aria-labelledby="titre-poste">
-        <h2 id="titre-poste" className={ui.texte.section} style={POLICE_TITRE}>
+        <h2 id="titre-poste" className={ui.texte.section}>
           Ce poste
         </h2>
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-mc-normal">

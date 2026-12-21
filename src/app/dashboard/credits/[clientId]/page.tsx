@@ -4,7 +4,6 @@ import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, HandCoins, Pencil } from "lucide-react";
 import { ui } from "@/theme/ui";
-import { POLICE_TITRE } from "@/components/pharmacie/classes";
 import { ErreurAvecReessai } from "@/components/pharmacie/ErreurAvecReessai";
 import { useAuth } from "@/hooks/useAuth";
 import { messageErreurPour } from "@/hooks/useToast";
@@ -211,7 +210,7 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className={`${ui.titrePage} break-words`} style={POLICE_TITRE}>
+          <h1 className={`${ui.titrePage} break-words`}>
             {fiche.nomComplet}
           </h1>
           <p className={ui.texte.normal}>{fiche.telephone ?? "Pas de téléphone"}</p>
@@ -228,7 +227,7 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
       <section className={`${ui.carte} flex flex-wrap items-center justify-between gap-4`} aria-label="Reste à payer">
         <div>
           <p className={ui.texte.petit}>Reste à payer</p>
-          <p className="whitespace-nowrap text-3xl font-semibold tabular-nums text-texte" style={POLICE_TITRE}>
+          <p className="whitespace-nowrap text-3xl font-semibold tabular-nums text-texte">
             {formaterGNF(fiche.resteAPayer)}
           </p>
           <p className={ui.texte.legende}>
@@ -245,7 +244,7 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
 
       <section className={`${ui.carte} space-y-3`} aria-labelledby="titre-infos">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="titre-infos" className={ui.texte.section} style={POLICE_TITRE}>
+          <h2 id="titre-infos" className={ui.texte.section}>
             Informations du client
           </h2>
           {peutEcrire && !edition && (
@@ -316,7 +315,7 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
       </section>
 
       <section className={`${ui.carte} space-y-3`} aria-labelledby="titre-prises">
-        <h2 id="titre-prises" className={ui.texte.section} style={POLICE_TITRE}>
+        <h2 id="titre-prises" className={ui.texte.section}>
           Ce qu&apos;il a pris
         </h2>
         {fiche.prises.length === 0 ? (
@@ -357,7 +356,7 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
       </section>
 
       <section className={`${ui.carte} space-y-3`} aria-labelledby="titre-remboursements">
-        <h2 id="titre-remboursements" className={ui.texte.section} style={POLICE_TITRE}>
+        <h2 id="titre-remboursements" className={ui.texte.section}>
           Remboursements
         </h2>
         {fiche.remboursements.length === 0 ? (

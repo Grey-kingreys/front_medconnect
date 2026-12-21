@@ -26,8 +26,6 @@ import {
   type FormatRecu,
 } from "../../affichage";
 
-const POLICE_TITRE = { fontFamily: "var(--font-outfit, var(--font-inter))" } as const;
-
 const CARTE = "bg-surface border border-bordure rounded-3xl p-6";
 const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-action";
 const BOUTON_PRIMAIRE = `inline-flex items-center justify-center gap-2 px-4 py-3 bg-action hover:bg-action-hover text-on-action rounded-2xl text-sm font-bold transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${FOCUS}`;
@@ -276,7 +274,7 @@ export default function RecuVentePage() {
       {!impression.actif && (
       <div className="print:hidden space-y-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-texte" style={POLICE_TITRE}>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-texte">
             Reçu de la vente
           </h1>
           <p className="text-sm text-texte-discret mt-1">

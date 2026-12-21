@@ -223,7 +223,6 @@ export default function ApercuPharmacie({
     <h2
       id={titreId}
       className="text-lg font-semibold text-slate-900 dark:text-white"
-      style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
     >
       {titre}
     </h2>
