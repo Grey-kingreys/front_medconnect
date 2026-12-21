@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { Heart, Home, ArrowLeft, Search, Stethoscope } from "lucide-react";
-import Image from "next/image";
+import { LogoMarque } from "@/components/LogoMarque";
 import Link from "next/link";
 
 /* ── ECG / Heartbeat Monitor Line ── */
@@ -373,15 +373,9 @@ export default function NotFound() {
             href="/"
             className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-500 dark:text-slate-400 transition-colors"
           >
-            <Image
-              src="/images/logo.png"
-              alt="MedConnecte Logo"
-              width={24}
-              height={24}
-              className="rounded-md opacity-60 hover:opacity-100 transition-opacity duration-300"
-            />
+            <LogoMarque largeur={24} alt="" className="opacity-60 hover:opacity-100 transition-opacity duration-300" />
             <span
-              className="text-sm font-semibold"
+              className="text-sm font-bold"
               style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
             >
               MedConnecte

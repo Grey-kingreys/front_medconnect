@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { LogoMarque } from "@/components/LogoMarque";
 import Link from "next/link";
 import ToastProvider from "@/components/Toast";
 
@@ -32,20 +32,12 @@ export default function AuthLayout({
         <div className="relative z-10">
           {/* Logo */}
           <Link href="/" className="inline-flex items-center gap-2.5 group">
-            <Image
-              src="/images/logo.png"
-              alt="MedConnecte Logo"
-              width={40}
-              height={40}
-              priority
-              className="rounded-lg group-hover:scale-105 transition-transform duration-300"
-            />
+            <LogoMarque largeur={40} alt="" priority />
             <span
-              className="text-xl font-bold tracking-tight"
+              className="text-xl font-bold tracking-tight text-texte"
               style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
             >
-              <span className="text-slate-900 dark:text-white">Med</span>
-              <span className="gradient-text">Connecte</span>
+              MedConnecte
             </span>
           </Link>
         </div>
@@ -90,20 +82,12 @@ export default function AuthLayout({
           {/* Mobile logo */}
           <div className="lg:hidden flex justify-center mb-8">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <Image
-                src="/images/logo.png"
-                alt="MedConnecte Logo"
-                width={40}
-                height={40}
-                priority
-                className="rounded-lg"
-              />
+              <LogoMarque largeur={40} alt="" priority />
               <span
-                className="text-xl font-bold tracking-tight"
+                className="text-xl font-bold tracking-tight text-texte"
                 style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
               >
-                <span className="text-slate-900 dark:text-white">Med</span>
-                <span className="gradient-text">Connecte</span>
+                MedConnecte
               </span>
             </Link>
           </div>

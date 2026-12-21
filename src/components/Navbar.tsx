@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   Menu,
@@ -9,7 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
 } from "lucide-react";
-import Image from "next/image";
+import { LogoMarque } from "@/components/LogoMarque";
 import { useAuth } from "@/hooks/useAuth";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 
@@ -25,10 +25,12 @@ const baseNavLinks = [
 
 const navLinks = baseNavLinks;
 
+const sAbonnerAucun = () => () => {};
+
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(sAbonnerAucun, () => true, () => false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { user, isAuthenticated, loading, logout } = useAuth();
 
@@ -42,7 +44,6 @@ export default function Navbar() {
   };
 
   useEffect(() => {
-    setMounted(true);
     const onScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -62,24 +63,15 @@ export default function Navbar() {
       }`}
     >
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        <a href="/" className="flex items-center gap-2.5 group">
-          <Image
-            src="/images/logo.png"
-            alt="MedConnecte Logo"
-            width={40}
-            height={40}
-            priority
-            loading="eager"
-            className="rounded-xl shadow-lg shadow-primary-500/25 group-hover:shadow-primary-500/40 transition-all duration-300 group-hover:scale-105"
-          />
+        <Link href="/" className="flex items-center gap-2.5 group">
+          <LogoMarque largeur={40} alt="" priority className="transition-transform duration-300 group-hover:scale-105" />
           <span
-            className="text-xl font-bold tracking-tight"
+            className="text-xl font-bold tracking-tight text-texte"
             style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
-            <span className="text-slate-900 dark:text-white">Med</span>
-            <span className="gradient-text">Connecte</span>
+            MedConnecte
           </span>
-        </a>
+        </Link>
 
         {/* Desktop Nav */}
         <div className="hidden lg:flex items-center gap-1">

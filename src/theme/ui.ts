@@ -146,53 +146,54 @@ export const ui = {
     succes: `${alerteBase} border-succes/30 bg-succes-soft text-succes-texte`,
   },
 
-  // Menu latéral
+  // Menu latéral : surfaces et bordures par les jetons de rôle, sans dégradé, flou ni ombre
   menu: {
-    conteneur:
-      "flex w-mc-menu flex-col gap-1 border-r border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-900",
-    conteneurReplie:
-      "flex w-mc-menu-replie flex-col items-center gap-1 border-r border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-900",
-    lien: "flex h-mc-controle items-center gap-3 rounded-mc-moyen px-3 text-mc-normal text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800",
+    conteneur: "flex w-mc-menu flex-col gap-1 border-r border-bordure bg-surface p-2",
+    conteneurReplie: "flex w-mc-menu-replie flex-col items-center gap-1 border-r border-bordure bg-surface p-2",
+    lien: "flex h-mc-controle items-center gap-3 rounded-mc-moyen px-3 text-mc-normal text-texte-discret transition-colors hover:bg-surface-alt hover:text-texte",
+    // Entrée active : texte en gras (charte, diapositive 65) et trait à gauche
     lienActif:
-      "relative flex h-mc-controle items-center gap-3 rounded-mc-moyen bg-action-soft px-3 text-mc-normal font-medium text-texte-action",
-    titreGroupe:
-      "px-3 pb-1 pt-3 text-mc-legende font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500",
+      "relative flex h-mc-controle items-center gap-3 rounded-mc-moyen bg-action-soft px-3 text-mc-normal font-bold text-texte-action",
+    titreGroupe: "px-3 pb-1 pt-3 text-mc-legende font-bold uppercase tracking-wide text-texte-discret",
     // Trait à gauche du lien actif (le lien actif est en position relative)
-    indicateurActif:
-      "absolute left-0 top-1/2 h-3/5 w-0.75 -translate-y-1/2 rounded-r-full bg-action",
+    indicateurActif: "absolute left-0 top-1/2 h-3/5 w-0.75 -translate-y-1/2 rounded-r-full bg-action",
     // Cadre fixe du menu du tableau de bord (la largeur vient de cadreOuvert ou cadreReplie)
     cadre:
-      "fixed left-0 top-0 z-50 flex h-full flex-col overflow-visible border-r border-slate-200 bg-white transition-all duration-300 ease-in-out print:hidden dark:border-slate-800 dark:bg-slate-900",
+      "fixed left-0 top-0 z-50 flex h-full flex-col overflow-visible border-r border-bordure bg-surface transition-all duration-300 ease-in-out print:hidden",
     cadreOuvert: "w-mc-menu",
     cadreReplie: "w-mc-menu-replie",
     // Décalage du contenu principal, identique aux largeurs du cadre
     decalageOuvert: "lg:ml-mc-menu",
     decalageReplie: "lg:ml-mc-menu-replie",
-    superposition: "fixed inset-0 z-40 bg-slate-950/50 print:hidden lg:hidden",
+    superposition: "fixed inset-0 z-40 bg-texte/50 print:hidden lg:hidden",
+    // Fond de la page et en-tête mobile
+    fondPage: "min-h-screen bg-surface-alt transition-colors duration-300 print:min-h-0 print:bg-white",
+    enTeteMobile:
+      "sticky top-0 z-30 flex items-center justify-between border-b border-bordure bg-surface p-4 print:hidden lg:hidden",
+    boutonMenuMobile:
+      "rounded-mc-moyen p-2 text-texte-discret transition-colors hover:bg-surface-alt hover:text-texte",
     // Logo et en-tête
-    enTete: "flex h-14 items-center gap-1 border-b border-slate-200 px-3 dark:border-slate-800",
-    logoImage: "rounded-mc-moyen transition-transform duration-300 group-hover:scale-105",
-    logoTexte: "text-mc-section font-bold tracking-tight",
-    // Bloc profil
-    zoneProfil: "border-b border-slate-200 p-2 dark:border-slate-800",
-    profil:
-      "group flex items-center gap-3 rounded-mc-moyen p-2 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800",
-    avatar:
-      "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-mc-moyen bg-gradient-to-br",
-    avatarInitiales: "text-mc-petit font-bold text-white",
-    avatarPastille:
-      "absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-succes dark:border-slate-900",
-    profilNom:
-      "truncate text-mc-normal font-semibold text-slate-900 transition-colors group-hover:text-texte-action dark:text-white",
-    profilRole: "text-mc-legende font-medium bg-gradient-to-r bg-clip-text text-transparent",
+    enTete: "flex h-14 items-center gap-1 border-b border-bordure px-3",
+    logoImage: "transition-transform duration-300 group-hover:scale-105",
+    // Nom écrit en texte ordinaire à côté du symbole (jamais un faux logo)
+    logoTexte: "text-mc-section font-bold tracking-tight text-texte",
+    // Bloc profil : la couleur de l'avatar vient du thème du rôle (action)
+    zoneProfil: "border-b border-bordure p-2",
+    profil: "group flex items-center gap-3 rounded-mc-moyen p-2 transition-colors hover:bg-surface-alt",
+    avatar: "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-mc-moyen bg-action",
+    avatarInitiales: "text-mc-petit font-bold text-on-action",
+    avatarPastille: "absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-surface bg-succes",
+    profilNom: "truncate text-mc-normal font-bold text-texte transition-colors group-hover:text-texte-action",
+    profilRole: "text-mc-legende font-normal text-texte-discret",
+    flecheProfil: "h-4.5 w-4.5 shrink-0 text-texte-discret transition-colors group-hover:text-texte-action",
     // Navigation et icônes
     navigation: "flex-1 space-y-1 overflow-y-auto p-2 scrollbar-thin",
     icone: "h-4.5 w-4.5 shrink-0",
     // Bas du menu
-    bas: "space-y-1 border-t border-slate-200 p-2 dark:border-slate-800",
+    bas: "space-y-1 border-t border-bordure p-2",
     lienDanger:
-      "flex h-mc-controle w-full items-center gap-3 rounded-mc-moyen px-3 text-mc-normal text-slate-600 transition-colors hover:bg-danger-soft hover:text-danger dark:text-slate-300",
+      "flex h-mc-controle w-full items-center gap-3 rounded-mc-moyen px-3 text-mc-normal text-texte-discret transition-colors hover:bg-danger-soft hover:text-danger",
     ligneTheme: "flex h-mc-controle items-center justify-between px-3",
-    ligneThemeTexte: "text-mc-normal text-slate-600 dark:text-slate-300",
+    ligneThemeTexte: "text-mc-normal text-texte-discret",
   },
 } as const;
