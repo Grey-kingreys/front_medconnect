@@ -201,6 +201,60 @@ describe("rattachement (D741)", () => {
   });
 });
 
+describe("changement de pharmacie du poste (T2)", () => {
+  function monterAvecBascule(reponse = true) {
+    const m = monter();
+    const changerDePharmacie = vi.fn(() => reponse);
+    const p = new Passerelle({ ...m.deps, changerDePharmacie });
+    return { ...m, p, changerDePharmacie };
+  }
+
+  it("demande la bascule pour un compte confirmé d'une autre pharmacie avec caisse:utiliser", () => {
+    const { p, changerDePharmacie, coeur } = monterAvecBascule();
+    expect(p.confirmerIdentite({ ...UTILISATEUR, structureId: "autre" })).toBe(true);
+    expect(changerDePharmacie).toHaveBeenCalledTimes(1);
+    expect(changerDePharmacie).toHaveBeenCalledWith({ depuis: "ph1", vers: "autre" });
+    // Le profil du nouveau compte n'est pas écrit dans la base de l'ancienne pharmacie.
+    expect(coeur.lireProfil()).toBeNull();
+  });
+
+  it("jamais pour la même pharmacie", () => {
+    const { p, changerDePharmacie } = monterAvecBascule();
+    p.confirmerIdentite(UTILISATEUR);
+    expect(changerDePharmacie).not.toHaveBeenCalled();
+  });
+
+  it("jamais sans caisse:utiliser", () => {
+    const { p, changerDePharmacie } = monterAvecBascule();
+    p.confirmerIdentite({ ...UTILISATEUR, structureId: "autre", permissions: ["vente:write"] });
+    expect(changerDePharmacie).not.toHaveBeenCalled();
+  });
+
+  it("jamais pour un poste pas encore rattaché (rattachement normal)", () => {
+    const coeur = new CoeurCaisse(base(), outils());
+    const deps = { coeur, apresVente: vi.fn(), apresRattachement: vi.fn(), etatChange: vi.fn(), journal: vi.fn(), changerDePharmacie: vi.fn(() => true) };
+    const p = new Passerelle(deps);
+    p.confirmerIdentite(UTILISATEUR);
+    expect(deps.changerDePharmacie).not.toHaveBeenCalled();
+    expect(coeur.structureRattachee()).toBe("ph1");
+    expect(deps.apresRattachement).toHaveBeenCalledTimes(1);
+  });
+
+  it("bascule refusée (garde anti-boucle) : comportement actuel, poste bloqué sur l'autre pharmacie", async () => {
+    const { p, changerDePharmacie, coeur } = monterAvecBascule(false);
+    p.confirmerIdentite({ ...UTILISATEUR, structureId: "autre" });
+    expect(changerDePharmacie).toHaveBeenCalledTimes(1);
+    expect(coeur.structureRattachee()).toBe("ph1");
+    expect(await p.appeler("chargerStock", ["ph1"])).toMatchObject({ ok: false, status: 403, message: MESSAGE_AUTRE_PHARMACIE });
+  });
+
+  it("sans dépendance de bascule, l'ancien comportement reste", () => {
+    const { p, coeur } = monter();
+    expect(p.confirmerIdentite({ ...UTILISATEUR, structureId: "autre" })).toBe(true);
+    expect(coeur.structureRattachee()).toBe("ph1");
+  });
+});
+
 describe("envoi des événements de caisse", () => {
   it("ouvrir puis fermer la caisse lance un cycle d'envoi, comme une vente (sinon la fermeture attendait le battement de 5 min)", async () => {
     const { p, deps } = monter();

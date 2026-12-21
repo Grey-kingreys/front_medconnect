@@ -6,13 +6,14 @@ import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { MESSAGE_BASE_ILLISIBLE, traiterBaseIllisible, type ChoixBaseIllisible } from "../coeur/base_illisible";
+import { appliquerBascule, type Bascule } from "../coeur/bascule_pharmacie";
 import { MESSAGE_BASE_SUSPECTE } from "../coeur/base_suspecte";
 import { CoeurCaisse } from "../coeur/coeur";
 import { migrer } from "../coeur/schema";
 import type { Stockage } from "../coeur/stockage";
 import { MESSAGE_POSTE_INCOHERENT, PosteIncoherent, baseSuspecteSurDisque, fixerAppareil, lireAppareilId } from "./appareil";
 import { creerJournalFichier, decrireFichiers } from "./journal_fichier";
-import { fichiersReels } from "./fichiers";
+import { fichiersBasculeReels, fichiersReels } from "./fichiers";
 import { ClePerdue, CleIllisible, CoffreIndisponible, obtenirCle } from "./cle_base";
 import { coffreElectron } from "./coffre_electron";
 import { chiffrerBaseEnClair, estEnClair, examinerFichier, ouvrirStockage } from "../coeur/stockage_sqlite";
@@ -20,6 +21,9 @@ import { chiffrerBaseEnClair, estEnClair, examinerFichier, ouvrirStockage } from
 const TITRE = process.env.MC_NOM_APP || "MedConnecte Caisse";
 const MESSAGE_OUVERTURE_IMPOSSIBLE =
   "La base de la caisse n'a pas pu être ouverte. Elle n'a pas été modifiée. Redémarrez l'ordinateur ou appelez le support.";
+
+const MESSAGE_BASCULE_INTERROMPUE =
+  "Le changement de pharmacie de ce poste n'a pas pu être terminé. Aucune donnée n'a été perdue. Redémarrez l'ordinateur ou appelez le support.";
 
 const MESSAGE_CHIFFREMENT_IMPOSSIBLE =
   "La base de la caisse n'a pas pu être chiffrée. Elle n'a pas été perdue : une copie de sauvegarde est gardée dans le dossier de la caisse. Redémarrez l'ordinateur ou appelez le support.";
@@ -29,6 +33,8 @@ export interface CaisseOuverte {
   stockage: Stockage;
   /** Dossier des données du poste (userData) : base et appareil.json. */
   dossier: string;
+  /** Bascule de pharmacie appliquée à ce démarrage (T2), pour la garde anti-boucle ; null sinon. */
+  basculeAuDemarrage: Bascule | null;
 }
 
 function arret(message: string): null {
@@ -64,8 +70,31 @@ export async function ouvrirCaisse(options: { sansInterface: boolean }): Promise
     return response === 1 ? "REPARTIR" : "QUITTER";
   };
 
-  // Avant toute ouverture de la base : l'état des fichiers tel que le poste les a trouvés.
   const journalFichier = creerJournalFichier(dossier);
+
+  // Changement de pharmacie demandé avant le redémarrage (T2) : les fichiers sont fermés, on les déplace d'abord.
+  let basculeAuDemarrage: Bascule | null = null;
+  try {
+    const bascule = appliquerBascule(dossier, fichiersBasculeReels, journalFichier);
+    if (bascule.issue === "conflit") {
+      if (options.sansInterface) {
+        app.exit(1);
+        return null;
+      }
+      return arret(bascule.message);
+    }
+    if (bascule.issue === "faite") basculeAuDemarrage = { depuis: bascule.depuis, vers: bascule.vers };
+  } catch (erreur) {
+    // Fichier verrouillé ou disque en défaut : rien n'est supprimé, le marqueur reste et la reprise se fera au prochain démarrage.
+    journalFichier(`arrêt : le changement de pharmacie n'a pas pu être terminé (${erreur instanceof Error ? erreur.message : "erreur inconnue"}) ; il sera repris au prochain démarrage`);
+    if (options.sansInterface) {
+      app.exit(1);
+      return null;
+    }
+    return arret(MESSAGE_BASCULE_INTERROMPUE);
+  }
+
+  // Avant toute ouverture de la base : l'état des fichiers tel que le poste les a trouvés.
   const idFichier = lireAppareilId(dossier);
   for (const ligne of decrireFichiers(dossier, idFichier !== null, idFichier)) journalFichier(ligne);
 
@@ -180,5 +209,5 @@ export async function ouvrirCaisse(options: { sansInterface: boolean }): Promise
     }
     return arret(messageLisible(erreur));
   }
-  return { coeur, stockage, dossier };
+  return { coeur, stockage, dossier, basculeAuDemarrage };
 }
