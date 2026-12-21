@@ -60,13 +60,13 @@ export const pluriel = (n: number, singulier: string, plurielTexte: string) => `
 const nombre = (n: number) => n.toLocaleString("fr-FR");
 
 const ICONES_RAISON: Record<RaisonSurveillance, { icone: ComponentType<{ className?: string }>; couleur: string }> = {
-  perime: { icone: Ban, couleur: "text-rose-600 dark:text-rose-400" },
-  rupture: { icone: XCircle, couleur: "text-rose-600 dark:text-rose-400" },
-  stockBas: { icone: AlertTriangle, couleur: "text-amber-600 dark:text-amber-400" },
-  expireBientot: { icone: CalendarClock, couleur: "text-amber-600 dark:text-amber-400" },
+  perime: { icone: Ban, couleur: "text-danger" },
+  rupture: { icone: XCircle, couleur: "text-danger" },
+  stockBas: { icone: AlertTriangle, couleur: "text-attention-texte" },
+  expireBientot: { icone: CalendarClock, couleur: "text-attention-texte" },
 };
 
-const CLASSES_BLOC = "bg-white dark:bg-[#0f172a]/80 border border-slate-200 dark:border-slate-800/50 rounded-2xl p-5";
+const CLASSES_BLOC = "bg-surface border border-bordure rounded-2xl p-5";
 
 export function Carte({
   libelle,
@@ -88,26 +88,26 @@ export function Carte({
     <div
       role="group"
       aria-label={libelle}
-      className={`bg-white dark:bg-[#0f172a]/80 border border-slate-200 dark:border-slate-800/50 rounded-2xl p-5 ${className ?? ""}`}
+      className={`bg-surface border border-bordure rounded-2xl p-5 ${className ?? ""}`}
     >
-      <div className={`inline-flex p-2 rounded-xl bg-slate-100 dark:bg-slate-800/50 mb-3 ${couleur}`}>
+      <div className={`inline-flex p-2 rounded-xl bg-surface-alt mb-3 ${couleur}`}>
         <Icone className="w-5 h-5" />
       </div>
       {children}
-      <p className="text-xs text-slate-600 dark:text-slate-400">{libelle}</p>
-      {sousTexte && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{sousTexte}</p>}
+      <p className="text-xs text-texte-discret">{libelle}</p>
+      {sousTexte && <p className="mt-1 text-xs text-texte-discret">{sousTexte}</p>}
     </div>
   );
 }
 
 export function Valeur({ children }: { children: ReactNode }) {
-  return <p className="text-2xl font-bold text-slate-900 dark:text-white mb-1">{children}</p>;
+  return <p className="text-2xl font-bold text-texte mb-1">{children}</p>;
 }
 
 export function Chargement() {
   return (
     <div className="mb-1 h-8 flex items-center">
-      <span aria-hidden="true" className="block h-6 w-12 rounded-md bg-slate-200 dark:bg-slate-700/60 animate-pulse" />
+      <span aria-hidden="true" className="block h-6 w-12 rounded-md bg-surface-alt animate-pulse" />
       <span className="sr-only">Chargement</span>
     </div>
   );
@@ -200,17 +200,17 @@ export default function ApercuPharmacie({
   const equipeVisible = equipeLue && etatEquipe.statut !== "masque";
 
   const carteEquipe = equipeVisible ? (
-    <Carte libelle="Membres de l'équipe" icone={Users} couleur="text-secondary-600 dark:text-secondary-400">
+    <Carte libelle="Membres de l'équipe" icone={Users} couleur="text-succes">
       {etatEquipe.statut === "chargement" && <Chargement />}
       {etatEquipe.statut === "pret" && <Valeur>{nombre(etatEquipe.nombre)}</Valeur>}
       {etatEquipe.statut === "erreur" && (
-        <p className="text-sm font-medium text-slate-600 dark:text-slate-400 mb-1 h-8 flex items-center gap-2">
+        <p className="text-sm font-medium text-texte-discret mb-1 h-8 flex items-center gap-2">
           Indisponible{" "}
           <button
             type="button"
             onClick={reessayerEquipe}
             aria-label="Réessayer de charger l'équipe"
-            className="text-primary-700 dark:text-primary-400 underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
+            className="text-texte-action underline focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded"
           >
             Réessayer
           </button>
@@ -222,7 +222,7 @@ export default function ApercuPharmacie({
   const entete = (
     <h2
       id={titreId}
-      className="text-lg font-semibold text-slate-900 dark:text-white"
+      className="text-lg font-semibold text-texte"
     >
       {titre}
     </h2>
@@ -235,12 +235,12 @@ export default function ApercuPharmacie({
 
   if (stock.statut === "chargement") {
     const modeles: Array<[string, ComponentType<{ className?: string }>, string, string?]> = [
-      [LIBELLES_STOCK.disponibles, Package, "text-primary-600 dark:text-primary-400"],
-      [LIBELLES_STOCK.ruptures, XCircle, "text-rose-600 dark:text-rose-400"],
-      [LIBELLES_STOCK.stockBas, AlertTriangle, "text-amber-600 dark:text-amber-400"],
-      [LIBELLES_STOCK.expirent, CalendarClock, "text-amber-600 dark:text-amber-400"],
-      [LIBELLES_STOCK.perimes, Ban, "text-rose-600 dark:text-rose-400"],
-      [LIBELLES_STOCK.valeur, Wallet, "text-emerald-600 dark:text-emerald-400", "sm:col-span-2"],
+      [LIBELLES_STOCK.disponibles, Package, "text-texte-action"],
+      [LIBELLES_STOCK.ruptures, XCircle, "text-danger"],
+      [LIBELLES_STOCK.stockBas, AlertTriangle, "text-attention-texte"],
+      [LIBELLES_STOCK.expirent, CalendarClock, "text-attention-texte"],
+      [LIBELLES_STOCK.perimes, Ban, "text-danger"],
+      [LIBELLES_STOCK.valeur, Wallet, "text-succes", "sm:col-span-2"],
     ];
     cartes = (
       <>
@@ -254,7 +254,7 @@ export default function ApercuPharmacie({
     );
     suite = (
       <div className={CLASSES_BLOC}>
-        <p role="status" className="text-sm text-slate-600 dark:text-slate-400">
+        <p role="status" className="text-sm text-texte-discret">
           Chargement du stock...
         </p>
       </div>
@@ -269,7 +269,7 @@ export default function ApercuPharmacie({
           <Carte
             libelle={LIBELLES_STOCK.disponibles}
             icone={Package}
-            couleur="text-primary-600 dark:text-primary-400"
+            couleur="text-texte-action"
             sousTexte={`sur ${pluriel(a.total, "médicament enregistré", "médicaments enregistrés")}`}
           >
             <Valeur>{nombre(a.disponibles)}</Valeur>
@@ -277,7 +277,7 @@ export default function ApercuPharmacie({
           <Carte
             libelle={LIBELLES_STOCK.ruptures}
             icone={XCircle}
-            couleur="text-rose-600 dark:text-rose-400"
+            couleur="text-danger"
             sousTexte="Quantité à zéro"
           >
             <Valeur>{nombre(a.ruptures)}</Valeur>
@@ -285,7 +285,7 @@ export default function ApercuPharmacie({
           <Carte
             libelle={LIBELLES_STOCK.stockBas}
             icone={AlertTriangle}
-            couleur="text-amber-600 dark:text-amber-400"
+            couleur="text-attention-texte"
             sousTexte="Moins de 10 boîtes"
           >
             <Valeur>{nombre(a.stockBas)}</Valeur>
@@ -293,7 +293,7 @@ export default function ApercuPharmacie({
           <Carte
             libelle={LIBELLES_STOCK.expirent}
             icone={CalendarClock}
-            couleur="text-amber-600 dark:text-amber-400"
+            couleur="text-attention-texte"
             sousTexte="Date de péremption proche"
           >
             <Valeur>{nombre(a.expirentBientot)}</Valeur>
@@ -301,7 +301,7 @@ export default function ApercuPharmacie({
           <Carte
             libelle={LIBELLES_STOCK.perimes}
             icone={Ban}
-            couleur="text-rose-600 dark:text-rose-400"
+            couleur="text-danger"
             sousTexte="À retirer de la vente"
           >
             <Valeur>{nombre(a.perimes)}</Valeur>
@@ -310,7 +310,7 @@ export default function ApercuPharmacie({
             <Carte
               libelle={LIBELLES_STOCK.valeur}
               icone={Wallet}
-              couleur="text-emerald-600 dark:text-emerald-400"
+              couleur="text-succes"
               className="sm:col-span-2"
               sousTexte={
                 a.sansPrix > 0
@@ -327,28 +327,28 @@ export default function ApercuPharmacie({
       suite = (
         <div className={CLASSES_BLOC}>
           <div className="flex items-center justify-between gap-3 mb-3">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">À surveiller</h3>
+            <h3 className="text-base font-semibold text-texte">À surveiller</h3>
             <Link
               href="/dashboard/stock"
-              className="inline-flex items-center gap-1 text-sm font-medium text-primary-700 dark:text-primary-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
+              className="inline-flex items-center gap-1 text-sm font-medium text-texte-action hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded"
             >
               Voir tout le stock <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
           {a.aSurveillerTotal === 0 ? (
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-sm text-texte-discret">
               Rien à signaler : aucun médicament en rupture, en stock bas, périmé ou proche de la péremption.
             </p>
           ) : (
-            <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+            <ul className="divide-y divide-bordure ">
               {a.aSurveiller.map((ligne) => {
                 const { icone: Icone, couleur } = ICONES_RAISON[ligne.raison];
                 return (
                   <li key={ligne.stockId} className="py-2 flex items-start gap-3">
                     <Icone className={`w-4 h-4 mt-0.5 shrink-0 ${couleur}`} aria-hidden="true" />
                     <div>
-                      <p className="text-sm font-medium text-slate-900 dark:text-white">{ligne.nom}</p>
-                      <p className="text-sm text-slate-600 dark:text-slate-400">{ligne.detail}</p>
+                      <p className="text-sm font-medium text-texte">{ligne.nom}</p>
+                      <p className="text-sm text-texte-discret">{ligne.detail}</p>
                     </div>
                   </li>
                 );
@@ -356,7 +356,7 @@ export default function ApercuPharmacie({
             </ul>
           )}
           {a.aSurveillerTotal > a.aSurveiller.length && (
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-2 text-sm text-texte-discret">
               {`Et ${pluriel(a.aSurveillerTotal - a.aSurveiller.length, "autre médicament", "autres médicaments")} à vérifier dans le stock.`}
             </p>
           )}
@@ -366,8 +366,8 @@ export default function ApercuPharmacie({
       cartes = carteEquipe;
       suite = (
         <div className={CLASSES_BLOC}>
-          <h3 className="text-base font-semibold text-slate-900 dark:text-white">Votre stock est vide</h3>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <h3 className="text-base font-semibold text-texte">Votre stock est vide</h3>
+          <p className="mt-1 text-sm text-texte-discret">
             {peutImporter
               ? "Ajoutez vos médicaments un par un ou importez votre fichier Excel pour suivre ici vos ruptures et vos dates de péremption."
               : "Ajoutez vos médicaments pour suivre ici vos ruptures et vos dates de péremption."}
@@ -375,14 +375,14 @@ export default function ApercuPharmacie({
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
               href="/dashboard/stock"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-primary-600 text-white hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-action text-on-action hover:bg-action-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
               Ouvrir le stock
             </Link>
             {peutImporter && (
               <Link
                 href="/dashboard/stock?importer=1"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white hover:border-primary-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border border-bordure text-texte hover:border-action focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
               >
                 Importer un fichier Excel
               </Link>
@@ -394,12 +394,12 @@ export default function ApercuPharmacie({
   } else if (stock.statut === "erreur") {
     cartes = carteEquipe;
     suite = (
-      <div role="alert" className="flex flex-col sm:flex-row sm:items-center gap-3 text-sm text-slate-700 dark:text-slate-300">
+      <div role="alert" className="flex flex-col sm:flex-row sm:items-center gap-3 text-sm text-texte">
         <p>Les chiffres du stock n&apos;ont pas pu être chargés. Vérifiez votre connexion puis réessayez.</p>
         <button
           type="button"
           onClick={reessayerStock}
-          className="self-start sm:self-auto px-4 py-2 rounded-xl text-sm font-medium bg-primary-500/10 text-primary-700 dark:text-primary-400 hover:bg-primary-500/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          className="self-start sm:self-auto px-4 py-2 rounded-xl text-sm font-medium bg-action-soft text-texte-action transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
           Réessayer
         </button>
@@ -408,7 +408,7 @@ export default function ApercuPharmacie({
   } else {
     cartes = carteEquipe;
     suite = (
-      <p className="text-sm text-slate-600 dark:text-slate-400">
+      <p className="text-sm text-texte-discret">
         Le stock de la pharmacie n&apos;est pas ouvert à votre profil. Les médicaments disponibles, les ruptures et les dates de péremption s&apos;afficheront ici dès que cet accès vous sera donné.
       </p>
     );
@@ -422,7 +422,7 @@ export default function ApercuPharmacie({
           {peutVendre && (
             <Link
               href="/dashboard/vente"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-primary-600 text-white hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-action text-on-action hover:bg-action-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
               <ShoppingCart className="w-4 h-4" aria-hidden="true" />
               Nouvelle vente
@@ -431,7 +431,7 @@ export default function ApercuPharmacie({
           {peutVoirVentes && (
             <Link
               href="/dashboard/ventes"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white hover:border-primary-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border border-bordure text-texte hover:border-action focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
               <Receipt className="w-4 h-4" aria-hidden="true" />
               Ventes du jour

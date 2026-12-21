@@ -39,3 +39,17 @@ sombre et les contrastes corrigés suivent automatiquement.
 ## Fin
 
 `npx vitest run`, `npx tsc --noEmit`, `npx eslint` sur les fichiers touchés, verts.
+
+## Lot C3c (ajouté après revue du porteur, captures du 2026-12-21)
+
+Pages vues par la pharmacie mais partagées avec les autres rôles, oubliées par C3a et C3b :
+`src/app/dashboard/page.tsx` (accueil : bandeau et nom en dégradé, icône `Sparkles` décorative à
+retirer, bouton « Nouvelle vente » bleu en dur, tuiles « Autres accès » à icônes en dégradé
+multicolores, titre de carte devenu illisible au survol), `src/components/dashboard/`,
+`src/app/dashboard/structure/` (cartes « Équipe » en dégradé) et `src/app/dashboard/membres/`
+(filtres bleu et violet, chiffres colorés).
+
+Mêmes règles que C3a et C3b. Les tokens s'adaptent au rôle (vert pharmacie, bleu ailleurs) : ne
+rien coder en dur par rôle. Tuiles d'icônes : une seule teinte, `bg-action-soft text-texte-action`
+(pas une couleur par carte). Les icônes d'état gardent leur sens (danger, attention). Ajouter ces
+chemins au PERIMETRE du test de garde.

@@ -100,12 +100,12 @@ export default function MargePeriode({ structureId }: { structureId: string | un
 
   return (
     <section aria-labelledby={titreId} aria-busy={occupe} className="space-y-4">
-      <h3 id={titreId} className="text-base font-semibold text-slate-900 dark:text-white">
+      <h3 id={titreId} className="text-base font-semibold text-texte">
         Marge
       </h3>
       <form onSubmit={afficher} noValidate className="flex flex-col sm:flex-row sm:items-end gap-3">
         <div className="sm:w-48">
-          <label htmlFor={idDu} className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor={idDu} className="block text-sm font-medium text-texte mb-1">
             Du
           </label>
           <input
@@ -118,7 +118,7 @@ export default function MargePeriode({ structureId }: { structureId: string | un
           />
         </div>
         <div className="sm:w-48">
-          <label htmlFor={idAu} className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+          <label htmlFor={idAu} className="block text-sm font-medium text-texte mb-1">
             Au
           </label>
           <input
@@ -131,11 +131,11 @@ export default function MargePeriode({ structureId }: { structureId: string | un
             className={CHAMP}
           />
         </div>
-        <button type="submit" className={`${BOUTON_SECONDAIRE} border border-slate-300 dark:border-slate-700`}>
+        <button type="submit" className={`${BOUTON_SECONDAIRE} border border-bordure`}>
           Afficher
         </button>
       </form>
-      <p className="text-xs text-slate-600 dark:text-slate-400">92 jours au plus.</p>
+      <p className="text-xs text-texte-discret">92 jours au plus.</p>
 
       {(refusLocal !== null || courant.statut === "refuse") && (
         <p role="alert" className={ALERTE_ERREUR}>
@@ -149,13 +149,13 @@ export default function MargePeriode({ structureId }: { structureId: string | un
 
       {courant.statut === "chargement" && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Carte libelle="Chiffre d'affaires" icone={Wallet} couleur="text-emerald-600 dark:text-emerald-400">
+          <Carte libelle="Chiffre d'affaires" icone={Wallet} couleur="text-succes">
             <Chargement />
           </Carte>
-          <Carte libelle="Marge" icone={TrendingUp} couleur="text-primary-600 dark:text-primary-400">
+          <Carte libelle="Marge" icone={TrendingUp} couleur="text-texte-action">
             <Chargement />
           </Carte>
-          <Carte libelle="Taux de marge" icone={Percent} couleur="text-secondary-600 dark:text-secondary-400">
+          <Carte libelle="Taux de marge" icone={Percent} couleur="text-succes">
             <Chargement />
           </Carte>
         </div>
@@ -170,16 +170,16 @@ export default function MargePeriode({ structureId }: { structureId: string | un
             </p>
           )}
           {rapport.nombrePieces === 0 ? (
-            <p className="text-sm text-slate-600 dark:text-slate-400">Aucune vente sur cette période.</p>
+            <p className="text-sm text-texte-discret">Aucune vente sur cette période.</p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <Carte libelle="Chiffre d'affaires" icone={Wallet} couleur="text-emerald-600 dark:text-emerald-400">
+              <Carte libelle="Chiffre d'affaires" icone={Wallet} couleur="text-succes">
                 <Valeur>{formaterGNF(rapport.chiffreAffairesTotal)}</Valeur>
               </Carte>
               <Carte
                 libelle="Marge"
                 icone={TrendingUp}
-                couleur="text-primary-600 dark:text-primary-400"
+                couleur="text-texte-action"
                 sousTexte={
                   margeConnue
                     ? `sur ${formaterGNF(rapport.chiffreAffairesValorise)} de ventes au coût connu`
@@ -190,23 +190,23 @@ export default function MargePeriode({ structureId }: { structureId: string | un
               >
                 <Valeur>{margeConnue ? formaterGNF(rapport.marge) : "inconnue"}</Valeur>
               </Carte>
-              <Carte libelle="Taux de marge" icone={Percent} couleur="text-secondary-600 dark:text-secondary-400">
+              <Carte libelle="Taux de marge" icone={Percent} couleur="text-succes">
                 <Valeur>{formaterTaux(tauxMarge(rapport))}</Valeur>
               </Carte>
             </div>
           )}
           {rapport.nonValorisable.nombreVentes > 0 && (
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-sm text-texte-discret">
               {`Ventes sans coût d'achat connu : ${rapport.nonValorisable.nombreVentes.toLocaleString("fr-FR")} pour ${formaterGNF(rapport.nonValorisable.chiffreAffaires)}, hors marge.`}
             </p>
           )}
           {rapport.provisoires.nombreLignes > 0 && (
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-sm text-texte-discret">
               {`Ventes à régulariser : ${pluriel(rapport.provisoires.nombreLignes, "ligne", "lignes")} pour ${formaterGNF(rapport.provisoires.chiffreAffaires)}, hors marge.`}
             </p>
           )}
           {rapport.debutFiabilite !== null && (
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <p className="text-xs text-texte-discret">
               {`Marge fiable depuis le ${afficherDatePeremption(rapport.debutFiabilite)}`}
             </p>
           )}

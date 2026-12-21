@@ -42,11 +42,11 @@ type EtatVentes =
   | { statut: "erreur" }
   | { statut: "masque" };
 
-const CLASSES_BLOC = "bg-white dark:bg-[#0f172a]/80 border border-slate-200 dark:border-slate-800/50 rounded-2xl p-5";
+const CLASSES_BLOC = "bg-surface border border-bordure rounded-2xl p-5";
 const CLASSES_VENTE =
-  "inline-flex items-center justify-center gap-3 px-6 py-4 rounded-2xl text-lg font-semibold bg-primary-600 text-white hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 w-full sm:w-auto";
+  "inline-flex items-center justify-center gap-3 px-6 py-4 rounded-2xl text-lg font-semibold bg-action text-on-action hover:bg-action-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 w-full sm:w-auto";
 const CLASSES_ORDONNANCES =
-  "inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl text-base font-medium border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white hover:border-primary-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 w-full sm:w-auto";
+  "inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl text-base font-medium border border-bordure text-texte hover:border-action focus:outline-none focus-visible:ring-2 focus-visible:ring-action w-full sm:w-auto";
 
 export default function ComptoirPharmacie({
   structureId,
@@ -95,10 +95,10 @@ export default function ComptoirPharmacie({
   if (ventes.statut === "chargement") {
     cartes = (
       <>
-        <Carte libelle="Montant de mes ventes" icone={Wallet} couleur="text-emerald-600 dark:text-emerald-400">
+        <Carte libelle="Montant de mes ventes" icone={Wallet} couleur="text-succes">
           <Chargement />
         </Carte>
-        <Carte libelle="Mes ventes" icone={Receipt} couleur="text-primary-600 dark:text-primary-400">
+        <Carte libelle="Mes ventes" icone={Receipt} couleur="text-texte-action">
           <Chargement />
         </Carte>
       </>
@@ -111,7 +111,7 @@ export default function ComptoirPharmacie({
           <Carte
             libelle="Montant de mes ventes"
             icone={Wallet}
-            couleur="text-emerald-600 dark:text-emerald-400"
+            couleur="text-succes"
             sousTexte="Ventes du jour, annulations déduites"
           >
             <Valeur>{formaterGNF(r.total)}</Valeur>
@@ -119,7 +119,7 @@ export default function ComptoirPharmacie({
           <Carte
             libelle="Mes ventes"
             icone={Receipt}
-            couleur="text-primary-600 dark:text-primary-400"
+            couleur="text-texte-action"
             sousTexte={
               r.annulees > 0
                 ? pluriel(r.annulees, "annulation déduite", "annulations déduites")
@@ -131,7 +131,7 @@ export default function ComptoirPharmacie({
         </>
       ) : (
         <div className={`sm:col-span-2 ${CLASSES_BLOC}`}>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-texte-discret">
             Vous n&apos;avez encore enregistré aucune vente aujourd&apos;hui.
           </p>
         </div>
@@ -148,7 +148,7 @@ export default function ComptoirPharmacie({
         >
           <h2
             id={titreId}
-            className="text-lg font-semibold text-slate-900 dark:text-white"
+            className="text-lg font-semibold text-texte"
           >
             Au comptoir
           </h2>
@@ -170,20 +170,20 @@ export default function ComptoirPharmacie({
           )}
           {ventes.statut !== "masque" && (
             <div className="space-y-4">
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white">Mes ventes du jour</h3>
+              <h3 className="text-base font-semibold text-texte">Mes ventes du jour</h3>
               {cartes && <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">{cartes}</div>}
               {ventes.statut === "pret" && ventes.resume.partiel && (
-                <p className="text-sm text-slate-600 dark:text-slate-400">
+                <p className="text-sm text-texte-discret">
                   {`Calculé sur les ${ventes.resume.ventesLues} dernières ventes de la pharmacie.`}
                 </p>
               )}
               {ventes.statut === "erreur" && (
-                <div role="alert" className="flex flex-col sm:flex-row sm:items-center gap-3 text-sm text-slate-700 dark:text-slate-300">
+                <div role="alert" className="flex flex-col sm:flex-row sm:items-center gap-3 text-sm text-texte">
                   <p>Vos ventes du jour n&apos;ont pas pu être chargées. Vérifiez votre connexion puis réessayez.</p>
                   <button
                     type="button"
                     onClick={reessayer}
-                    className="self-start sm:self-auto px-4 py-2 rounded-xl text-sm font-medium bg-primary-500/10 text-primary-700 dark:text-primary-400 hover:bg-primary-500/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                    className="self-start sm:self-auto px-4 py-2 rounded-xl text-sm font-medium bg-action-soft text-texte-action transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
                   >
                     Réessayer
                   </button>
@@ -191,7 +191,7 @@ export default function ComptoirPharmacie({
               )}
               <Link
                 href="/dashboard/ventes"
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary-700 dark:text-primary-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
+                className="inline-flex items-center gap-1 text-sm font-medium text-texte-action hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded"
               >
                 Voir toutes les ventes du jour <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
