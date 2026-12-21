@@ -114,8 +114,8 @@ export function UserModal({ mode, structureId, structureType, onClose, onSuccess
     }
   };
 
-  const cls = "w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none focus:border-primary-500/50 text-sm transition-all";
-  const clsErreur = cls.replace("border-slate-200 dark:border-slate-700/50", "border-emergency-500/50");
+  const cls = "w-full px-4 py-3 bg-surface border border-bordure rounded-xl text-texte placeholder:text-texte-discret focus:outline-none focus:border-action text-sm transition-all";
+  const clsErreur = cls.replace("border-bordure", "border-danger");
 
   const getTitle = () => {
     if (isSuperAdminMode) return "Nouveau Super Admin";
@@ -131,25 +131,25 @@ export function UserModal({ mode, structureId, structureType, onClose, onSuccess
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
-      <div {...dialogProps} className="relative w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden animate-slide-up">
-        <div className="flex items-center justify-between p-6 border-b border-slate-100 dark:border-slate-800/50">
+      <div className="absolute inset-0 bg-texte/50" onClick={onClose} aria-hidden="true" />
+      <div {...dialogProps} className="relative w-full max-w-md bg-surface border border-bordure rounded-3xl overflow-hidden animate-slide-up">
+        <div className="flex items-center justify-between p-6 border-b border-bordure">
           <div>
-            <h2 id={titleId} className="text-lg font-semibold text-slate-900 dark:text-white">{getTitle()}</h2>
-            <p className="text-xs text-slate-500 mt-0.5">{getSubtitle()}</p>
+            <h2 id={titleId} className="text-lg font-semibold text-texte">{getTitle()}</h2>
+            <p className="text-xs text-texte-discret mt-0.5">{getSubtitle()}</p>
           </div>
-          <button onClick={onClose} aria-label="Fermer" className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} aria-label="Fermer" className="p-2 rounded-lg text-texte-discret hover:text-texte hover:bg-surface-alt"><X className="w-5 h-5" /></button>
         </div>
 
         <form onSubmit={submit} className="p-6 space-y-4">
           {error && (
-            <div className="flex gap-2 p-3 rounded-xl bg-emergency-500/10 border border-emergency-500/20 text-emergency-400 text-sm">
+            <div className="flex gap-2 p-3 rounded-xl bg-danger-soft border border-danger text-danger text-sm">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />{error}
             </div>
           )}
 
           {isSuperAdminMode && (
-            <div className="flex items-center gap-3 p-4 mb-2 rounded-xl bg-emergency-500/10 border border-emergency-500/20 text-emergency-400 text-sm">
+            <div className="flex items-center gap-3 p-4 mb-2 rounded-xl bg-danger-soft border border-danger text-danger text-sm">
               <ShieldAlert className="w-5 h-5 flex-shrink-0" />
               <p>Attention : Ce compte aura les mêmes droits absolus que vous sur l&apos;ensemble de la plateforme.</p>
             </div>
@@ -157,24 +157,24 @@ export function UserModal({ mode, structureId, structureType, onClose, onSuccess
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm text-slate-600 dark:text-slate-300 mb-2">Prénom <span className="text-emergency-500">*</span></label>
+              <label className="block text-sm text-texte-discret mb-2">Prénom <span className="text-danger">*</span></label>
               <input required value={form.prenom} onChange={e => setForm(p => ({ ...p, prenom: e.target.value }))} className={cls} placeholder="Mamadou" />
             </div>
             <div>
-              <label className="block text-sm text-slate-600 dark:text-slate-300 mb-2">Nom <span className="text-emergency-500">*</span></label>
+              <label className="block text-sm text-texte-discret mb-2">Nom <span className="text-danger">*</span></label>
               <input required value={form.nom} onChange={e => setForm(p => ({ ...p, nom: e.target.value }))} className={cls} placeholder="Diallo" />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm text-slate-600 dark:text-slate-300 mb-2">Email <span className="text-emergency-500">*</span></label>
+            <label className="block text-sm text-texte-discret mb-2">Email <span className="text-danger">*</span></label>
             <input required type="email" value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} className={cls} placeholder="exemple@email.com" />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             {(isAdminUserMode || isMembreMode) && (
               <div>
-                <label className="block text-sm text-slate-600 dark:text-slate-300 mb-2">Rôle <span className="text-emergency-500">*</span></label>
+                <label className="block text-sm text-texte-discret mb-2">Rôle <span className="text-danger">*</span></label>
                 <div className="relative">
                   <select value={form.role} onChange={e => setForm(p => ({ ...p, role: e.target.value }))} className={`${cls} appearance-none pr-10 cursor-pointer`}>
                     {isMembreMode 
@@ -182,13 +182,13 @@ export function UserModal({ mode, structureId, structureType, onClose, onSuccess
                       : adminUserRoles.map(r => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)
                     }
                   </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret pointer-events-none" />
                 </div>
               </div>
             )}
 
             <div className={isSuperAdminMode ? "col-span-2" : ""}>
-              <label htmlFor="user-telephone" className="block text-sm text-slate-600 dark:text-slate-300 mb-2">Téléphone</label>
+              <label htmlFor="user-telephone" className="block text-sm text-texte-discret mb-2">Téléphone</label>
               <input
                 id="user-telephone"
                 type="tel"
@@ -200,14 +200,14 @@ export function UserModal({ mode, structureId, structureType, onClose, onSuccess
                 placeholder="620 00 00 00"
               />
               {telephoneError && (
-                <p id="user-telephone-erreur" role="alert" className="mt-1.5 text-xs text-emergency-500">{telephoneError}</p>
+                <p id="user-telephone-erreur" role="alert" className="mt-1.5 text-xs text-danger">{telephoneError}</p>
               )}
-              <p id="user-telephone-aide" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{AIDE_TELEPHONE}</p>
+              <p id="user-telephone-aide" className="mt-1.5 text-xs text-texte-discret">{AIDE_TELEPHONE}</p>
             </div>
 
             {form.role === "MEDECIN" && (
               <div className="col-span-2">
-                <label className="block text-sm text-slate-600 dark:text-slate-300 mb-2">Spécialité <span className="text-emergency-500">*</span></label>
+                <label className="block text-sm text-texte-discret mb-2">Spécialité <span className="text-danger">*</span></label>
                 <div className="relative">
                   <select 
                     required
@@ -218,7 +218,7 @@ export function UserModal({ mode, structureId, structureType, onClose, onSuccess
                     <option value="">Sélectionner une spécialité</option>
                     {MEDICAL_SPECIALTIES.map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret pointer-events-none" />
                 </div>
               </div>
             )}
@@ -226,24 +226,24 @@ export function UserModal({ mode, structureId, structureType, onClose, onSuccess
 
           {!isMembreMode && (
             <div>
-              <label className="block text-sm text-slate-600 dark:text-slate-300 mb-2">Mot de passe temporaire <span className="text-emergency-500">*</span></label>
+              <label className="block text-sm text-texte-discret mb-2">Mot de passe temporaire <span className="text-danger">*</span></label>
               <input required type="password" minLength={8} value={form.password} onChange={e => setForm(p => ({ ...p, password: e.target.value }))} className={cls} placeholder="Min. 8 caractères" />
             </div>
           )}
 
           {isMembreMode && (
-            <div className="flex gap-2 p-3 rounded-xl bg-primary-500/5 border border-primary-500/10 text-xs text-slate-500">
-              <Mail className="w-4 h-4 text-primary-400 flex-shrink-0 mt-0.5" />
-              <span>Un mot de passe temporaire sera généré et envoyé à <strong className="text-slate-500 dark:text-slate-400">{form.email || "l'adresse indiquée"}</strong>.</span>
+            <div className="flex gap-2 p-3 rounded-xl bg-action-soft border border-action text-xs text-texte-discret">
+              <Mail className="w-4 h-4 text-texte-action flex-shrink-0 mt-0.5" />
+              <span>Un mot de passe temporaire sera généré et envoyé à <strong className="text-texte-discret">{form.email || "l'adresse indiquée"}</strong>.</span>
             </div>
           )}
 
           <div className="flex gap-3 pt-2">
-            <button type="button" onClick={onClose} className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700/50 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-all">
+            <button type="button" onClick={onClose} className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-texte-discret border border-bordure hover:bg-surface-alt transition-all">
               Annuler
             </button>
-            <button type="submit" disabled={saving} className={`flex-[2] group relative flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white overflow-hidden disabled:opacity-60`}>
-              <span className={`absolute inset-0 bg-gradient-to-r ${isSuperAdminMode ? 'from-emergency-600 to-rose-500' : 'from-primary-600 to-cyan-500'}`} />
+            <button type="submit" disabled={saving} className={`flex-[2] group relative flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-on-action overflow-hidden disabled:opacity-60`}>
+              <span className={`absolute inset-0 ${isSuperAdminMode ? "bg-danger-fond group-hover:bg-danger-fond-hover" : "bg-action group-hover:bg-action-hover"} transition-colors`} />
               <span className="relative flex gap-2">
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                 {saving ? "Création..." : (isSuperAdminMode ? "Créer Super Admin" : "Créer")}

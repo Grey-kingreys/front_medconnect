@@ -12,7 +12,7 @@ const MAX_SUGGESTIONS = 8;
 const LIGNE_VIDE: LigneMedicament = { nom: "", dosage: "", duree: "", instructions: "" };
 
 const CLASSE_CHAMP =
-  "w-full p-3 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:ring-2 focus:ring-primary-500";
+  "w-full p-3 bg-surface border border-bordure rounded-xl outline-none focus:ring-2 focus:ring-action";
 
 type EtatSuggestions = "inactif" | "chargement" | "ok" | "vide" | "erreur";
 
@@ -136,15 +136,15 @@ function NomMedicamentCombobox({ ligne, onChange }: NomMedicamentProps) {
         onKeyDown={surTouche}
         onFocus={() => { if (suggestions.length > 0 || etat === "vide" || etat === "erreur") setOuvert(true); }}
       />
-      <p id={aideId} className="mt-1 ml-1 text-[11px] text-slate-500 dark:text-slate-400">
+      <p id={aideId} className="mt-1 ml-1 text-[11px] text-texte-discret">
         {ligne.medicamentId ? (
-          <span className="text-emerald-700 dark:text-emerald-400 font-bold">Du catalogue</span>
+          <span className="text-succes-texte font-bold">Du catalogue</span>
         ) : (
           "Saisie libre"
         )}
       </p>
       {listeVisible && (
-        <div className="absolute z-20 left-0 right-0 mt-1 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+        <div className="absolute z-20 left-0 right-0 mt-1 bg-surface border border-bordure rounded-xl overflow-hidden">
           {suggestions.length > 0 ? (
             <ul id={listeId} role="listbox" aria-label="Médicaments du catalogue" className="max-h-64 overflow-y-auto py-1">
               {suggestions.map((m, i) => (
@@ -156,11 +156,11 @@ function NomMedicamentCombobox({ ligne, onChange }: NomMedicamentProps) {
                   // mousedown pour choisir avant que le champ ne perde le focus
                   onMouseDown={e => { e.preventDefault(); choisir(m); }}
                   onMouseEnter={() => setActif(i)}
-                  className={`px-3 py-2 cursor-pointer text-sm text-slate-900 dark:text-slate-100 ${i === actif ? "bg-slate-100 dark:bg-slate-800" : ""}`}
+                  className={`px-3 py-2 cursor-pointer text-sm text-texte ${i === actif ? "bg-surface-alt" : ""}`}
                 >
                   <span className="font-bold">{m.nom}</span>
                   {(m.nomGenerique || m.categorie) && (
-                    <span className="block text-xs text-slate-600 dark:text-slate-400">
+                    <span className="block text-xs text-texte-discret">
                       {[m.nomGenerique, m.categorie].filter(Boolean).join(" · ")}
                     </span>
                   )}
@@ -168,7 +168,7 @@ function NomMedicamentCombobox({ ligne, onChange }: NomMedicamentProps) {
               ))}
             </ul>
           ) : (
-            <p id={listeId} role="status" className="px-3 py-2 text-xs text-slate-600 dark:text-slate-400">
+            <p id={listeId} role="status" className="px-3 py-2 text-xs text-texte-discret">
               {etat === "erreur"
                 ? "Suggestions indisponibles, saisissez le nom librement."
                 : "Aucun médicament trouvé dans le catalogue, vous pouvez saisir le nom librement."}
@@ -191,15 +191,15 @@ export default function OrdonnanceMedicamentsInput({ value, onChange }: Props) {
 
   return (
     <div className="space-y-4">
-      <label className="block text-xs font-black text-slate-500 uppercase tracking-widest ml-1">Médicaments</label>
+      <label className="block text-xs font-black text-texte-discret uppercase tracking-widest ml-1">Médicaments</label>
       {value.map((m, i) => (
-        <div key={i} className="p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-3 relative">
+        <div key={i} className="p-4 bg-surface-alt border border-bordure rounded-2xl space-y-3 relative">
           {value.length > 1 && (
             <button
               type="button"
               aria-label={`Retirer le médicament ${i + 1}`}
               onClick={() => onChange(value.filter((_, idx) => idx !== i))}
-              className="absolute top-2 right-2 p-1 text-slate-500 hover:text-rose-500 transition-colors"
+              className="absolute top-2 right-2 p-1 text-texte-discret hover:text-danger transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -235,7 +235,7 @@ export default function OrdonnanceMedicamentsInput({ value, onChange }: Props) {
       <button
         type="button"
         onClick={() => onChange([...value, { ...LIGNE_VIDE }])}
-        className="w-full py-3 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-slate-500 hover:text-primary-600 hover:border-primary-500 transition-all flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest"
+        className="w-full py-3 border-2 border-dashed border-bordure rounded-2xl text-texte-discret hover:text-texte-action hover:border-action transition-all flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest"
       >
         <Plus className="w-4 h-4" /> Ajouter un médicament
       </button>

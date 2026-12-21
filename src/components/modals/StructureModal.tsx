@@ -123,35 +123,35 @@ export function StructureModal({ mode, structure, onClose, onSuccess }: Structur
     }
   };
 
-  const cls = "w-full px-4 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-500 focus:outline-none focus:border-primary-500/50 text-sm transition-all";
+  const cls = "w-full px-4 py-3 bg-surface border border-bordure rounded-xl text-texte placeholder:text-texte-discret focus:outline-none focus:border-action text-sm transition-all";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-texte/50" onClick={onClose} aria-hidden="true" />
       <div
         {...dialogProps}
-        className="relative w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden animate-slide-up max-h-[90vh] flex flex-col"
+        className="relative w-full max-w-2xl bg-surface border border-bordure rounded-3xl overflow-hidden animate-slide-up max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex-shrink-0 flex items-center justify-between p-5 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex-shrink-0 flex items-center justify-between p-5 bg-surface border-b border-bordure">
           <div>
-            <h2 id={titleId} className="text-lg font-semibold text-slate-900 dark:text-white">
+            <h2 id={titleId} className="text-lg font-semibold text-texte">
               {structureSansInvitation
                 ? "Structure créée"
                 : mode === "create" ? "Créer une structure" : mode === "edit" ? "Modifier la structure" : "Détails de la structure"}
             </h2>
             {mode === "create" && !structureSansInvitation && (
-              <p className="text-xs text-slate-500 mt-0.5">Un email d&apos;invitation sera envoyé automatiquement</p>
+              <p className="text-xs text-texte-discret mt-0.5">Un email d&apos;invitation sera envoyé automatiquement</p>
             )}
           </div>
-          <button type="button" onClick={onClose} aria-label="Fermer" className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <button type="button" onClick={onClose} aria-label="Fermer" className="p-2 rounded-lg text-texte-discret hover:text-texte hover:bg-surface-alt transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
         {structureSansInvitation ? (
-          <div className="p-5 overflow-y-auto custom-scrollbar flex-1 space-y-4 bg-white dark:bg-slate-900">
+          <div className="p-5 overflow-y-auto custom-scrollbar flex-1 space-y-4 bg-surface">
             {!renvoiReussi ? (
-              <div role="alert" className="flex items-start gap-3 p-4 rounded-xl border border-amber-600/40 dark:border-amber-400/40 text-sm text-amber-900 dark:text-amber-200">
+              <div role="alert" className="flex items-start gap-3 p-4 rounded-xl border border-attention text-sm text-attention-texte">
                 <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="space-y-1">
                   <p className="font-semibold">Structure créée, mais l&apos;email d&apos;invitation n&apos;a pas pu être envoyé.</p>
@@ -162,32 +162,31 @@ export function StructureModal({ mode, structure, onClose, onSuccess }: Structur
                 </div>
               </div>
             ) : (
-              <div role="status" className="flex items-start gap-3 p-4 rounded-xl border border-secondary-600/40 dark:border-secondary-400/40 text-sm text-secondary-800 dark:text-secondary-200">
+              <div role="status" className="flex items-start gap-3 p-4 rounded-xl border border-action text-sm text-texte-action">
                 <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="font-semibold">Invitation envoyée à {structureSansInvitation.email}.</p>
               </div>
             )}
 
             {renvoiErreur && (
-              <div role="alert" className="flex items-center gap-3 p-3 rounded-xl bg-emergency-500/10 border border-emergency-500/20 text-emergency-400 text-sm">
+              <div role="alert" className="flex items-center gap-3 p-3 rounded-xl bg-danger-soft border border-danger text-danger text-sm">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 <span>{renvoiErreur}</span>
               </div>
             )}
 
-            <div className="flex gap-3 pt-3 mt-2 border-t border-slate-100 dark:border-slate-800 flex-shrink-0">
+            <div className="flex gap-3 pt-3 mt-2 border-t border-bordure flex-shrink-0">
               {renvoiReussi ? (
-                <button type="button" onClick={onClose} className="w-full px-4 py-3 rounded-xl text-sm font-semibold text-white bg-slate-900 dark:bg-slate-800 hover:opacity-90 transition-all">
+                <button type="button" onClick={onClose} className="w-full px-4 py-3 rounded-xl text-sm font-semibold text-texte bg-surface-alt border border-bordure hover:bg-bordure transition-all">
                   Fermer
                 </button>
               ) : (
                 <>
-                  <button type="button" onClick={onClose} className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+                  <button type="button" onClick={onClose} className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-texte-discret border border-bordure hover:bg-surface-alt transition-all">
                     Fermer
                   </button>
-                  <button type="button" onClick={renvoyerInvitation} disabled={renvoiEnCours} className="flex-[2] group relative flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white overflow-hidden disabled:opacity-60">
-                    <span className="absolute inset-0 bg-gradient-to-r from-primary-600 to-cyan-500" />
-                    <span className="absolute inset-0 bg-gradient-to-r from-primary-500 to-secondary-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <button type="button" onClick={renvoyerInvitation} disabled={renvoiEnCours} className="flex-[2] group relative flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-on-action overflow-hidden disabled:opacity-60">
+                    <span className="absolute inset-0 bg-action group-hover:bg-action-hover transition-colors" />
                     <span className="relative flex items-center gap-2">
                       {renvoiEnCours ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                       {renvoiEnCours ? "Envoi en cours..." : "Renvoyer l'invitation"}
@@ -198,9 +197,9 @@ export function StructureModal({ mode, structure, onClose, onSuccess }: Structur
             </div>
           </div>
         ) : (
-        <form onSubmit={submit} className="p-5 overflow-y-auto custom-scrollbar flex-1 space-y-4 bg-white dark:bg-slate-900">
+        <form onSubmit={submit} className="p-5 overflow-y-auto custom-scrollbar flex-1 space-y-4 bg-surface">
           {mode !== "view" && error && (
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-emergency-500/10 border border-emergency-500/20 text-emergency-400 text-sm">
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-danger-soft border border-danger text-danger text-sm">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{error}</span>
             </div>
@@ -208,51 +207,51 @@ export function StructureModal({ mode, structure, onClose, onSuccess }: Structur
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm text-slate-600 dark:text-slate-300 mb-1.5">Nom <span className="text-emergency-500">*</span></label>
+              <label className="block text-sm text-texte-discret mb-1.5">Nom <span className="text-danger">*</span></label>
               <input required disabled={mode === "view"} value={form.nom} onChange={e => setForm(p => ({ ...p, nom: e.target.value }))} className={cls} placeholder="Ex: Hôpital Donka" />
             </div>
 
             <div>
-              <label className="block text-sm text-slate-600 dark:text-slate-300 mb-1.5">Type <span className="text-emergency-500">*</span></label>
+              <label className="block text-sm text-texte-discret mb-1.5">Type <span className="text-danger">*</span></label>
               <div className="relative">
                 <select disabled={mode === "view" || mode === "edit"} value={form.type} onChange={e => setForm(p => ({ ...p, type: e.target.value as StructureType }))} className={`${cls} appearance-none pr-10 cursor-pointer`}>
                   <option value="HOPITAL">Hôpital</option>
                   <option value="CLINIQUE">Clinique</option>
                   <option value="PHARMACIE">Pharmacie</option>
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret pointer-events-none" />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm text-slate-600 dark:text-slate-300 mb-1.5">Téléphone</label>
+              <label className="block text-sm text-texte-discret mb-1.5">Téléphone</label>
               <input type="tel" disabled={mode === "view"} value={form.telephone} onChange={e => setForm(p => ({ ...p, telephone: e.target.value }))} className={cls} placeholder="+224 622 000 000" />
             </div>
 
             <div>
-              <label className="block text-sm text-slate-600 dark:text-slate-300 mb-1.5">Email Contact / Admin</label>
+              <label className="block text-sm text-texte-discret mb-1.5">Email Contact / Admin</label>
               <input disabled={mode === "view" || mode === "edit"} type="email" value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} className={cls} placeholder="admin@structure.com" />
             </div>
 
             <div>
-              <label className="block text-sm text-slate-600 dark:text-slate-300 mb-1.5">Ville</label>
+              <label className="block text-sm text-texte-discret mb-1.5">Ville</label>
               <input disabled={mode === "view"} value={form.ville} onChange={e => setForm(p => ({ ...p, ville: e.target.value }))} className={cls} placeholder="Conakry" />
             </div>
 
             <div>
-              <label className="block text-sm text-slate-600 dark:text-slate-300 mb-1.5">Adresse</label>
+              <label className="block text-sm text-texte-discret mb-1.5">Adresse</label>
               <input disabled={mode === "view"} value={form.adresse} onChange={e => setForm(p => ({ ...p, adresse: e.target.value }))} className={cls} placeholder="Quartier, commune..." />
             </div>
           </div>
 
           {/* Location Trigger */}
-          <div className="space-y-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700">
+          <div className="space-y-3 p-4 bg-surface-alt rounded-2xl border border-bordure">
             <div className="flex items-center justify-between">
-              <label className="block text-sm font-semibold text-slate-900 dark:text-white">
+              <label className="block text-sm font-semibold text-texte">
                 Position Géographique
               </label>
               {form.latitude && (
-                <span className="text-[10px] font-mono text-primary-500 bg-primary-500/10 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-mono text-texte-action bg-action-soft px-2 py-0.5 rounded-full">
                   Configuré
                 </span>
               )}
@@ -260,14 +259,14 @@ export function StructureModal({ mode, structure, onClose, onSuccess }: Structur
             
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider ml-1">Latitude</span>
-                <div className="px-3 py-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-600 dark:text-slate-400 font-mono">
+                <span className="text-[10px] text-texte-discret uppercase font-bold tracking-wider ml-1">Latitude</span>
+                <div className="px-3 py-2 bg-surface border border-bordure rounded-lg text-xs text-texte-discret font-mono">
                   {form.latitude?.toFixed(6) || "-"}
                 </div>
               </div>
               <div className="space-y-1">
-                <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider ml-1">Longitude</span>
-                <div className="px-3 py-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-600 dark:text-slate-400 font-mono">
+                <span className="text-[10px] text-texte-discret uppercase font-bold tracking-wider ml-1">Longitude</span>
+                <div className="px-3 py-2 bg-surface border border-bordure rounded-lg text-xs text-texte-discret font-mono">
                   {form.longitude?.toFixed(6) || "-"}
                 </div>
               </div>
@@ -276,9 +275,9 @@ export function StructureModal({ mode, structure, onClose, onSuccess }: Structur
             <button
               type="button"
               onClick={() => setShowMap(true)}
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all shadow-sm group"
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-surface border border-bordure rounded-xl text-sm font-medium text-texte hover:bg-surface-alt transition-all shadow-sm group"
             >
-              <Navigation className="w-4 h-4 text-primary-500 group-hover:scale-110 transition-transform" />
+              <Navigation className="w-4 h-4 text-texte-action group-hover:scale-110 transition-transform" />
               {mode === "view" ? "Voir sur la grande carte" : form.latitude ? "Modifier la position sur la carte" : "Définir la position sur la carte"}
             </button>
           </div>
@@ -295,20 +294,20 @@ export function StructureModal({ mode, structure, onClose, onSuccess }: Structur
           {mode === "edit" && (
             <>
               <div>
-                <label className="block text-sm text-slate-600 dark:text-slate-300 mb-1.5">Description</label>
+                <label className="block text-sm text-texte-discret mb-1.5">Description</label>
                 <textarea rows={2} value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} className={`${cls} resize-none`} placeholder="Description de la structure..." />
               </div>
               <div className="space-y-3">
-                <label className="block text-sm font-semibold text-slate-900 dark:text-white">Horaires d&apos;ouverture</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <label className="block text-sm font-semibold text-texte">Horaires d&apos;ouverture</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 p-4 bg-surface-alt rounded-2xl border border-bordure">
                   {Object.entries(schedule).map(([day, time]) => (
                     <div key={day} className="flex items-center justify-between gap-4">
-                      <span className="text-xs font-medium text-slate-600 dark:text-slate-400 w-20">{day}</span>
+                      <span className="text-xs font-medium text-texte-discret w-20">{day}</span>
                       <input 
                         type="text" 
                         value={time} 
                         onChange={e => setSchedule(prev => ({ ...prev, [day]: e.target.value }))}
-                        className="flex-1 px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white focus:outline-none focus:border-primary-500/50"
+                        className="flex-1 px-3 py-1.5 bg-surface border border-bordure rounded-lg text-xs text-texte focus:outline-none focus:border-action"
                         placeholder="08:00-18:00 ou Fermé"
                       />
                     </div>
@@ -318,7 +317,7 @@ export function StructureModal({ mode, structure, onClose, onSuccess }: Structur
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Statut d&apos;ouverture</label>
+                  <label className="block text-[10px] font-black uppercase tracking-widest text-texte-discret ml-1">Statut d&apos;ouverture</label>
                   <div className="relative">
                     <select 
                       value={form.estOuvertManuel === null || form.estOuvertManuel === undefined ? "auto" : form.estOuvertManuel ? "open" : "closed"} 
@@ -326,27 +325,27 @@ export function StructureModal({ mode, structure, onClose, onSuccess }: Structur
                         const val = e.target.value;
                         setForm(p => ({ ...p, estOuvertManuel: val === "auto" ? null : val === "open" }));
                       }}
-                      className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-900 dark:text-white appearance-none pr-10 cursor-pointer"
+                      className="w-full px-4 py-2.5 bg-surface-alt border border-bordure rounded-xl text-xs font-semibold text-texte appearance-none pr-10 cursor-pointer"
                     >
                       <option value="auto">Automatique (Horaires)</option>
                       <option value="open">Forcer : Toujours Ouvert</option>
                       <option value="closed">Forcer : Toujours Fermé</option>
                     </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret pointer-events-none" />
                   </div>
                 </div>
                 
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] font-black uppercase tracking-widest text-slate-500 ml-1">Service de Garde</label>
-                  <div className="flex items-center gap-3 p-2.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700">
+                  <label className="block text-[10px] font-black uppercase tracking-widest text-texte-discret ml-1">Service de Garde</label>
+                  <div className="flex items-center gap-3 p-2.5 bg-surface-alt rounded-xl border border-bordure">
                     <input 
                       type="checkbox" 
                       id="estDeGarde" 
                       checked={form.estDeGarde} 
                       onChange={e => setForm(p => ({ ...p, estDeGarde: e.target.checked }))} 
-                      className="w-5 h-5 rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-emergency-500 focus:ring-emergency-500" 
+                      className="w-5 h-5 rounded border-bordure bg-surface text-danger focus:ring-danger" 
                     />
-                    <label htmlFor="estDeGarde" className="text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer select-none flex-1">
+                    <label htmlFor="estDeGarde" className="text-xs font-bold text-texte-discret cursor-pointer select-none flex-1">
                       En service de garde
                     </label>
                   </div>
@@ -356,25 +355,24 @@ export function StructureModal({ mode, structure, onClose, onSuccess }: Structur
           )}
 
           {mode === "create" && (
-            <div className="flex items-start gap-2 p-3 rounded-xl bg-primary-500/5 border border-primary-500/10 text-xs text-slate-500">
-              <Mail className="w-4 h-4 text-primary-400 flex-shrink-0 mt-0.5" />
-              <span>Un email avec un lien d&apos;invitation (valable 72h) sera envoyé à <strong className="text-slate-500 dark:text-slate-400">{form.email || "l'adresse indiquée"}</strong>.</span>
+            <div className="flex items-start gap-2 p-3 rounded-xl bg-action-soft border border-action text-xs text-texte-discret">
+              <Mail className="w-4 h-4 text-texte-action flex-shrink-0 mt-0.5" />
+              <span>Un email avec un lien d&apos;invitation (valable 72h) sera envoyé à <strong className="text-texte-discret">{form.email || "l'adresse indiquée"}</strong>.</span>
             </div>
           )}
 
-          <div className="flex gap-3 pt-3 mt-2 border-t border-slate-100 dark:border-slate-800 flex-shrink-0">
+          <div className="flex gap-3 pt-3 mt-2 border-t border-bordure flex-shrink-0">
             {mode === "view" ? (
-              <button type="button" onClick={onClose} className="w-full px-4 py-3 rounded-xl text-sm font-semibold text-white bg-slate-900 dark:bg-slate-800 hover:opacity-90 transition-all">
+              <button type="button" onClick={onClose} className="w-full px-4 py-3 rounded-xl text-sm font-semibold text-texte bg-surface-alt border border-bordure hover:bg-bordure transition-all">
                 Fermer
               </button>
             ) : (
               <>
-                <button type="button" onClick={onClose} className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+                <button type="button" onClick={onClose} className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-texte-discret border border-bordure hover:bg-surface-alt transition-all">
                   Annuler
                 </button>
-                <button type="submit" disabled={saving} className="flex-[2] group relative flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white overflow-hidden disabled:opacity-60">
-                  <span className="absolute inset-0 bg-gradient-to-r from-primary-600 to-cyan-500" />
-                  <span className="absolute inset-0 bg-gradient-to-r from-primary-500 to-secondary-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <button type="submit" disabled={saving} className="flex-[2] group relative flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-on-action overflow-hidden disabled:opacity-60">
+                  <span className="absolute inset-0 bg-action group-hover:bg-action-hover transition-colors" />
                   <span className="relative flex items-center gap-2">
                     {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : (mode === "create" ? <Send className="w-4 h-4" /> : <Save className="w-4 h-4" />)}
                     {saving ? "Chargement..." : (mode === "create" ? "Créer et inviter" : "Sauvegarder")}

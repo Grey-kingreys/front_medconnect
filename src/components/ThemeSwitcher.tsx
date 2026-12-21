@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
-import { Sun, Moon, Monitor, ChevronDown } from "lucide-react";
+import { Sun, Moon, Monitor } from "lucide-react";
 
 export function ThemeSwitcher({ up = false }: { up?: boolean }) {
   const [mounted, setMounted] = useState(false);
@@ -43,7 +43,7 @@ export function ThemeSwitcher({ up = false }: { up?: boolean }) {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center justify-center w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        className="flex items-center justify-center w-9 h-9 rounded-xl text-texte-discret hover:text-texte hover:bg-surface-alt transition-colors"
         aria-label="Changer le thème"
       >
         <CurrentIcon className="w-4 h-4" />
@@ -51,7 +51,7 @@ export function ThemeSwitcher({ up = false }: { up?: boolean }) {
 
       {isOpen && (
         <div 
-          className={`absolute right-0 w-36 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800/50 rounded-xl shadow-lg overflow-hidden z-50 animate-slide-up ${
+          className={`absolute right-0 w-36 bg-surface border border-bordure rounded-xl shadow-sm overflow-hidden z-50 animate-slide-up ${
             up ? "bottom-full mb-2" : "top-full mt-2"
           }`}
         >
@@ -67,8 +67,8 @@ export function ThemeSwitcher({ up = false }: { up?: boolean }) {
                   }}
                   className={`w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors ${
                     theme === t.value
-                      ? "text-primary-500 bg-primary-50 dark:bg-primary-500/10"
-                      : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                      ? "text-texte-action bg-action-soft"
+                      : "text-texte-discret hover:bg-surface-alt"
                   }`}
                 >
                   <Icon className="w-4 h-4" />

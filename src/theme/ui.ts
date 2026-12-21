@@ -2,7 +2,7 @@
  * Source unique des classes d'interface de MedConnecte.
  * Chaque chaîne est construite uniquement avec les jetons de src/theme/theme.css
  * (text-mc-*, rounded-mc-*, shadow-mc, h-mc-*, p-mc-carte, w-mc-menu...) et les
- * jetons de rôle de la charte (action, texte-discret, danger, attention, succes...) et les gris slate restants.
+ * jetons de rôle de la charte (action, texte-discret, danger, attention, succes...) .
  * Pour changer une taille ou une couleur partout, on modifie ici ou dans theme.css.
  */
 
@@ -11,7 +11,7 @@ const focus =
 
 const boutonBase = `inline-flex items-center justify-center gap-2 h-mc-controle px-4 rounded-mc-moyen text-mc-normal font-medium whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${focus}`;
 
-const champBase = `w-full h-mc-controle px-3 rounded-mc-moyen border border-slate-300 bg-white text-mc-normal text-slate-900 placeholder:text-slate-400 transition-colors dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 focus:border-action ${focus} disabled:opacity-50 disabled:cursor-not-allowed`;
+const champBase = `w-full h-mc-controle px-3 rounded-mc-moyen border border-bordure bg-surface text-mc-normal text-texte placeholder:text-texte-discret transition-colors focus:border-action ${focus} disabled:opacity-50 disabled:cursor-not-allowed`;
 
 const badgeBase =
   "inline-flex items-center gap-1 rounded-mc-petit px-2 py-0.5 text-mc-legende font-medium";
@@ -23,22 +23,22 @@ export const ui = {
   // Échelle de texte
   texte: {
     legende: "text-mc-legende text-texte-discret",
-    petit: "text-mc-petit text-slate-600 dark:text-slate-300",
-    normal: "text-mc-normal text-slate-900 dark:text-slate-100",
-    section: "text-mc-section font-semibold font-heading text-slate-900 dark:text-slate-100",
-    page: "text-mc-page font-semibold font-heading text-slate-900 dark:text-slate-100",
-    chiffre: "text-mc-chiffre font-semibold tabular-nums text-slate-900 dark:text-slate-100",
+    petit: "text-mc-petit text-texte-discret",
+    normal: "text-mc-normal text-texte",
+    section: "text-mc-section font-semibold font-heading text-texte",
+    page: "text-mc-page font-semibold font-heading text-texte",
+    chiffre: "text-mc-chiffre font-semibold tabular-nums text-texte",
   },
-  titrePage: "text-mc-page font-semibold font-heading text-slate-900 dark:text-slate-100",
+  titrePage: "text-mc-page font-semibold font-heading text-texte",
 
   // Cartes
   carte:
-    "rounded-mc-grand border border-slate-200 bg-white p-mc-carte shadow-mc dark:border-slate-800 dark:bg-slate-900",
+    "rounded-mc-grand border border-bordure bg-surface p-mc-carte shadow-mc",
   carteChiffre: {
     conteneur:
-      "flex items-center gap-3 rounded-mc-grand border border-slate-200 bg-white p-mc-carte shadow-mc dark:border-slate-800 dark:bg-slate-900",
+      "flex items-center gap-3 rounded-mc-grand border border-bordure bg-surface p-mc-carte shadow-mc",
     titre: "text-mc-petit text-texte-discret",
-    valeur: "text-mc-chiffre font-semibold tabular-nums text-slate-900 dark:text-slate-100",
+    valeur: "text-mc-chiffre font-semibold tabular-nums text-texte",
     icone:
       "flex h-10 w-10 shrink-0 items-center justify-center rounded-mc-moyen bg-action-soft text-texte-action",
   },
@@ -54,16 +54,16 @@ export const ui = {
     conteneurAccent:
       "flex items-center gap-3 rounded-mc-grand bg-action p-mc-carte text-on-action shadow-mc",
     iconeAccent:
-      "flex h-10 w-10 shrink-0 items-center justify-center rounded-mc-moyen bg-white/20 text-white",
-    titreAccent: "text-mc-petit text-white/80",
-    valeurAccent: "text-mc-chiffre font-semibold tabular-nums text-white",
-    noteAccent: "text-mc-legende text-white/90",
+      "flex h-10 w-10 shrink-0 items-center justify-center rounded-mc-moyen bg-action-hover text-on-action",
+    titreAccent: "text-mc-petit text-on-action",
+    valeurAccent: "text-mc-chiffre font-semibold tabular-nums text-on-action",
+    noteAccent: "text-mc-legende text-on-action",
   },
 
   // Filtres en segments (boutons à état)
   filtre: {
     groupe:
-      "inline-flex flex-wrap items-center gap-1 rounded-mc-moyen border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900",
+      "inline-flex flex-wrap items-center gap-1 rounded-mc-moyen border border-bordure bg-surface p-1",
     base: "h-mc-controle-petit rounded-mc-petit px-3 text-mc-petit font-medium whitespace-nowrap transition-colors",
     inactif: "text-texte-discret hover:text-texte-action",
     actif: "bg-surface-alt text-texte-action",
@@ -73,9 +73,9 @@ export const ui = {
 
   // Fenêtres de dialogue
   dialogue: {
-    fond: "absolute inset-0 bg-slate-950/50",
+    fond: "absolute inset-0 bg-texte/50",
     panneau:
-      "relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-mc-grand border border-slate-200 bg-white p-mc-carte shadow-mc animate-slide-up dark:border-slate-800 dark:bg-slate-900",
+      "relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-mc-grand border border-bordure bg-surface p-mc-carte shadow-mc animate-slide-up",
     iconeAttention:
       "flex h-10 w-10 shrink-0 items-center justify-center rounded-mc-moyen bg-attention-soft text-attention-texte",
     // Icône de confirmation de suppression (grande)
@@ -83,41 +83,41 @@ export const ui = {
       "flex h-14 w-14 shrink-0 items-center justify-center rounded-mc-moyen bg-danger-soft text-danger",
     // Panneau étroit (max-w-sm) pour les confirmations courtes
     panneauEtroit:
-      "relative max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-mc-grand border border-slate-200 bg-white p-mc-carte shadow-mc animate-slide-up dark:border-slate-800 dark:bg-slate-900",
+      "relative max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-mc-grand border border-bordure bg-surface p-mc-carte shadow-mc animate-slide-up",
     erreurChamp: "text-mc-normal text-danger",
     // Panneaux sans marge interne (en-tête et corps gérés par la fenêtre) : large (max-w-xl) et très large (max-w-3xl, colonne)
     panneauLarge:
-      "relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-mc-grand border border-slate-200 bg-white shadow-mc animate-scale-in dark:border-slate-800 dark:bg-slate-900",
+      "relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-mc-grand border border-bordure bg-surface shadow-mc animate-scale-in",
     panneauTresLarge:
-      "relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-mc-grand border border-slate-200 bg-white shadow-mc animate-scale-in outline-none dark:border-slate-800 dark:bg-slate-900",
+      "relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-mc-grand border border-bordure bg-surface shadow-mc animate-scale-in outline-none",
   },
 
   // Tableaux
   tableau: "w-full border-collapse text-left text-mc-normal",
-  enteteTableau: "border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/50",
+  enteteTableau: "border-b border-bordure bg-surface-alt",
   celluleEntete:
     "px-3 py-2 text-mc-legende font-semibold uppercase tracking-wide text-texte-discret",
   // En-tête serré pour les tableaux de saisie denses (réception d'une facture papier)
   celluleEnteteSerree:
     "px-1 py-2 text-[11px] font-semibold uppercase leading-tight text-texte-discret",
   ligneTableau:
-    "h-mc-ligne border-b border-slate-100 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/40",
-  cellule: "px-3 text-mc-normal text-slate-900 dark:text-slate-100",
+    "h-mc-ligne border-b border-bordure hover:bg-surface-alt",
+  cellule: "px-3 text-mc-normal text-texte",
   // Colonne d'actions collée à droite quand le tableau défile (fond opaque, qui suit le survol de la ligne)
   enteteActions:
-    "sticky right-0 border-l border-slate-200 bg-slate-50 shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.08)] dark:border-slate-800 dark:bg-slate-800",
+    "sticky right-0 border-l border-bordure bg-surface-alt",
   celluleActions:
-    "sticky right-0 border-l border-slate-200 bg-white px-2 shadow-[-4px_0_6px_-4px_rgba(0,0,0,0.08)] group-hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:group-hover:bg-slate-800",
+    "sticky right-0 border-l border-bordure bg-surface px-2 group-hover:bg-surface-alt",
 
   // Boutons
   bouton: {
     primaire: `${boutonBase} bg-action text-on-action hover:bg-action-hover`,
-    secondaire: `${boutonBase} border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800`,
+    secondaire: `${boutonBase} border border-bordure bg-surface text-texte hover:bg-surface-alt`,
     danger: `${boutonBase} bg-danger-fond text-on-action hover:bg-danger-fond-hover`,
     // Bouton sans bordure ni fond (annuler, pagination)
-    discret: `${boutonBase} text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800`,
-    icone: `inline-flex h-mc-controle w-mc-controle items-center justify-center rounded-mc-moyen text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-800 ${focus}`,
-    iconePetit: `inline-flex h-mc-controle-petit w-mc-controle-petit shrink-0 items-center justify-center rounded-mc-moyen text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-800 ${focus}`,
+    discret: `${boutonBase} text-texte hover:bg-surface-alt`,
+    icone: `inline-flex h-mc-controle w-mc-controle items-center justify-center rounded-mc-moyen text-texte-discret transition-colors hover:bg-surface-alt disabled:opacity-50 ${focus}`,
+    iconePetit: `inline-flex h-mc-controle-petit w-mc-controle-petit shrink-0 items-center justify-center rounded-mc-moyen text-texte-discret transition-colors hover:bg-surface-alt disabled:opacity-50 ${focus}`,
     petit: `inline-flex items-center justify-center gap-1.5 h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-medium whitespace-nowrap bg-action text-on-action transition-colors hover:bg-action-hover disabled:opacity-50 disabled:cursor-not-allowed ${focus}`,
   },
 
@@ -126,8 +126,8 @@ export const ui = {
   select: `${champBase} pr-8`,
   // Zone de texte : même aspect que champ, hauteur minimale au lieu d'une hauteur fixe
   zoneTexte:
-    "w-full min-h-[var(--spacing-mc-controle)] px-3 py-2 resize-y rounded-mc-moyen border border-slate-300 bg-white text-mc-normal text-slate-900 placeholder:text-slate-400 transition-colors dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 focus:border-action focus:outline-none focus-visible:ring-2 focus-visible:ring-action/40 focus-visible:ring-offset-0 disabled:opacity-50 disabled:cursor-not-allowed",
-  label: "mb-1 block text-mc-petit font-medium text-slate-700 dark:text-slate-300",
+    "w-full min-h-[var(--spacing-mc-controle)] px-3 py-2 resize-y rounded-mc-moyen border border-bordure bg-surface text-mc-normal text-texte placeholder:text-texte-discret transition-colors focus:border-action focus:outline-none focus-visible:ring-2 focus-visible:ring-action/40 focus-visible:ring-offset-0 disabled:opacity-50 disabled:cursor-not-allowed",
+  label: "mb-1 block text-mc-petit font-medium text-texte",
 
   // Pastilles d'état
   badge: {

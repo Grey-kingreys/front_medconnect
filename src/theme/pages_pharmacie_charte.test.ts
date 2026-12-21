@@ -24,10 +24,31 @@ const PERIMETRE = [
   "components/dashboard",
   "app/dashboard/structure",
   "app/dashboard/membres",
+  "theme/ui.ts",
+  "app/dashboard/profil",
+  "components/NotificationBell.tsx",
+  "components/Toast.tsx",
+  "components/ThemeSwitcher.tsx",
+  "components/InstallAppButton.tsx",
+  "components/PWAInstallButton.tsx",
+  "components/PageNonDisponible.tsx",
+  "components/FileUpload.tsx",
+  "app/dashboard/chat",
+  "app/dashboard/ordonnances",
+  "app/dashboard/catalogue",
+  "components/OrdonnanceMedicamentsInput.tsx",
+  "components/QrScanner.tsx",
+  "components/modals/DeleteConfirmModal.tsx",
+  "components/modals/ImportStockModal.tsx",
+  "components/modals/MapModal.tsx",
+  "components/modals/MemberDeleteModal.tsx",
+  "components/modals/StockModal.tsx",
+  "components/modals/StructureModal.tsx",
+  "components/modals/UserModal.tsx",
 ];
 
 const INTERDITS: [string, RegExp][] = [
-  ["dégradé", /gradient|\b(?:dark:)?(?:from|via|to)-(?:[a-z]+-\d+|white|black|transparent)/],
+  ["dégradé", /gradient|(?<![\w-])(?:dark:)?(?:from|via|to)-(?:[a-z]+-\d+|white|black|transparent)/],
   ["flou d'arrière-plan", /backdrop-blur/],
   ["fond translucide", /bg-(white|black|slate-\d+)\/\d+|dark:bg-\[#/],
   ["couleur hexadécimale", /#[0-9a-fA-F]{3,8}\b/],
@@ -49,7 +70,7 @@ const sources = PERIMETRE.flatMap((d) => (/\.tsx?$/.test(d) ? [join(racine, d)] 
   .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
   .map((f) => ({ f: f.slice(racine.length + 1), texte: readFileSync(f, "utf8") }));
 
-describe("pages pharmacie (C3a, C3b et C3c) selon la charte", () => {
+describe("pages pharmacie (C3a à C3d-2) selon la charte", () => {
   it("le périmètre contient des fichiers", () => expect(sources.length).toBeGreaterThan(10));
 
   for (const [nom, motif] of INTERDITS) {

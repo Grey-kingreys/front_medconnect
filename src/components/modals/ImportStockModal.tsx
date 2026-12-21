@@ -43,7 +43,7 @@ const renduEvolutionStock = (l: LigneImportStock) => {
     <span className="whitespace-nowrap">
       {avant} <span aria-hidden="true">→</span> <span className="sr-only">devient</span> {Math.max(l.quantiteApres, 0)}
       {aRegulariser > 0 && (
-        <span className="block text-mc-legende text-amber-700 dark:text-amber-300">
+        <span className="block text-mc-legende text-attention-texte">
           {aRegulariser} à régulariser avant cette livraison
         </span>
       )}
@@ -142,7 +142,7 @@ function ChoixModeImport<M extends string>({
   const groupeId = useId();
   return (
     <fieldset className="space-y-2" disabled={desactive}>
-      <legend className="block text-mc-legende font-semibold uppercase tracking-widest text-slate-600 dark:text-slate-400 ml-1 mb-2">
+      <legend className="block text-mc-legende font-semibold uppercase tracking-widest text-texte-discret ml-1 mb-2">
         Que contient votre fichier ?
       </legend>
       {options.map((option) => {
@@ -153,7 +153,7 @@ function ChoixModeImport<M extends string>({
           <label
             key={option.valeur}
             className={`flex items-start gap-3 p-4 rounded-mc-grand border-2 transition-colors ${
-              choisi ? "border-primary-600 dark:border-primary-400" : "border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600"
+              choisi ? "border-action" : "border-bordure hover:border-bordure"
             } ${desactive ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
           >
             <input
@@ -164,11 +164,11 @@ function ChoixModeImport<M extends string>({
               onChange={() => onChange(option.valeur)}
               aria-labelledby={libelleId}
               aria-describedby={explicationId}
-              className="mt-0.5 w-4 h-4 shrink-0 accent-primary-600"
+              className="mt-0.5 w-4 h-4 shrink-0 accent-action"
             />
             <span>
-              <span id={libelleId} className="block text-mc-normal font-semibold text-slate-900 dark:text-white">{option.libelle}</span>
-              <span id={explicationId} className="block text-mc-normal text-slate-700 dark:text-slate-300">{option.explication}</span>
+              <span id={libelleId} className="block text-mc-normal font-semibold text-texte">{option.libelle}</span>
+              <span id={explicationId} className="block text-mc-normal text-texte">{option.explication}</span>
             </span>
           </label>
         );
@@ -341,7 +341,7 @@ export function ImportExcelModal<L extends LigneImportBase, M extends string = s
     : [];
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-fade-in">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-texte/50 animate-fade-in">
       <div
         ref={dialogueRef}
         role="dialog"
@@ -357,16 +357,16 @@ export function ImportExcelModal<L extends LigneImportBase, M extends string = s
         className={ui.dialogue.panneauTresLarge}
       >
         {/* En-tête */}
-        <div className="p-6 sm:p-8 border-b border-slate-100 dark:border-slate-800/50 flex items-center justify-between shrink-0">
+        <div className="p-6 sm:p-8 border-b border-bordure flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-mc-grand flex items-center justify-center bg-primary-500/10 text-primary-600 dark:text-primary-400">
+            <div className="w-12 h-12 rounded-mc-grand flex items-center justify-center bg-action-soft text-texte-action">
               <FileSpreadsheet className="w-6 h-6" />
             </div>
             <div>
-              <h2 id={titreId} className="text-mc-section font-semibold text-slate-900 dark:text-white">
+              <h2 id={titreId} className="text-mc-section font-semibold text-texte">
                 {config.titre}
               </h2>
-              <p className="text-mc-legende text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-widest">
+              <p className="text-mc-legende text-texte-discret font-semibold uppercase tracking-widest">
                 {etape === "preparer" ? (config.horsLigne ? "Étape 1 sur 2 : préparer le fichier" : "Étape 1 sur 3 : préparer le fichier") : etape === "verifier" ? "Étape 2 sur 3 : vérifier" : config.horsLigne ? "Étape 2 sur 2 : terminé" : "Étape 3 sur 3 : terminé"}
               </p>
             </div>
@@ -376,15 +376,15 @@ export function ImportExcelModal<L extends LigneImportBase, M extends string = s
             onClick={fermer}
             disabled={!!chargement}
             aria-label="Fermer"
-            className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors disabled:opacity-50"
+            className="p-2 hover:bg-surface-alt rounded-full transition-colors disabled:opacity-50"
           >
-            <X className="w-6 h-6 text-slate-500" />
+            <X className="w-6 h-6 text-texte-discret" />
           </button>
         </div>
 
         <div className="p-6 sm:p-8 overflow-y-auto space-y-6">
           {erreur && (
-            <p role="alert" className="text-mc-normal font-semibold text-emergency-600 dark:text-emergency-500">
+            <p role="alert" className="text-mc-normal font-semibold text-danger">
               {erreur}
             </p>
           )}
@@ -393,18 +393,18 @@ export function ImportExcelModal<L extends LigneImportBase, M extends string = s
           {etape === "preparer" && (
             <>
               {modeUnique && (
-                <p className="text-mc-normal text-slate-700 dark:text-slate-300">
-                  Cet import sert à : <strong className="text-slate-900 dark:text-white">« {modeUnique.libelle} »</strong>. {modeUnique.explication}
+                <p className="text-mc-normal text-texte">
+                  Cet import sert à : <strong className="text-texte">« {modeUnique.libelle} »</strong>. {modeUnique.explication}
                 </p>
               )}
-              <ol className="space-y-2 text-mc-normal text-slate-700 dark:text-slate-300 list-decimal list-inside">
+              <ol className="space-y-2 text-mc-normal text-texte list-decimal list-inside">
                 {config.consignes.map((consigne, i) => (
                   <li key={i}>{consigne}</li>
                 ))}
               </ol>
 
               {config.horsLigne ? (
-                <p role="status" className="px-3 py-2 rounded-mc-moyen border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-mc-normal text-amber-900 dark:text-amber-200">
+                <p role="status" className="px-3 py-2 rounded-mc-moyen border border-attention bg-attention-soft text-mc-normal text-attention-texte">
                   Vous êtes hors ligne : le fichier sera importé automatiquement au retour du réseau, sans aperçu. Vous verrez le résultat dans les anomalies et ici.
                 </p>
               ) : (
@@ -412,7 +412,7 @@ export function ImportExcelModal<L extends LigneImportBase, M extends string = s
                   type="button"
                   onClick={telechargerModele}
                   disabled={!!chargement}
-                  className="inline-flex items-center gap-2 text-mc-normal font-semibold text-primary-600 dark:text-primary-400 hover:underline disabled:opacity-50"
+                  className="inline-flex items-center gap-2 text-mc-normal font-semibold text-texte-action hover:underline disabled:opacity-50"
                 >
                   {chargement === "modele" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                   Télécharger le modèle Excel
@@ -428,7 +428,7 @@ export function ImportExcelModal<L extends LigneImportBase, M extends string = s
                   type="file"
                   accept=".xlsx"
                   onChange={(e) => choisirFichier(e.target.files?.[0] ?? null)}
-                  className="block w-full text-mc-normal text-slate-700 dark:text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-mc-moyen file:border-0 file:bg-slate-100 dark:file:bg-slate-800 file:text-mc-normal file:font-semibold file:text-slate-900 dark:file:text-white"
+                  className="block w-full text-mc-normal text-texte file:mr-4 file:py-2 file:px-4 file:rounded-mc-moyen file:border-0 file:bg-surface-alt file:text-mc-normal file:font-semibold file:text-texte"
                 />
               </div>
 
@@ -462,14 +462,14 @@ export function ImportExcelModal<L extends LigneImportBase, M extends string = s
                 <>
                   <ChoixModeImport options={config.modes} valeur={mode} onChange={changerMode} desactive={!!chargement} />
                   {chargement === "apercu" && (
-                    <p role="status" className="inline-flex items-center gap-2 text-mc-normal text-slate-700 dark:text-slate-300">
+                    <p role="status" className="inline-flex items-center gap-2 text-mc-normal text-texte">
                       <Loader2 className="w-4 h-4 animate-spin" /> Nouvelle vérification du fichier avec ce choix...
                     </p>
                   )}
                 </>
               )}
 
-              <p className="text-mc-section font-semibold text-slate-900 dark:text-white" aria-live="polite">
+              <p className="text-mc-section font-semibold text-texte" aria-live="polite">
                 {textes.prets(rapport.acceptees)}
                 {rapport.rejetees > 0 && `, ${textes.rejetees(rapport.rejetees)}`}
               </p>
@@ -478,7 +478,7 @@ export function ImportExcelModal<L extends LigneImportBase, M extends string = s
 
               {rapport.acceptees === 0 ? (
                 <div className="space-y-3">
-                  <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+                  <p className="text-mc-normal text-texte">
                     Aucune ligne ne peut être importée. Corrigez le fichier puis choisissez-le à nouveau.
                   </p>
                   <button
@@ -493,7 +493,7 @@ export function ImportExcelModal<L extends LigneImportBase, M extends string = s
               ) : null}
 
               {rapport.rejetees > 0 && (
-                <label className="flex items-center gap-2 text-mc-normal text-slate-700 dark:text-slate-300">
+                <label className="flex items-center gap-2 text-mc-normal text-texte">
                   <input
                     type="checkbox"
                     checked={seulementACorriger}
@@ -507,8 +507,8 @@ export function ImportExcelModal<L extends LigneImportBase, M extends string = s
               {(() => {
                 const optionChoisie = config.modes?.find((o) => o.valeur === mode);
                 return optionChoisie ? (
-                  <p className="text-mc-normal text-slate-700 dark:text-slate-300">
-                    Mode choisi : <strong className="text-slate-900 dark:text-white">« {optionChoisie.libelle} »</strong>. {optionChoisie.explication}
+                  <p className="text-mc-normal text-texte">
+                    Mode choisi : <strong className="text-texte">« {optionChoisie.libelle} »</strong>. {optionChoisie.explication}
                   </p>
                 ) : null;
               })()}
@@ -516,7 +516,7 @@ export function ImportExcelModal<L extends LigneImportBase, M extends string = s
               <div className="overflow-x-auto">
                 <table className="w-full text-mc-normal">
                   <thead>
-                    <tr className="text-left text-mc-legende font-semibold uppercase tracking-widest text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                    <tr className="text-left text-mc-legende font-semibold uppercase tracking-widest text-texte-discret border-b border-bordure">
                       <th className="py-2 pr-3">Ligne</th>
                       <th className="py-2 pr-3">Nom saisi</th>
                       {colonnes.map((c, i) => (
@@ -530,19 +530,19 @@ export function ImportExcelModal<L extends LigneImportBase, M extends string = s
                     {lignesAffichees.map((l) => (
                       <tr
                         key={l.ligne}
-                        className={`border-b border-slate-100 dark:border-slate-800/60 align-top ${l.statut === "rejetee" ? "border-l-4 border-l-emergency-600" : ""}`}
+                        className={`border-b border-bordure align-top ${l.statut === "rejetee" ? "border-l-4 border-danger" : ""}`}
                       >
-                        <td className="py-2 pl-2 pr-3 text-slate-600 dark:text-slate-400">{l.ligne}</td>
-                        <td className="py-2 pr-3 text-slate-900 dark:text-white">{l.nom || "-"}</td>
+                        <td className="py-2 pl-2 pr-3 text-texte-discret">{l.ligne}</td>
+                        <td className="py-2 pr-3 text-texte">{l.nom || "-"}</td>
                         {l.statut === "rejetee" ? (
-                          <td colSpan={colonnes.length} className="py-2 font-semibold text-emergency-600 dark:text-emergency-500">
+                          <td colSpan={colonnes.length} className="py-2 font-semibold text-danger">
                             {l.raison}
                           </td>
                         ) : (
                           colonnes.map((c, i) => (
                             <td
                               key={c.titre}
-                              className={`${i === colonnes.length - 1 ? "py-2" : "py-2 pr-3"} ${c.secondaire ? "text-slate-700 dark:text-slate-300" : "text-slate-900 dark:text-white"}`}
+                              className={`${i === colonnes.length - 1 ? "py-2" : "py-2 pr-3"} ${c.secondaire ? "text-texte" : "text-texte"}`}
                             >
                               {c.rendu(l)}
                             </td>
@@ -558,7 +558,7 @@ export function ImportExcelModal<L extends LigneImportBase, M extends string = s
                 <div className="space-y-3">
                   {confirmation ? (
                     <div className="space-y-3">
-                      <p className="text-mc-normal font-semibold text-slate-900 dark:text-white">
+                      <p className="text-mc-normal font-semibold text-texte">
                         {textes.confirmation(rapport.acceptees, modeApercu)}
                       </p>
                       <div className="flex flex-col sm:flex-row gap-3">
@@ -609,9 +609,9 @@ export function ImportExcelModal<L extends LigneImportBase, M extends string = s
           {/* Étape 3 : terminé */}
           {etape === "termine" && miseDeCote && (
             <div className="flex flex-col items-center text-center gap-4 py-6" aria-live="polite">
-              <CheckCircle2 className="w-14 h-14 text-secondary-600 dark:text-secondary-400" />
-              <p className="text-mc-section font-semibold text-slate-900 dark:text-white">Fichier mis de côté</p>
-              <p className="text-mc-normal text-slate-700 dark:text-slate-300">{miseDeCote}</p>
+              <CheckCircle2 className="w-14 h-14 text-texte-action" />
+              <p className="text-mc-section font-semibold text-texte">Fichier mis de côté</p>
+              <p className="text-mc-normal text-texte">{miseDeCote}</p>
               <button type="button" onClick={fermer} className={ui.bouton.primaire}>
                 Fermer
               </button>
@@ -619,12 +619,12 @@ export function ImportExcelModal<L extends LigneImportBase, M extends string = s
           )}
           {etape === "termine" && rapport && !miseDeCote && (
             <div className="flex flex-col items-center text-center gap-4 py-6" aria-live="polite">
-              <CheckCircle2 className="w-14 h-14 text-secondary-600 dark:text-secondary-400" />
-              <p className="text-mc-section font-semibold text-slate-900 dark:text-white">
+              <CheckCircle2 className="w-14 h-14 text-texte-action" />
+              <p className="text-mc-section font-semibold text-texte">
                 {textes.termine(rapport.importees ?? rapport.acceptees)}
               </p>
               {rapport.rejetees > 0 && (
-                <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+                <p className="text-mc-normal text-texte">
                   {textes.termineRejetees(rapport.rejetees)}
                 </p>
               )}
@@ -715,15 +715,15 @@ export function configImportStock(
       const { receptionId, inventaireId } = rapport as RapportImportStock;
       return (
         <>
-          {message && <p className="text-mc-normal text-slate-700 dark:text-slate-300">{message}</p>}
+          {message && <p className="text-mc-normal text-texte">{message}</p>}
           {receptionId && (
-            <Link href={`/dashboard/receptions/${receptionId}`} className="text-mc-normal font-semibold text-primary-600 dark:text-primary-400 hover:underline">
+            <Link href={`/dashboard/receptions/${receptionId}`} className="text-mc-normal font-semibold text-texte-action hover:underline">
               Voir la réception
             </Link>
           )}
           {inventaireId && (
             <>
-              <p className="text-mc-normal text-slate-700 dark:text-slate-300">Les écarts au-delà de la tolérance sont signalés au titulaire.</p>
+              <p className="text-mc-normal text-texte">Les écarts au-delà de la tolérance sont signalés au titulaire.</p>
               <EcartsInventaire lignes={rapport.lignes} />
             </>
           )}
@@ -747,7 +747,7 @@ function EcartsInventaire({ lignes }: { lignes: LigneImportStock[] }) {
     <div className="w-full overflow-x-auto text-left">
       <table className="w-full text-mc-normal">
         <thead>
-          <tr className="text-left text-mc-legende font-semibold uppercase tracking-widest text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+          <tr className="text-left text-mc-legende font-semibold uppercase tracking-widest text-texte-discret border-b border-bordure">
             <th className="py-2 pr-3">Médicament</th>
             <th className="py-2 pr-3">Lot</th>
             <th className="py-2 pr-3">Attendu (en unités)</th>
@@ -757,22 +757,22 @@ function EcartsInventaire({ lignes }: { lignes: LigneImportStock[] }) {
         </thead>
         <tbody>
           {acceptees.map((l) => (
-            <tr key={l.ligne} className="border-b border-slate-100 dark:border-slate-800/60 align-top">
-              <td className="py-2 pr-3 text-slate-900 dark:text-white">{l.medicamentNom ?? l.nom}</td>
-              <td className="py-2 pr-3 text-slate-700 dark:text-slate-300">
+            <tr key={l.ligne} className="border-b border-bordure align-top">
+              <td className="py-2 pr-3 text-texte">{l.medicamentNom ?? l.nom}</td>
+              <td className="py-2 pr-3 text-texte">
                 {libelleLot(l)}
                 {l.nouveauLot && <span className="block text-mc-legende">nouveau lot</span>}
               </td>
-              <td className="py-2 pr-3 text-slate-900 dark:text-white">
+              <td className="py-2 pr-3 text-texte">
                 {Math.max(l.quantiteTheorique ?? 0, 0)}
                 {(l.quantiteARegulariser ?? 0) > 0 && (
-                  <span className="block text-mc-legende text-amber-700 dark:text-amber-300">{l.quantiteARegulariser} à régulariser</span>
+                  <span className="block text-mc-legende text-attention-texte">{l.quantiteARegulariser} à régulariser</span>
                 )}
               </td>
-              <td className="py-2 pr-3 text-slate-900 dark:text-white">{l.quantiteComptee ?? l.quantite}</td>
-              <td className="py-2 text-slate-900 dark:text-white">
+              <td className="py-2 pr-3 text-texte">{l.quantiteComptee ?? l.quantite}</td>
+              <td className="py-2 text-texte">
                 {typeof l.ecart === "number" ? entierSigne(l.ecart) : "-"}
-                {l.sousTolerance && <span className="block text-mc-legende text-slate-700 dark:text-slate-300">dans la tolérance</span>}
+                {l.sousTolerance && <span className="block text-mc-legende text-texte">dans la tolérance</span>}
               </td>
             </tr>
           ))}
@@ -889,9 +889,9 @@ export function ImportCatalogueModal({ isOpen, onClose, onSuccess }: ImportCatal
 /** Colonnes comprises par le serveur : une colonne ignorée n'est pas importée, il faut le voir avant de valider. */
 function ColonnesComprises({ colonnes }: { colonnes: ColonnesLuesImport }) {
   return (
-    <div className="space-y-2 text-mc-normal text-slate-700 dark:text-slate-300">
+    <div className="space-y-2 text-mc-normal text-texte">
       <p>
-        <span className="font-semibold text-slate-900 dark:text-white">Colonnes lues : </span>
+        <span className="font-semibold text-texte">Colonnes lues : </span>
         {colonnes.reconnues.map((c, i) => (
           <span key={`${c.titre}-${i}`}>
             {i > 0 && ", "}
@@ -899,7 +899,7 @@ function ColonnesComprises({ colonnes }: { colonnes: ColonnesLuesImport }) {
               c.colonne
             ) : (
               <>
-                « {c.titre} » comme <strong className="text-slate-900 dark:text-white">{c.colonne}</strong>
+                « {c.titre} » comme <strong className="text-texte">{c.colonne}</strong>
               </>
             )}
           </span>
@@ -907,7 +907,7 @@ function ColonnesComprises({ colonnes }: { colonnes: ColonnesLuesImport }) {
         {colonnes.ligneTitres > 1 && ` (titres trouvés en ligne ${colonnes.ligneTitres})`}.
       </p>
       {colonnes.ignorees.length > 0 && (
-        <p className="px-3 py-2 rounded-mc-moyen border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200">
+        <p className="px-3 py-2 rounded-mc-moyen border border-attention bg-attention-soft text-attention-texte">
           {colonnes.ignorees.length === 1 ? "Colonne non importée : " : "Colonnes non importées : "}
           {colonnes.ignorees.map((t) => `« ${t} »`).join(", ")}. Si l&apos;une d&apos;elles doit l&apos;être, donnez-lui le titre utilisé dans le modèle, puis choisissez le fichier à nouveau.
         </p>

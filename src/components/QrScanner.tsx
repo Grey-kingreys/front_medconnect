@@ -89,32 +89,32 @@ export function QrScanner({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden animate-slide-up">
-        <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-slate-800/50">
-          <h3 className="font-semibold text-slate-900 dark:text-white">Scanner le QR du patient</h3>
-          <button onClick={onClose} className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50">
+      <div className="absolute inset-0 bg-texte/50" onClick={onClose} />
+      <div className="relative w-full max-w-sm bg-surface border border-bordure rounded-3xl overflow-hidden animate-slide-up">
+        <div className="flex items-center justify-between p-4 border-b border-bordure">
+          <h3 className="font-semibold text-texte">Scanner le QR du patient</h3>
+          <button onClick={onClose} className="p-2 rounded-lg text-texte-discret hover:text-texte hover:bg-surface-alt">
             <X className="w-5 h-5" />
           </button>
         </div>
         <div className="p-4">
           {error ? (
             <div className="flex flex-col items-center gap-3 py-8 text-center">
-              <CameraOff className="w-10 h-10 text-slate-400" />
-              <p className="text-sm text-slate-500">{error}</p>
+              <CameraOff className="w-10 h-10 text-texte-discret" />
+              <p className="text-sm text-texte-discret">{error}</p>
             </div>
           ) : (
             <>
-              <div className="relative aspect-square rounded-2xl overflow-hidden bg-slate-950">
+              <div className="relative aspect-square rounded-2xl overflow-hidden bg-surface-alt">
                 <video ref={videoRef} className="w-full h-full object-cover" muted playsInline />
-                <div className="absolute inset-8 border-2 border-white/70 rounded-2xl pointer-events-none" />
+                <div className="absolute inset-8 border-2 border-on-action rounded-2xl pointer-events-none" />
                 {starting && (
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <Loader2 className="w-8 h-8 animate-spin text-white" />
+                    <Loader2 className="w-8 h-8 animate-spin text-texte-action" />
                   </div>
                 )}
               </div>
-              <p className="text-xs text-slate-400 text-center mt-3">Placez le QR du patient dans le cadre.</p>
+              <p className="text-xs text-texte-discret text-center mt-3">Placez le QR du patient dans le cadre.</p>
             </>
           )}
         </div>
