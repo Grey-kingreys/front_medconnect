@@ -110,7 +110,7 @@ export const metadata: Metadata = {
     "mobile-web-app-capable": "yes",
     "apple-mobile-web-app-capable": "yes",
     "application-name": "MedConnecte",
-    "msapplication-TileColor": "#3b82f6",
+    "msapplication-TileColor": "#005DBA",
     "msapplication-config": "/browserconfig.xml",
     "twitter:domain": "medconnecte.com",
   },

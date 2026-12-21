@@ -13,9 +13,9 @@ export default function StructuredData() {
     url: baseUrl,
     logo: {
       "@type": "ImageObject",
-      url: `${baseUrl}/images/logo.png`,
-      width: 512,
-      height: 512,
+      url: `${baseUrl}/images/marque/mc_symbole.png`,
+      width: 633,
+      height: 659,
     },
     description:
       "Plateforme de santé numérique 360° en Guinée. Carnet de santé intelligent, diagnostic IA, pharmacie en ligne, urgences 24/7 et géolocalisation médicale.",

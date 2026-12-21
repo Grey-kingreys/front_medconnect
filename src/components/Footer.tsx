@@ -3,7 +3,7 @@ import {
   Phone,
   MapPin,
 } from "lucide-react";
-import Image from "next/image";
+import { LogoMarque } from "@/components/LogoMarque";
 import Link from "next/link";
 
 /* Custom SVG icons for social media (removed from lucide-react) */
@@ -82,19 +82,12 @@ export default function Footer() {
           {/* Brand */}
           <div className="col-span-2">
             <Link href="/" className="flex items-center gap-2.5 mb-4 group">
-              <Image
-                src="/images/logo.png"
-                alt="MedConnecte Logo"
-                width={40}
-                height={40}
-                className="rounded-xl shadow-lg shadow-primary-500/25 transition-transform duration-300 group-hover:scale-105"
-              />
+              <LogoMarque largeur={40} alt="" className="transition-transform duration-300 group-hover:scale-105" />
               <span
-                className="text-xl font-bold tracking-tight"
+                className="text-xl font-bold tracking-tight text-texte"
                 style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
               >
-                <span className="text-[var(--foreground)]">Med</span>
-                <span className="gradient-text">Connecte</span>
+                MedConnecte
               </span>
             </Link>
             <p className="text-sm text-[var(--muted)] leading-relaxed max-w-sm mb-6">

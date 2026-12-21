@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { LogoMarque } from "@/components/LogoMarque";
 import InstallAppButton from "./InstallAppButton";
 
 export default function CTASection() {
@@ -39,13 +39,7 @@ export default function CTASection() {
         <div className="inline-flex mb-8">
           <div className="relative">
             <div className="w-20 h-20 rounded-3xl bg-white flex items-center justify-center shadow-2xl shadow-primary-500/30 overflow-hidden">
-              <Image
-                src="/images/logo.png"
-                alt="MedConnecte Logo"
-                width={64}
-                height={64}
-                className="animate-pulse-glow"
-              />
+              <LogoMarque largeur={64} sur="clair" className="animate-pulse-glow" />
             </div>
             <div className="absolute inset-0 w-20 h-20 rounded-3xl bg-gradient-to-br from-primary-500 to-cyan-500 animate-pulse-ring opacity-30 -z-10" />
           </div>

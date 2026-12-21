@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { LogoMarque } from "@/components/LogoMarque";
 
 interface LoadingSpinnerProps {
   message?: string;
@@ -11,13 +11,7 @@ export function LoadingSpinner({ message = "Chargement...", fullPage = false }: 
   const content = (
     <div className="flex flex-col items-center gap-4">
       <div className="relative">
-        <Image
-          src="/images/logo.png"
-          alt="MedConnecte"
-          width={fullPage ? 64 : 48}
-          height={fullPage ? 64 : 48}
-          className="rounded-2xl animate-pulse-glow"
-        />
+        <LogoMarque largeur={fullPage ? 64 : 48} className="animate-pulse-glow" />
       </div>
       <div className="flex flex-col items-center">
         <p className="text-sm font-semibold bg-gradient-to-r from-primary-400 to-cyan-400 bg-clip-text text-transparent animate-pulse">
