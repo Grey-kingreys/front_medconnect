@@ -1,18 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { WifiOff } from "lucide-react";
-
-/** Hors ligne, l'accueil du tableau de bord mène à la vente (D744). Monté seulement dans ce cas. */
-export function VersLaVente() {
-  const router = useRouter();
-  useEffect(() => {
-    router.replace("/dashboard/vente");
-  }, [router]);
-  return null;
-}
 
 /** Remplace une page qui demande le réseau quand le poste est hors ligne (même mise en page que PageNonDisponible). */
 export default function ActionEnLigne() {
