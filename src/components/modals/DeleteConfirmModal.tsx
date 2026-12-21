@@ -51,7 +51,7 @@ export function DeleteConfirmModal({
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-      <div className={`${ui.dialogue.fond} backdrop-blur-sm`} onClick={onClose} aria-hidden="true" />
+      <div className={`${ui.dialogue.fond}`} onClick={onClose} aria-hidden="true" />
       <div {...dialogProps} className={ui.dialogue.panneauEtroit}>
         <div className="flex flex-col items-center text-center gap-5">
 

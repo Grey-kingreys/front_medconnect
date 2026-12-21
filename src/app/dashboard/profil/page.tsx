@@ -60,18 +60,6 @@ function getRoleLabel(role: string): string {
   return labels[role] || role;
 }
 
-function getRoleGradient(role: string): string {
-  const colors: Record<string, string> = {
-    PATIENT: "from-primary-500 to-cyan-500",
-    MEDECIN: "from-secondary-500 to-cyan-500",
-    PHARMACIEN: "from-accent-500 to-primary-500",
-    STRUCTURE_ADMIN: "from-amber-500 to-orange-500",
-    ADMIN: "from-primary-600 to-accent-500",
-    SUPER_ADMIN: "from-emergency-500 to-accent-500",
-  };
-  return colors[role] || "from-primary-500 to-cyan-500";
-}
-
 // ─── Page ───────────────────────────────────────────────────────
 
 export default function ProfilePage() {
@@ -165,7 +153,6 @@ export default function ProfilePage() {
 
   if (!user || !profile) return null;
 
-  const roleGradient = getRoleGradient(user.role);
   const roleLabel = getRoleLabel(user.role);
   const initials = `${user.prenom[0] || ""}${user.nom[0] || ""}`.toUpperCase();
 
@@ -330,35 +317,29 @@ export default function ProfilePage() {
       {/* Page Title */}
       <div>
         <h1
-          className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white"
+          className="text-2xl sm:text-3xl font-extrabold text-texte"
         >
           Mon Profil
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-sm text-texte-discret mt-1">
           Gérez vos informations personnelles et la sécurité de votre compte
         </p>
       </div>
 
       {/* Profile Header Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-slate-100 dark:bg-gradient-to-br dark:from-[#0f172a] dark:to-[#1e1b4b] border border-slate-200 dark:border-slate-800/50 p-6 sm:p-8">
-        {/* Background decorations */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-primary-500/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-accent-500/8 rounded-full blur-3xl" />
-        </div>
-
+      <div className="relative overflow-hidden rounded-3xl bg-surface-alt border border-bordure p-6 sm:p-8">
         <div className="relative flex flex-col sm:flex-row items-center sm:items-start gap-6">
           {/* Avatar */}
           <div className="flex flex-col items-center gap-3 flex-shrink-0">
-            <div className={`relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br ${roleGradient} flex items-center justify-center shadow-2xl overflow-hidden`}>
+            <div className={`relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-action flex items-center justify-center overflow-hidden`}>
               <ImageWithFallback
                 src={profile.avatarUrl}
                 alt={`Photo de profil de ${profile.prenom} ${profile.nom}`}
                 className="w-full h-full object-cover"
-                fallback={<span className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">{initials}</span>}
+                fallback={<span className="text-2xl sm:text-3xl font-bold text-on-action">{initials}</span>}
               />
-              <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-secondary-500 rounded-full border-3 border-[#0f172a] flex items-center justify-center">
-                <CheckCircle2 className="w-3 h-3 text-slate-900 dark:text-white" />
+              <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-succes rounded-full border-2 border-surface flex items-center justify-center">
+                <CheckCircle2 className="w-3 h-3 text-on-action" />
               </div>
             </div>
 
@@ -378,23 +359,23 @@ export default function ProfilePage() {
                   type="button"
                   onClick={handleAvatarRemove}
                   disabled={avatarBusy}
-                  className="text-xs text-red-500 hover:underline disabled:opacity-50"
+                  className="text-xs text-danger hover:underline disabled:opacity-50"
                 >
                   Supprimer la photo
                 </button>
               )}
-              {avatarBusy && <span className="text-xs text-slate-400">Mise à jour…</span>}
-              {avatarError && <span role="alert" className="text-xs text-red-500">{avatarError}</span>}
+              {avatarBusy && <span className="text-xs text-texte-discret">Mise à jour…</span>}
+              {avatarError && <span role="alert" className="text-xs text-danger">{avatarError}</span>}
             </div>
           </div>
 
           {/* Info */}
           <div className="text-center sm:text-left flex-1">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-xl sm:text-2xl font-bold text-texte">
               {profile.prenom} {profile.nom}
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{profile.email}</p>
-            <div className="mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-texte-discret mt-0.5">{profile.email}</p>
+            <div className="mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-2 text-sm text-texte-discret">
               {/* Âge calculé dynamiquement depuis la date de naissance : jamais la date brute */}
               {profile.dateNaissance
                 ? <span className="flex items-center gap-1"><Activity className="w-3 h-3" /> {calculateAge(profile.dateNaissance)} ans</span>
@@ -404,11 +385,11 @@ export default function ProfilePage() {
               {profile.poids && <span className="flex items-center gap-1"><Scale className="w-3 h-3" /> {profile.poids} kg</span>}
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-3">
-              <span className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-gradient-to-r ${roleGradient} text-slate-900 dark:text-white`}>
+              <span className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full bg-action-soft text-texte-action`}>
                 <Shield className="w-3 h-3" />
                 {roleLabel}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-800/50 rounded-full border border-slate-700/50">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-texte-discret bg-surface rounded-full border border-bordure">
                 <Calendar className="w-3 h-3" />
                 Membre depuis{" "}
                 {new Date(profile.createdAt).toLocaleDateString("fr-FR", {
@@ -418,8 +399,8 @@ export default function ProfilePage() {
               </span>
             </div>
             {profile.structure && (
-              <div className="mt-3 flex items-center gap-2 justify-center sm:justify-start text-sm text-slate-500">
-                <Building2 className="w-4 h-4 text-secondary-400" />
+              <div className="mt-3 flex items-center gap-2 justify-center sm:justify-start text-sm text-texte-discret">
+                <Building2 className="w-4 h-4 text-succes-texte" />
                 <span>
                   {profile.structure.nom} ({profile.structure.type.toLowerCase()})
                 </span>
@@ -431,7 +412,7 @@ export default function ProfilePage() {
           {!editing && (
             <button
               onClick={() => setEditing(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-primary-400 bg-primary-500/10 border border-primary-500/20 hover:bg-primary-500/20 transition-all duration-200"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-texte-action bg-action-soft hover:bg-action-hover hover:text-on-action transition-all duration-200"
             >
               <Pencil className="w-4 h-4" />
               Modifier
@@ -442,28 +423,28 @@ export default function ProfilePage() {
 
       {/* Success / Error alerts */}
       {saveSuccess && (
-        <div className="flex items-center gap-3 p-4 rounded-2xl bg-secondary-500/10 border border-secondary-500/20 text-secondary-400 text-sm animate-slide-up">
+        <div className="flex items-center gap-3 p-4 rounded-2xl bg-succes-soft border border-succes/30 text-succes-texte text-sm animate-slide-up">
           <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
           <span>{saveSuccess}</span>
         </div>
       )}
       {saveError && (
-        <div className="flex items-center gap-3 p-4 rounded-2xl bg-emergency-500/10 border border-emergency-500/20 text-emergency-500 text-sm animate-slide-up">
+        <div className="flex items-center gap-3 p-4 rounded-2xl bg-danger-soft border border-danger/30 text-danger text-sm animate-slide-up">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           <span>{saveError}</span>
         </div>
       )}
 
       {/* Profile Form */}
-      <div className="bg-white dark:bg-[#0f172a]/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800/50 rounded-3xl p-6 sm:p-8">
+      <div className="bg-surface border border-bordure rounded-3xl p-6 sm:p-8">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+          <h3 className="text-lg font-semibold text-texte">
             Informations personnelles
           </h3>
           {editing && (
             <button
               onClick={cancelEdit}
-              className="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-white transition-colors"
+              className="flex items-center gap-1.5 text-sm text-texte-discret hover:text-texte transition-colors"
             >
               <X className="w-4 h-4" />
               Annuler
@@ -475,11 +456,11 @@ export default function ProfilePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {/* Nom */}
             <div>
-              <label htmlFor="nom" className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+              <label htmlFor="nom" className="block text-sm font-medium text-texte mb-2">
                 Nom
               </label>
               <div className="relative">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret" />
                 <input
                   id="nom"
                   name="nom"
@@ -487,18 +468,18 @@ export default function ProfilePage() {
                   value={form.nom}
                   onChange={handleFormChange}
                   disabled={!editing}
-                  className="w-full pl-12 pr-4 py-3.5 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/50 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full pl-12 pr-4 py-3.5 bg-surface border border-bordure rounded-xl text-texte placeholder:text-texte-discret focus:outline-none focus:border-action focus:ring-2 focus:ring-action/40 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
             </div>
 
             {/* Prénom */}
             <div>
-              <label htmlFor="prenom" className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+              <label htmlFor="prenom" className="block text-sm font-medium text-texte mb-2">
                 Prénom
               </label>
               <div className="relative">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret" />
                 <input
                   id="prenom"
                   name="prenom"
@@ -506,7 +487,7 @@ export default function ProfilePage() {
                   value={form.prenom}
                   onChange={handleFormChange}
                   disabled={!editing}
-                  className="w-full pl-12 pr-4 py-3.5 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/50 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full pl-12 pr-4 py-3.5 bg-surface border border-bordure rounded-xl text-texte placeholder:text-texte-discret focus:outline-none focus:border-action focus:ring-2 focus:ring-action/40 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
             </div>
@@ -514,11 +495,11 @@ export default function ProfilePage() {
 
           {/* Email */}
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+            <label htmlFor="email" className="block text-sm font-medium text-texte mb-2">
               Adresse email
             </label>
             <div className="relative">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret" />
               <input
                 id="email"
                 name="email"
@@ -526,18 +507,18 @@ export default function ProfilePage() {
                 value={form.email}
                 onChange={handleFormChange}
                 disabled={!editing}
-                className="w-full pl-12 pr-4 py-3.5 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/50 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full pl-12 pr-4 py-3.5 bg-surface border border-bordure rounded-xl text-texte placeholder:text-texte-discret focus:outline-none focus:border-action focus:ring-2 focus:ring-action/40 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </div>
           </div>
 
           {/* Téléphone */}
           <div>
-            <label htmlFor="telephone" className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+            <label htmlFor="telephone" className="block text-sm font-medium text-texte mb-2">
               Téléphone
             </label>
             <div className="relative">
-              <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+              <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret" />
               <input
                 id="telephone"
                 name="telephone"
@@ -548,24 +529,24 @@ export default function ProfilePage() {
                 placeholder="Non renseigné"
                 aria-invalid={telephoneError ? true : undefined}
                 aria-describedby={telephoneError ? "telephone-erreur telephone-aide" : editing ? "telephone-aide" : undefined}
-                className={`w-full pl-12 pr-4 py-3.5 bg-white dark:bg-slate-900/60 border ${telephoneError ? "border-emergency-500/50" : "border-slate-200 dark:border-slate-700/50"} rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed`}
+                className={`w-full pl-12 pr-4 py-3.5 bg-surface border ${telephoneError ? "border-danger/50" : "border-bordure"} rounded-xl text-texte placeholder:text-texte-discret focus:outline-none focus:border-action focus:ring-2 focus:ring-action/40 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed`}
               />
             </div>
             {telephoneError && (
-              <p id="telephone-erreur" role="alert" className="mt-1.5 text-xs text-emergency-500">{telephoneError}</p>
+              <p id="telephone-erreur" role="alert" className="mt-1.5 text-xs text-danger">{telephoneError}</p>
             )}
             {editing && (
-              <p id="telephone-aide" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{AIDE_TELEPHONE}</p>
+              <p id="telephone-aide" className="mt-1.5 text-xs text-texte-discret">{AIDE_TELEPHONE}</p>
             )}
           </div>
 
           {/* Date de naissance */}
           <div>
-            <label htmlFor="dateNaissance" className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+            <label htmlFor="dateNaissance" className="block text-sm font-medium text-texte mb-2">
               Date de naissance
             </label>
             <div className="relative">
-              <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+              <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret" />
               <input
                 id="dateNaissance"
                 name="dateNaissance"
@@ -573,18 +554,18 @@ export default function ProfilePage() {
                 value={form.dateNaissance || ''}
                 onChange={handleFormChange}
                 disabled={!editing}
-                className="w-full pl-12 pr-4 py-3.5 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/50 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full pl-12 pr-4 py-3.5 bg-surface border border-bordure rounded-xl text-texte placeholder:text-texte-discret focus:outline-none focus:border-action focus:ring-2 focus:ring-action/40 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </div>
           </div>
 
           {/* Taille */}
           <div>
-            <label htmlFor="taille" className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+            <label htmlFor="taille" className="block text-sm font-medium text-texte mb-2">
               Taille (cm)
             </label>
             <div className="relative">
-              <Ruler className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+              <Ruler className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret" />
               <input
                 id="taille"
                 name="taille"
@@ -593,18 +574,18 @@ export default function ProfilePage() {
                 onChange={handleFormChange}
                 disabled={!editing}
                 placeholder="175"
-                className="w-full pl-12 pr-4 py-3.5 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/50 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full pl-12 pr-4 py-3.5 bg-surface border border-bordure rounded-xl text-texte placeholder:text-texte-discret focus:outline-none focus:border-action focus:ring-2 focus:ring-action/40 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </div>
           </div>
 
           {/* Poids */}
           <div>
-            <label htmlFor="poids" className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+            <label htmlFor="poids" className="block text-sm font-medium text-texte mb-2">
               Poids (kg)
             </label>
             <div className="relative">
-              <Scale className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+              <Scale className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret" />
               <input
                 id="poids"
                 name="poids"
@@ -614,7 +595,7 @@ export default function ProfilePage() {
                 onChange={handleFormChange}
                 disabled={!editing}
                 placeholder="70.5"
-                className="w-full pl-12 pr-4 py-3.5 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/50 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full pl-12 pr-4 py-3.5 bg-surface border border-bordure rounded-xl text-texte placeholder:text-texte-discret focus:outline-none focus:border-action focus:ring-2 focus:ring-action/40 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </div>
           </div>
@@ -622,19 +603,19 @@ export default function ProfilePage() {
           {/* Spécialité (pour les médecins) */}
           {user.role === "MEDECIN" && (
             <div>
-              <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+              <label className="block text-sm font-medium text-texte mb-2">
                 Spécialité
               </label>
               <div className="relative">
-                <Stethoscope className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                <Stethoscope className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret" />
                 <input
                   type="text"
                   value={profile.specialite || "Non renseignée"}
                   disabled
-                  className="w-full pl-12 pr-4 py-3.5 bg-slate-100 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-600 dark:text-slate-400 font-medium text-sm cursor-not-allowed"
+                  className="w-full pl-12 pr-4 py-3.5 bg-surface-alt border border-bordure rounded-xl text-texte-discret font-medium text-sm cursor-not-allowed"
                 />
               </div>
-              <p className="text-[10px] text-slate-500 mt-2 italic">La spécialité ne peut être modifiée que par l&apos;administrateur de votre structure.</p>
+              <p className="text-[10px] text-texte-discret mt-2 italic">La spécialité ne peut être modifiée que par l&apos;administrateur de votre structure.</p>
             </div>
           )}
 
@@ -644,10 +625,8 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="group relative flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-slate-900 dark:text-white overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-primary-500/25 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="group relative flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-action text-on-action hover:bg-action-hover transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <span className="absolute inset-0 bg-gradient-to-r from-primary-600 to-cyan-500" />
-                <span className="absolute inset-0 bg-gradient-to-r from-primary-500 to-secondary-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <span className="relative flex items-center gap-2">
                   {saving ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -663,9 +642,9 @@ export default function ProfilePage() {
       </div>
 
       {/* Password Section */}
-      <div className="bg-white dark:bg-[#0f172a]/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800/50 rounded-3xl p-6 sm:p-8">
+      <div className="bg-surface border border-bordure rounded-3xl p-6 sm:p-8">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+          <h3 className="text-lg font-semibold text-texte">
             Sécurité
           </h3>
         </div>
@@ -674,19 +653,19 @@ export default function ProfilePage() {
           {!showPasswordForm ? (
             <>
               {passwordSuccess && (
-                <div role="status" className="flex items-center gap-3 p-4 rounded-2xl bg-secondary-500/10 border border-secondary-500/20 text-secondary-400 text-sm">
+                <div role="status" className="flex items-center gap-3 p-4 rounded-2xl bg-succes-soft border border-succes/30 text-succes-texte text-sm">
                   <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
                   <span>{passwordSuccess}</span>
                 </div>
               )}
-              <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/50">
+              <div className="flex items-center justify-between p-4 rounded-2xl bg-surface-alt border border-bordure">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-slate-800/50 text-slate-500 dark:text-slate-400">
+                  <div className="p-2 rounded-xl bg-surface text-texte-discret">
                     <Lock className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-slate-900 dark:text-white">Mot de passe</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-sm font-medium text-texte">Mot de passe</p>
+                    <p className="text-xs text-texte-discret">
                       Dernière modification :{" "}
                       {new Date(profile.updatedAt).toLocaleDateString("fr-FR")}
                     </p>
@@ -697,7 +676,7 @@ export default function ProfilePage() {
                     setShowPasswordForm(true);
                     setPasswordSuccess("");
                   }}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-accent-400 bg-accent-500/10 border border-accent-500/20 hover:bg-accent-500/20 transition-all duration-200"
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-texte-action bg-action-soft hover:bg-action-hover hover:text-on-action transition-all duration-200"
                 >
                   <Lock className="w-4 h-4" />
                   Changer
@@ -708,13 +687,13 @@ export default function ProfilePage() {
             <form onSubmit={handleSavePassword} className="space-y-5">
               {/* Password error / success */}
               {passwordError && (
-                <div className="flex items-center gap-3 p-4 rounded-2xl bg-emergency-500/10 border border-emergency-500/20 text-emergency-500 text-sm">
+                <div className="flex items-center gap-3 p-4 rounded-2xl bg-danger-soft border border-danger/30 text-danger text-sm">
                   <AlertCircle className="w-5 h-5 flex-shrink-0" />
                   <span>{passwordError}</span>
                 </div>
               )}
               {passwordSuccess && (
-                <div className="flex items-center gap-3 p-4 rounded-2xl bg-secondary-500/10 border border-secondary-500/20 text-secondary-400 text-sm">
+                <div className="flex items-center gap-3 p-4 rounded-2xl bg-succes-soft border border-succes/30 text-succes-texte text-sm">
                   <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
                   <span>{passwordSuccess}</span>
                 </div>
@@ -722,11 +701,11 @@ export default function ProfilePage() {
 
               {/* Current Password */}
               <div>
-                <label htmlFor="currentPassword" className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+                <label htmlFor="currentPassword" className="block text-sm font-medium text-texte mb-2">
                   Mot de passe actuel
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret" />
                   <input
                     id="currentPassword"
                     name="currentPassword"
@@ -738,14 +717,14 @@ export default function ProfilePage() {
                     autoComplete="current-password"
                     aria-invalid={currentPasswordError ? true : undefined}
                     aria-describedby={currentPasswordError ? "currentPassword-erreur" : undefined}
-                    className="w-full pl-12 pr-12 py-3.5 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/50 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20 transition-all duration-200 text-sm"
+                    className="w-full pl-12 pr-12 py-3.5 bg-surface border border-bordure rounded-xl text-texte placeholder:text-texte-discret focus:outline-none focus:border-action focus:ring-2 focus:ring-action/40 transition-all duration-200 text-sm"
                   />
                   <button
                     type="button"
                     onClick={() =>
                       setShowPasswords((p) => ({ ...p, current: !p.current }))
                     }
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 dark:text-slate-300 transition-colors"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-texte-discret hover:text-texte transition-colors"
                   >
                     {showPasswords.current ? (
                       <EyeOff className="w-5 h-5" />
@@ -755,17 +734,17 @@ export default function ProfilePage() {
                   </button>
                 </div>
                 {currentPasswordError && (
-                  <p id="currentPassword-erreur" role="alert" className="mt-1.5 text-xs text-emergency-500">{currentPasswordError}</p>
+                  <p id="currentPassword-erreur" role="alert" className="mt-1.5 text-xs text-danger">{currentPasswordError}</p>
                 )}
               </div>
 
               {/* New Password */}
               <div>
-                <label htmlFor="newPassword" className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+                <label htmlFor="newPassword" className="block text-sm font-medium text-texte mb-2">
                   Nouveau mot de passe
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret" />
                   <input
                     id="newPassword"
                     name="newPassword"
@@ -778,14 +757,14 @@ export default function ProfilePage() {
                     autoComplete="new-password"
                     aria-invalid={newPasswordError ? true : undefined}
                     aria-describedby={descriptionMotDePasse("newPassword", newPasswordError)}
-                    className="w-full pl-12 pr-12 py-3.5 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/50 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20 transition-all duration-200 text-sm"
+                    className="w-full pl-12 pr-12 py-3.5 bg-surface border border-bordure rounded-xl text-texte placeholder:text-texte-discret focus:outline-none focus:border-action focus:ring-2 focus:ring-action/40 transition-all duration-200 text-sm"
                   />
                   <button
                     type="button"
                     onClick={() =>
                       setShowPasswords((p) => ({ ...p, new: !p.new }))
                     }
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 dark:text-slate-300 transition-colors"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-texte-discret hover:text-texte transition-colors"
                   >
                     {showPasswords.new ? (
                       <EyeOff className="w-5 h-5" />
@@ -799,11 +778,11 @@ export default function ProfilePage() {
 
               {/* Confirm Password */}
               <div>
-                <label htmlFor="confirmPassword" className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+                <label htmlFor="confirmPassword" className="block text-sm font-medium text-texte mb-2">
                   Confirmer le nouveau mot de passe
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret" />
                   <input
                     id="confirmPassword"
                     name="confirmPassword"
@@ -813,14 +792,14 @@ export default function ProfilePage() {
                     required
                     maxLength={LONGUEUR_MAX_MOT_DE_PASSE}
                     autoComplete="new-password"
-                    className="w-full pl-12 pr-12 py-3.5 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/50 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20 transition-all duration-200 text-sm"
+                    className="w-full pl-12 pr-12 py-3.5 bg-surface border border-bordure rounded-xl text-texte placeholder:text-texte-discret focus:outline-none focus:border-action focus:ring-2 focus:ring-action/40 transition-all duration-200 text-sm"
                   />
                   <button
                     type="button"
                     onClick={() =>
                       setShowPasswords((p) => ({ ...p, confirm: !p.confirm }))
                     }
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 dark:text-slate-300 transition-colors"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-texte-discret hover:text-texte transition-colors"
                   >
                     {showPasswords.confirm ? (
                       <EyeOff className="w-5 h-5" />
@@ -837,11 +816,11 @@ export default function ProfilePage() {
                   type="checkbox"
                   checked={deconnecterAutres}
                   onChange={(e) => setDeconnecterAutres(e.target.checked)}
-                  className="mt-0.5 w-5 h-5 rounded border-slate-300 text-primary-500 focus:ring-primary-500"
+                  className="mt-0.5 w-5 h-5 rounded border-bordure text-texte-action focus:ring-action"
                 />
-                <label htmlFor="deconnecterAutresAppareils" className="text-sm text-slate-600 dark:text-slate-300">
+                <label htmlFor="deconnecterAutresAppareils" className="text-sm text-texte">
                   Déconnecter mes autres appareils
-                  <span className="block text-xs text-slate-500">Conseillé si vous pensez que quelqu&apos;un d&apos;autre connaît votre mot de passe.</span>
+                  <span className="block text-xs text-texte-discret">Conseillé si vous pensez que quelqu&apos;un d&apos;autre connaît votre mot de passe.</span>
                 </label>
               </div>
 
@@ -862,17 +841,15 @@ export default function ProfilePage() {
                       confirmPassword: "",
                     });
                   }}
-                  className="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-white hover:bg-slate-800/50 transition-all duration-200"
+                  className="px-4 py-2.5 rounded-xl text-sm font-medium text-texte-discret hover:text-texte hover:bg-surface-alt transition-all duration-200"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={passwordSaving}
-                  className="group relative flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-slate-900 dark:text-white overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-accent-500/25 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="group relative flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-action text-on-action hover:bg-action-hover transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <span className="absolute inset-0 bg-gradient-to-r from-accent-600 to-primary-500" />
-                  <span className="absolute inset-0 bg-gradient-to-r from-accent-500 to-primary-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   <span className="relative flex items-center gap-2">
                     {passwordSaving ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -885,17 +862,17 @@ export default function ProfilePage() {
               </div>
             </form>
           )}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/50">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-surface-alt border border-bordure">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-slate-800/50 text-slate-500 dark:text-slate-400">
+              <div className="p-2 rounded-xl bg-surface text-texte-discret">
                 <Smartphone className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-900 dark:text-white">Appareils connectés</p>
-                <p className="text-xs text-slate-500">Voyez où votre compte est ouvert et déconnectez un téléphone perdu.</p>
+                <p className="text-sm font-medium text-texte">Appareils connectés</p>
+                <p className="text-xs text-texte-discret">Voyez où votre compte est ouvert et déconnectez un téléphone perdu.</p>
               </div>
             </div>
-            <Link href="/dashboard/appareils" className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-primary-400 bg-primary-500/10 border border-primary-500/20 hover:bg-primary-500/20 transition-all duration-200">
+            <Link href="/dashboard/appareils" className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-texte-action bg-action-soft hover:bg-action-hover hover:text-on-action transition-all duration-200">
               Gérer
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </Link>
@@ -904,22 +881,22 @@ export default function ProfilePage() {
       </div>
 
       {/* Account Info */}
-      <div className="bg-white dark:bg-[#0f172a]/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800/50 rounded-3xl p-6 sm:p-8">
-        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-6">
+      <div className="bg-surface border border-bordure rounded-3xl p-6 sm:p-8">
+        <h3 className="text-lg font-semibold text-texte mb-6">
           Informations du compte
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/50">
-            <p className="text-xs text-slate-500 mb-1">Identifiant</p>
-            <p className="text-sm text-slate-900 dark:text-white font-mono truncate">{profile.id}</p>
+          <div className="p-4 rounded-2xl bg-surface-alt border border-bordure">
+            <p className="text-xs text-texte-discret mb-1">Identifiant</p>
+            <p className="text-sm text-texte font-mono truncate">{profile.id}</p>
           </div>
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/50">
-            <p className="text-xs text-slate-500 mb-1">Rôle</p>
-            <p className="text-sm text-slate-900 dark:text-white">{roleLabel}</p>
+          <div className="p-4 rounded-2xl bg-surface-alt border border-bordure">
+            <p className="text-xs text-texte-discret mb-1">Rôle</p>
+            <p className="text-sm text-texte">{roleLabel}</p>
           </div>
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/50">
-            <p className="text-xs text-slate-500 mb-1">Compte créé le</p>
-            <p className="text-sm text-slate-900 dark:text-white">
+          <div className="p-4 rounded-2xl bg-surface-alt border border-bordure">
+            <p className="text-xs text-texte-discret mb-1">Compte créé le</p>
+            <p className="text-sm text-texte">
               {new Date(profile.createdAt).toLocaleDateString("fr-FR", {
                 day: "numeric",
                 month: "long",
@@ -927,9 +904,9 @@ export default function ProfilePage() {
               })}
             </p>
           </div>
-          <div className="p-4 rounded-2xl bg-slate-900/40 border border-slate-200 dark:border-slate-800/50">
-            <p className="text-xs text-slate-500 mb-1">Dernière modification</p>
-            <p className="text-sm text-slate-900 dark:text-white">
+          <div className="p-4 rounded-2xl bg-surface-alt border border-bordure">
+            <p className="text-xs text-texte-discret mb-1">Dernière modification</p>
+            <p className="text-sm text-texte">
               {new Date(profile.updatedAt).toLocaleDateString("fr-FR", {
                 day: "numeric",
                 month: "long",

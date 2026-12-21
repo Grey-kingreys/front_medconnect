@@ -53,3 +53,23 @@ Mêmes règles que C3a et C3b. Les tokens s'adaptent au rôle (vert pharmacie, b
 rien coder en dur par rôle. Tuiles d'icônes : une seule teinte, `bg-action-soft text-texte-action`
 (pas une couleur par carte). Les icônes d'état gardent leur sens (danger, attention). Ajouter ces
 chemins au PERIMETRE du test de garde.
+
+## Lot C3d (après revue du porteur : page Mon profil, 2026-12-21)
+
+Tout le reste de ce qu'un compte pharmacie peut voir, recensé par l'orchestrateur à partir du menu
+(`src/lib/navigation_tableau_de_bord.ts`) et des imports :
+
+- **C3d-1** : `src/theme/ui.ts` (classes composées restantes en `slate-*` et couleurs nommées,
+  partagées par tout le tableau de bord), `src/app/dashboard/profil/` (avatar en dégradé violet,
+  pastille de rôle violette, boutons « Modifier » et « Changer » bleu et violet pâles, carte
+  « Dernière modification » grise et illisible, halo du bandeau), et les composants communs
+  `NotificationBell`, `Toast`, `ThemeSwitcher`, `InstallAppButton`, `PWAInstallButton`,
+  `PageNonDisponible`, `FileUpload`.
+- **C3d-2** : `src/app/dashboard/chat/`, `ordonnances/`, `catalogue/`, les composants
+  `OrdonnanceMedicamentsInput`, `QrScanner`, et les modales utilisées par la pharmacie :
+  `DeleteConfirmModal`, `ImportStockModal`, `MapModal`, `MemberDeleteModal`, `StockModal`,
+  `StructureModal`, `UserModal`.
+
+Mêmes règles et correspondances que C3a à C3c. Ajouter ces chemins au PERIMETRE du test de garde.
+Les couleurs de rôle (pastille « Pharmacien », avatar) passent à `action` / `action-soft` : le
+token suit déjà le type de structure.

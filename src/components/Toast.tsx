@@ -14,9 +14,9 @@ interface Notification {
 
 // Une seule délimitation (ombre) ; la couleur ne porte que sur l'icône
 const ICONES: Record<TypeNotification, ReactNode> = {
-  erreur: <AlertCircle className="w-5 h-5 text-emergency-600 dark:text-emergency-500" aria-hidden="true" />,
-  succes: <CheckCircle2 className="w-5 h-5 text-secondary-700 dark:text-secondary-400" aria-hidden="true" />,
-  info: <Info className="w-5 h-5 text-primary-700 dark:text-primary-400" aria-hidden="true" />,
+  erreur: <AlertCircle className="w-5 h-5 text-danger" aria-hidden="true" />,
+  succes: <CheckCircle2 className="w-5 h-5 text-succes-texte" aria-hidden="true" />,
+  info: <Info className="w-5 h-5 text-texte-action" aria-hidden="true" />,
 };
 
 /** Fournisseur et affichage des notifications à l'écran (D11). */
@@ -58,7 +58,7 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={n.id}
             role={n.type === "erreur" ? "alert" : "status"}
-            className="pointer-events-auto w-full max-w-sm flex items-start gap-3 px-4 py-3 rounded-2xl shadow-lg bg-white dark:bg-slate-800 text-sm font-medium text-slate-900 dark:text-white animate-slide-up"
+            className="pointer-events-auto w-full max-w-sm flex items-start gap-3 px-4 py-3 rounded-2xl shadow-sm border border-bordure bg-surface text-sm font-medium text-texte animate-slide-up"
           >
             {ICONES[n.type]}
             <p className="flex-1 leading-snug">{n.message}</p>
@@ -66,7 +66,7 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
               type="button"
               aria-label="Fermer la notification"
               onClick={() => fermer(n.id)}
-              className="p-1 -m-1 rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+              className="p-1 -m-1 rounded-lg text-texte-discret hover:text-texte"
             >
               <X className="w-4 h-4" />
             </button>

@@ -152,7 +152,7 @@ export default function CataloguePage() {
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+        <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret" />
         <input 
           type="text" 
           placeholder="Rechercher un médicament dans le catalogue..." 
@@ -163,7 +163,7 @@ export default function CataloguePage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-mc-grand overflow-hidden shadow-mc">
+      <div className="bg-surface border border-bordure rounded-mc-grand overflow-hidden">
         <div className="overflow-x-auto">
           <table className={ui.tableau}>
             <thead>
@@ -175,7 +175,7 @@ export default function CataloguePage() {
                 <th className={`${ui.celluleEntete} text-right`}>Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50">
+            <tbody className="divide-y divide-bordure">
               {loading && medicaments.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-3 py-16 text-center">
@@ -186,7 +186,7 @@ export default function CataloguePage() {
               ) : medicaments.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-3 py-16 text-center">
-                    <Package className="w-12 h-12 text-slate-200 mx-auto mb-4" />
+                    <Package className="w-12 h-12 text-texte mx-auto mb-4" />
                     <p className={`${ui.texte.petit} font-medium`}>Aucun médicament trouvé.</p>
                   </td>
                 </tr>
@@ -198,10 +198,10 @@ export default function CataloguePage() {
                         <div className={ui.carteChiffre.icone}>
                           <Pill className="w-5 h-5" />
                         </div>
-                        <p className="font-semibold text-slate-900 dark:text-white">{m.nom}</p>
+                        <p className="font-semibold text-texte">{m.nom}</p>
                       </div>
                     </td>
-                    <td className={`${ui.cellule} text-slate-500 italic`}>{m.nomGenerique || "Non renseigné"}</td>
+                    <td className={`${ui.cellule} text-texte-discret italic`}>{m.nomGenerique || "Non renseigné"}</td>
                     <td className={ui.cellule}>
                       <span className={ui.badge.neutre}>
                         {m.categorie}
@@ -218,14 +218,14 @@ export default function CataloguePage() {
                       <div className="flex items-center justify-end gap-2">
                         <button 
                           onClick={() => openEditModal(m)}
-                          className={`${ui.bouton.icone} hover:text-amber-700 dark:hover:text-amber-300`}
+                          className={`${ui.bouton.icone} hover:text-attention-texte`}
                           title="Modifier"
                         >
                           <Edit className="w-4 h-4" />
                         </button>
                         <button 
                           onClick={() => openDeleteModal(m)}
-                          className={`${ui.bouton.icone} hover:text-rose-700 dark:hover:text-rose-300`}
+                          className={`${ui.bouton.icone} hover:text-danger`}
                           title="Supprimer"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -242,19 +242,19 @@ export default function CataloguePage() {
 
       {/* Add/Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/50 animate-fade-in">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-texte/50 animate-fade-in">
           <div className={`${ui.dialogue.panneauLarge} overflow-hidden`}>
-            <div className="p-mc-carte border-b border-slate-100 dark:border-slate-800/50 flex items-center justify-between">
+            <div className="p-mc-carte border-b border-bordure flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className={`w-12 h-12 rounded-mc-grand flex items-center justify-center ${selectedMed ? 'bg-amber-500/10 text-amber-500' : 'bg-primary-500/10 text-primary-500'}`}>
+                <div className={`w-12 h-12 rounded-mc-grand flex items-center justify-center ${selectedMed ? 'bg-attention-soft text-attention-texte' : 'bg-action-soft text-texte-action'}`}>
                   <Pill className="w-6 h-6" />
                 </div>
-                <h2 className="text-mc-section font-semibold text-slate-900 dark:text-white">
+                <h2 className="text-mc-section font-semibold text-texte">
                   {selectedMed ? "Modifier le médicament" : "Nouveau Médicament"}
                 </h2>
               </div>
               <button onClick={() => setIsModalOpen(false)} className={ui.bouton.icone}>
-                <XCircle className="w-6 h-6 text-slate-400" />
+                <XCircle className="w-6 h-6 text-texte-discret" />
               </button>
             </div>
             
@@ -306,9 +306,9 @@ export default function CataloguePage() {
                   type="checkbox"
                   checked={form.ordonnanceRequise}
                   onChange={(e) => setForm({...form, ordonnanceRequise: e.target.checked})}
-                  className="w-5 h-5 rounded-mc-petit border-slate-300 text-primary-500 focus:ring-primary-500"
+                  className="w-5 h-5 rounded-mc-petit border-bordure text-texte-action focus:ring-action"
                 />
-                <span className="text-mc-normal font-semibold text-slate-600 dark:text-slate-400 group-hover:text-primary-500 transition-colors">Vendu uniquement sur ordonnance ?</span>
+                <span className="text-mc-normal font-semibold text-texte-discret group-hover:text-texte-action transition-colors">Vendu uniquement sur ordonnance ?</span>
               </label>
 
               {error && (

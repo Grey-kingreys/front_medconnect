@@ -36,16 +36,16 @@ function NotifIcon({ type }: { type: Notification["type"] }) {
   };
 
   const colors: Record<Notification["type"], string> = {
-    SOS_DECLENCHE: "bg-emerald-500/15 text-emerald-500",
-    SOS_PRIS_EN_CHARGE: "bg-emerald-500/15 text-emerald-500",
-    SOS_ALERTE: "bg-red-500/15 text-red-500",
-    RENDEZ_VOUS: "bg-blue-500/15 text-blue-500",
-    MESSAGE: "bg-primary-500/15 text-primary-500",
-    SYSTEME: "bg-slate-500/15 text-slate-500",
-    CATALOGUE_MODIF: "bg-purple-500/15 text-purple-500",
-    STOCK_ALERTE: "bg-orange-500/15 text-orange-500",
-    EXPIRATION_ALERTE: "bg-amber-500/15 text-amber-500",
-    NOUVELLE_ORDONNANCE: "bg-teal-500/15 text-teal-500",
+    SOS_DECLENCHE: "bg-succes-soft text-succes-texte",
+    SOS_PRIS_EN_CHARGE: "bg-succes-soft text-succes-texte",
+    SOS_ALERTE: "bg-danger-soft text-danger",
+    RENDEZ_VOUS: "bg-action-soft text-texte-action",
+    MESSAGE: "bg-action-soft text-texte-action",
+    SYSTEME: "bg-neutre-soft text-neutre",
+    CATALOGUE_MODIF: "bg-action-soft text-texte-action",
+    STOCK_ALERTE: "bg-attention-soft text-attention-texte",
+    EXPIRATION_ALERTE: "bg-attention-soft text-attention-texte",
+    NOUVELLE_ORDONNANCE: "bg-action-soft text-texte-action",
   };
 
   return (
@@ -143,8 +143,8 @@ export default function NotificationBell({
         className={`
           relative p-2.5 rounded-xl transition-all duration-200
           ${open
-            ? "bg-primary-500/10 text-primary-500"
-            : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-700 dark:hover:text-white"
+            ? "bg-action-soft text-texte-action"
+            : "text-texte-discret hover:bg-surface-alt hover:text-texte"
           }
         `}
         aria-label="Notifications"
@@ -158,7 +158,7 @@ export default function NotificationBell({
 
         {/* Badge compteur */}
         {nonLues > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white dark:border-[#0a0f1e] animate-in zoom-in duration-300">
+          <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-danger-fond text-on-action text-[9px] font-black rounded-full flex items-center justify-center border-2 border-surface animate-in zoom-in duration-300">
             {nonLues > 9 ? "9+" : nonLues}
           </span>
         )}
@@ -171,20 +171,20 @@ export default function NotificationBell({
           ${direction === "up" ? "bottom-full mb-2" : "top-16 sm:top-full sm:mt-2"}
           ${align === "left" ? "sm:left-0" : "sm:right-0"}
           sm:w-[380px] max-h-[calc(100vh-100px)] sm:max-h-[520px]
-          bg-white dark:bg-[#0f172a] rounded-3xl shadow-2xl shadow-black/20 border border-slate-200 dark:border-slate-800 overflow-hidden animate-in zoom-in-95
+          bg-surface rounded-3xl shadow-sm border border-bordure overflow-hidden animate-in zoom-in-95
           ${direction === "up" ? "slide-in-from-bottom-2" : "slide-in-from-top-2"}
           duration-200 z-[200] flex flex-col
         `}>
           
           {/* Header */}
-          <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+          <div className="px-5 py-4 border-b border-bordure flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <Bell className="w-4 h-4 text-primary-500" />
-              <h3 className="font-black text-sm text-slate-900 dark:text-white uppercase tracking-wide">
+              <Bell className="w-4 h-4 text-texte-action" />
+              <h3 className="font-black text-sm text-texte uppercase tracking-wide">
                 Notifications
               </h3>
               {nonLues > 0 && (
-                <span className="px-2 py-0.5 bg-red-500/10 text-red-500 text-[10px] font-black rounded-full">
+                <span className="px-2 py-0.5 bg-danger-soft text-danger text-[10px] font-black rounded-full">
                   {nonLues} non lue{nonLues > 1 ? "s" : ""}
                 </span>
               )}
@@ -194,7 +194,7 @@ export default function NotificationBell({
                 <button
                   onClick={handleMarkAllRead}
                   disabled={actionLoading === "all"}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-primary-500 hover:bg-primary-500/10 transition-colors"
+                  className="p-1.5 rounded-lg text-texte-discret hover:text-texte-action hover:bg-action-soft transition-colors"
                   title="Tout marquer comme lu"
                 >
                   {actionLoading === "all" ? (
@@ -208,7 +208,7 @@ export default function NotificationBell({
                 <button
                   onClick={handleClearRead}
                   disabled={actionLoading === "clear"}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                  className="p-1.5 rounded-lg text-texte-discret hover:text-danger hover:bg-danger-soft transition-colors"
                   title="Supprimer les lues"
                 >
                   {actionLoading === "clear" ? (
@@ -220,7 +220,7 @@ export default function NotificationBell({
               )}
               <button
                 onClick={() => setOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="p-1.5 rounded-lg text-texte-discret hover:text-texte hover:bg-surface-alt transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -231,53 +231,53 @@ export default function NotificationBell({
           <div className="overflow-y-auto flex-1 custom-scrollbar">
             {premierChargement && notifications.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 gap-3">
-                <Loader2 className="w-6 h-6 text-primary-500 animate-spin" />
-                <p className="text-xs text-slate-400">Chargement...</p>
+                <Loader2 className="w-6 h-6 text-texte-action animate-spin" />
+                <p className="text-xs text-texte-discret">Chargement...</p>
               </div>
             ) : notifications.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 gap-3 px-6 text-center">
-                <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+                <div className="w-14 h-14 rounded-2xl bg-surface-alt flex items-center justify-center text-texte-discret">
                   <Bell className="w-7 h-7" />
                 </div>
                 <div>
-                  <p className="font-bold text-sm text-slate-600 dark:text-slate-300">
+                  <p className="font-bold text-sm text-texte">
                     Aucune notification
                   </p>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-texte-discret mt-1">
                     Vous êtes à jour !
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <div className="divide-y divide-bordure">
                 {notifications.map((notif) => (
                   <div
                     key={notif.id}
                     className={`
                       group relative flex items-start gap-3 px-4 py-3.5 transition-colors
                       ${!notif.lu
-                        ? "bg-primary-500/5 hover:bg-primary-500/8"
-                        : "hover:bg-slate-50 dark:hover:bg-slate-800/30"
+                        ? "bg-action-soft hover:bg-surface-alt"
+                        : "hover:bg-surface-alt"
                       }
                     `}
                   >
                     {/* Indicateur non lu */}
                     {!notif.lu && (
-                      <div className="absolute left-1.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-primary-500 rounded-full" />
+                      <div className="absolute left-1.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-action rounded-full" />
                     )}
 
                     <NotifIcon type={notif.type} />
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <p className={`text-xs font-bold leading-tight ${!notif.lu ? "text-slate-900 dark:text-white" : "text-slate-600 dark:text-slate-300"}`}>
+                        <p className={`text-xs font-bold leading-tight ${!notif.lu ? "text-texte" : "text-texte-discret"}`}>
                           {notif.titre}
                         </p>
-                        <span className="text-[10px] text-slate-400 shrink-0 mt-0.5">
+                        <span className="text-[10px] text-texte-discret shrink-0 mt-0.5">
                           {timeAgo(notif.createdAt)}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed line-clamp-2">
+                      <p className="text-[11px] text-texte-discret mt-0.5 leading-relaxed line-clamp-2">
                         {notif.message}
                       </p>
 
@@ -290,7 +290,7 @@ export default function NotificationBell({
                               if (!notif.lu) handleMarkRead(notif.id);
                               setOpen(false);
                             }}
-                            className="flex items-center gap-1 text-[10px] font-bold text-primary-500 hover:text-primary-600 transition-colors"
+                            className="flex items-center gap-1 text-[10px] font-bold text-texte-action hover:text-action-hover transition-colors"
                           >
                             Voir <ChevronRight className="w-3 h-3" />
                           </Link>
@@ -299,7 +299,7 @@ export default function NotificationBell({
                           <button
                             onClick={() => handleMarkRead(notif.id)}
                             disabled={actionLoading === notif.id}
-                            className="text-[10px] font-bold text-slate-400 hover:text-emerald-500 transition-colors"
+                            className="text-[10px] font-bold text-texte-discret hover:text-succes-texte transition-colors"
                           >
                             {actionLoading === notif.id ? (
                               <Loader2 className="w-3 h-3 animate-spin" />
@@ -315,7 +315,7 @@ export default function NotificationBell({
                     <button
                       onClick={() => handleDelete(notif.id, !notif.lu)}
                       disabled={actionLoading === `del-${notif.id}`}
-                      className="opacity-0 group-hover:opacity-100 p-1 rounded-lg text-slate-300 dark:text-slate-600 hover:text-red-500 hover:bg-red-500/10 transition-all shrink-0 mt-0.5"
+                      className="opacity-0 group-hover:opacity-100 p-1 rounded-lg text-texte-discret hover:text-danger hover:bg-danger-soft transition-all shrink-0 mt-0.5"
                     >
                       {actionLoading === `del-${notif.id}` ? (
                         <Loader2 className="w-3 h-3 animate-spin" />
@@ -331,8 +331,8 @@ export default function NotificationBell({
 
           {/* Footer */}
           {notifications.length > 0 && (
-            <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 shrink-0">
-              <p className="text-center text-[10px] text-slate-400">
+            <div className="px-4 py-3 border-t border-bordure shrink-0">
+              <p className="text-center text-[10px] text-texte-discret">
                 {notifications.length} notification{notifications.length > 1 ? "s" : ""} au total
               </p>
             </div>
