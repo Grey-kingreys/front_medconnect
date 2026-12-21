@@ -20,6 +20,10 @@ const PERIMETRE = [
   "app/dashboard/credits",
   "app/dashboard/appareils",
   "app/dashboard/medicaments",
+  "app/dashboard/page.tsx",
+  "components/dashboard",
+  "app/dashboard/structure",
+  "app/dashboard/membres",
 ];
 
 const INTERDITS: [string, RegExp][] = [
@@ -41,11 +45,11 @@ function fichiers(dossier: string): string[] {
   });
 }
 
-const sources = PERIMETRE.flatMap((d) => fichiers(join(racine, d)))
+const sources = PERIMETRE.flatMap((d) => (/\.tsx?$/.test(d) ? [join(racine, d)] : fichiers(join(racine, d))))
   .filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))
   .map((f) => ({ f: f.slice(racine.length + 1), texte: readFileSync(f, "utf8") }));
 
-describe("pages pharmacie (C3a et C3b) selon la charte", () => {
+describe("pages pharmacie (C3a, C3b et C3c) selon la charte", () => {
   it("le périmètre contient des fichiers", () => expect(sources.length).toBeGreaterThan(10));
 
   for (const [nom, motif] of INTERDITS) {
