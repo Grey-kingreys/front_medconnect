@@ -36,7 +36,7 @@ import {
   peutAugmenter,
   raisonListe,
   raisonNonVendable,
-  rechercherDansStock,
+  rechercherVendable,
   retirerDuPanier,
   telephonePrescripteurValide,
   totalPanier,
@@ -130,7 +130,7 @@ export default function NouveauCreditPage() {
   const stocks = stock ?? [];
   const total = totalPanier(panier, stocks);
   const surOrdonnance = medicamentsSurOrdonnance(panier, stocks);
-  const resultats = rechercherDansStock(stocks, texte);
+  const resultats = rechercherVendable(stocks, texte);
   const verrouille = envoi;
 
   // Toute modification du contenu change la clé d'envoi : seule une relance identique rejoue la même vente.

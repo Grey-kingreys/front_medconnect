@@ -66,7 +66,7 @@ import {
   plafondVente,
   raisonListe,
   raisonNonVendable,
-  rechercherDansStock,
+  rechercherVendable,
   reconcilierPanier,
   retirerDuPanier,
   retirerLignes,
@@ -308,10 +308,10 @@ export default function NouvelleVentePage() {
   const stocks = stock ?? [];
   const surOrdonnance = medicamentsSurOrdonnance(panier, stocks);
   const total = totalPanier(panier, stocks);
-  const resultats = rechercherDansStock(stocks, texte);
+  const resultats = rechercherVendable(stocks, texte);
   const plusDeResultats =
     resultats.length === NOMBRE_MAX_RESULTATS &&
-    rechercherDansStock(
+    rechercherVendable(
       stocks.filter((s) => !resultats.includes(s)),
       texte,
     ).length > 0;

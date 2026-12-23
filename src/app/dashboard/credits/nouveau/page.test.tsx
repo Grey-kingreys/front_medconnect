@@ -129,6 +129,14 @@ describe("nouveau crédit", () => {
     expect(creerVente.mock.calls[0][1]).toMatchObject({ clientCreditId: "c1", ordonnanceVerifiee: true });
   });
 
+  it("n'affiche pas un médicament dont toutes les boîtes sont périmées", async () => {
+    chargerStock.mockResolvedValue([stock("s1", "Paracétamol"), { ...stock("s9", "Augmentin"), quantite: 12, quantiteVendable: 0 }]);
+    render(<NouveauCreditPage />);
+    await screen.findByRole("button", { name: "Ajouter Paracétamol" });
+    expect(screen.queryByRole("button", { name: "Ajouter Augmentin" })).toBeNull();
+    expect(screen.queryByText("Augmentin")).toBeNull();
+  });
+
   it("refuse sans client ni médicament, sans appeler l'API", async () => {
     render(<NouveauCreditPage />);
     await screen.findByRole("button", { name: "Ajouter Paracétamol" });
