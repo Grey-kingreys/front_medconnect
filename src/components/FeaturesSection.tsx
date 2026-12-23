@@ -17,7 +17,7 @@ const features = [
     title: "Carnet de Santé Numérique",
     description:
       "Centralisez votre dossier médical : ordonnances, résultats d'analyses, vaccinations et antécédents.",
-    badge: "Hors-ligne",
+    badge: "Partagé",
   },
   {
     icon: MapPin,

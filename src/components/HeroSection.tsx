@@ -104,8 +104,8 @@ function PhoneMockup() {
           <Smartphone className="w-4 h-4 text-texte-action" />
         </div>
         <div>
-          <p className="text-[10px] font-semibold text-texte">Hors-ligne</p>
-          <p className="text-[8px] text-texte-discret">Accès permanent</p>
+          <p className="text-[10px] font-semibold text-texte">Installable</p>
+          <p className="text-[8px] text-texte-discret">Sur votre téléphone</p>
         </div>
       </div>
     </div>
