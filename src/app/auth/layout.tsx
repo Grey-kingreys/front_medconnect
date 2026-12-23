@@ -1,6 +1,7 @@
 import { LogoMarque } from "@/components/LogoMarque";
 import Link from "next/link";
 import ToastProvider from "@/components/Toast";
+import BadgesConnexion from "./BadgesConnexion";
 
 export default function AuthLayout({
   children,
@@ -41,17 +42,8 @@ export default function AuthLayout({
             orientation IA, tout dans votre poche.
           </p>
 
-          {/* Feature pills */}
-          <div className="flex flex-wrap gap-3">
-            {["Sécurisé", "Gratuit"].map((tag) => (
-              <span
-                key={tag}
-                className="px-3 py-1.5 text-xs font-medium text-texte-action bg-action-soft border border-bordure rounded-full"
-              >
-                ✓ {tag}
-              </span>
-            ))}
-          </div>
+          {/* Atouts : « Hors-ligne » seulement dans la caisse desktop */}
+          <BadgesConnexion />
         </div>
 
         {/* Footer */}
