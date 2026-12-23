@@ -25,13 +25,7 @@ import {
 import { getOrdonnances, Ordonnance } from "@/lib/api_carnet";
 import { openStoredFile } from "@/lib/api_storage";
 import DoctorAddRecordModal from "@/components/DoctorAddRecordModal";
-
-interface MedicamentItem {
-  nom: string;
-  dosage: string;
-  duree: string;
-  instructions: string;
-}
+import { lireMedicaments } from "@/lib/medicaments_ordonnance";
 
 export default function OrdonnancesPage() {
   const { user } = useAuth();
@@ -72,17 +66,9 @@ export default function OrdonnancesPage() {
 
   const filtered = ordonnances.filter(o => 
     (o.medecinNom || "").toLowerCase().includes(search.toLowerCase()) ||
-    o.medicaments.toLowerCase().includes(search.toLowerCase()) ||
+    lireMedicaments(o.medicaments).some((m) => m.nom.toLowerCase().includes(search.toLowerCase())) ||
     (o.notes || "").toLowerCase().includes(search.toLowerCase())
   );
-
-  const parseMedicaments = (json: string): MedicamentItem[] => {
-    try {
-      return JSON.parse(json);
-    } catch {
-      return [];
-    }
-  };
 
   if (loading) {
     return (
@@ -145,7 +131,7 @@ export default function OrdonnancesPage() {
             </div>
           ) : (
             filtered.map((o) => {
-              const meds = parseMedicaments(o.medicaments);
+              const meds = lireMedicaments(o.medicaments);
               const isExpired = o.dateExpiration && new Date(o.dateExpiration) < new Date();
               
               return (
@@ -231,18 +217,25 @@ export default function OrdonnancesPage() {
                   </div>
                   
                   <div className="space-y-3">
-                    {parseMedicaments(selectedOrdonnance.medicaments).map((m, i) => (
+                    {lireMedicaments(selectedOrdonnance.medicaments).length === 0 && (
+                      <p className="text-sm text-texte-discret">Aucun médicament renseigné sur cette ordonnance.</p>
+                    )}
+                    {lireMedicaments(selectedOrdonnance.medicaments).map((m, i) => (
                       <div key={i} className="p-5 bg-surface-alt border border-bordure rounded-3xl group hover:border-action transition-colors">
                         <div className="flex items-start justify-between gap-4 mb-2">
                           <h5 className="text-lg font-black text-texte group-hover:text-texte-action transition-colors">{m.nom}</h5>
-                          <span className="px-3 py-1 bg-action-soft text-texte-action text-[10px] font-black rounded-full border border-action">{m.dosage}</span>
+                          {m.dosage && <span className="px-3 py-1 bg-action-soft text-texte-action text-[10px] font-black rounded-full border border-action">{m.dosage}</span>}
                         </div>
-                        <div className="flex gap-4 text-xs text-texte-discret">
-                          <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> Pendant {m.duree}</span>
-                        </div>
-                        <div className="mt-3 pt-3 border-t border-bordure">
-                          <p className="text-xs text-texte-discret leading-relaxed italic">"{m.instructions}"</p>
-                        </div>
+                        {m.duree && (
+                          <div className="flex gap-4 text-xs text-texte-discret">
+                            <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> Pendant {m.duree}</span>
+                          </div>
+                        )}
+                        {m.instructions && (
+                          <div className="mt-3 pt-3 border-t border-bordure">
+                            <p className="text-xs text-texte-discret leading-relaxed italic">&laquo;&nbsp;{m.instructions}&nbsp;&raquo;</p>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
