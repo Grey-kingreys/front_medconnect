@@ -42,7 +42,7 @@ const testimonials = [
     location: "Lomé, Togo",
     avatar: "AC",
     rating: 5,
-    text: "L'accès hors-ligne au carnet de santé est un game-changer dans les zones rurales. Nos patients gardent leurs données même sans connexion internet.",
+    text: "Le carnet partagé entre structures nous fait gagner du temps : l'historique d'un patient suivi ailleurs est déjà là.",
   },
   {
     name: "Ousmane Bah",
