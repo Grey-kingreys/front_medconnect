@@ -123,6 +123,7 @@ export default function StructuredData() {
       "Géolocalisation des hôpitaux et pharmacies",
       "Urgences 24/7",
       "Pharmacie en ligne",
+      "Mode hors-ligne",
       "Rappels de vaccination",
       "Gestion des ordonnances",
     ],

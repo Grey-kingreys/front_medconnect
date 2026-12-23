@@ -1,2 +1,4 @@
 # Hooks git : fins de ligne LF obligatoires, sinon sh echoue (worktrees, checkout Windows)
 .githooks/* text eol=lf
+# Vecteurs de test partagés avec le back : comparés octet par octet, toujours en LF.
+src/lib/caisse/regles/vecteurs/*.json text eol=lf

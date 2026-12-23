@@ -47,7 +47,7 @@ export default function CTASection() {
 
         <p className="text-lg sm:text-xl text-texte-discret max-w-2xl mx-auto leading-relaxed mb-10">
           Rejoignez des milliers d&apos;utilisateurs qui font confiance à MedConnecte
-          pour leur santé. Gratuit et sécurisé.
+          pour leur santé. Gratuit, sécurisé et disponible hors-ligne.
         </p>
 
         {/* CTA Buttons.
