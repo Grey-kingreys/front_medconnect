@@ -40,7 +40,13 @@ vi.mock("@/lib/api_ventes", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api_ventes")>()),
   creerVente,
 }));
-vi.mock("@/lib/caisse/source_active", () => ({ sourceCaisse: () => ({ chargerStock }) }));
+// Web : la source caisse en ligne appelle l'API et renvoie la vente (comme source_en_ligne).
+vi.mock("@/lib/caisse/source_active", () => ({
+  sourceCaisse: () => ({
+    chargerStock,
+    creerVente: (s: string, c: unknown, k: string) => creerVente(s, c, k).then((r: { data: unknown }) => r.data),
+  }),
+}));
 
 const stock = (id: string, nom: string): StockMedicament => ({
   id,
@@ -121,6 +127,14 @@ describe("nouveau crédit", () => {
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer le crédit" }));
     await waitFor(() => expect(creerVente).toHaveBeenCalledTimes(1));
     expect(creerVente.mock.calls[0][1]).toMatchObject({ clientCreditId: "c1", ordonnanceVerifiee: true });
+  });
+
+  it("n'affiche pas un médicament dont toutes les boîtes sont périmées", async () => {
+    chargerStock.mockResolvedValue([stock("s1", "Paracétamol"), { ...stock("s9", "Augmentin"), quantite: 12, quantiteVendable: 0 }]);
+    render(<NouveauCreditPage />);
+    await screen.findByRole("button", { name: "Ajouter Paracétamol" });
+    expect(screen.queryByRole("button", { name: "Ajouter Augmentin" })).toBeNull();
+    expect(screen.queryByText("Augmentin")).toBeNull();
   });
 
   it("refuse sans client ni médicament, sans appeler l'API", async () => {

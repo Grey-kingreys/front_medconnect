@@ -127,6 +127,11 @@ export function demandeEnUm(panier: PanierVente, stock: StockMedicament): number
     .reduce((somme, l) => somme + quantiteDemandee(stock, l.unite, l.nombre), 0);
 }
 
+/** Vrai quand il reste des boîtes et que toutes sont périmées (rien de vendable). */
+export function toutEstPerime(stock: StockMedicament): boolean {
+  return stock.quantite > 0 && stock.quantiteVendable === 0;
+}
+
 /** Raison d'affichage dans la liste : rupture si rien ne peut se vendre, sinon la raison de `raisonNonVendable`. */
 export function raisonListe(stock: StockMedicament, unite: UniteVente, sansPlafond = false): RaisonListe | null {
   const plafond = plafondVente(stock, sansPlafond);
@@ -143,7 +148,7 @@ export function avertissementStock(
   demandeUm: number,
   sansPlafond = false,
 ): AvertissementStock | null {
-  if (stock.quantite > 0 && stock.quantiteVendable === 0) return "perime-seulement";
+  if (toutEstPerime(stock)) return "perime-seulement";
   if (demandeUm <= plafondVente(stock)) return null;
   // Hors ligne sur le poste : pas de refus, la vente sera à régulariser (D737).
   return sansPlafond ? "a-regulariser" : "stock-insuffisant";
@@ -196,6 +201,14 @@ export function rechercherDansStock(stocks: StockMedicament[], texte: string): S
             normaliser(s.medicament.nomGenerique ?? "").includes(recherche),
         );
   return trouves.slice(0, NOMBRE_MAX_RESULTATS);
+}
+
+/** Recherche de la vente et du crédit : comme `rechercherDansStock`, sans les médicaments dont toutes les boîtes sont périmées. */
+export function rechercherVendable(stocks: StockMedicament[], texte: string): StockMedicament[] {
+  return rechercherDansStock(
+    stocks.filter((s) => !toutEstPerime(s)),
+    texte,
+  );
 }
 
 /** Un panier sans ligne n'a plus de clé d'envoi ni d'ordonnance vue ; le client est conservé. */
