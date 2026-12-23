@@ -104,8 +104,8 @@ function PhoneMockup() {
           <Smartphone className="w-4 h-4 text-texte-action" />
         </div>
         <div>
-          <p className="text-[10px] font-semibold text-texte">Installable</p>
-          <p className="text-[8px] text-texte-discret">Sur votre téléphone</p>
+          <p className="text-[10px] font-semibold text-texte">Hors-ligne</p>
+          <p className="text-[8px] text-texte-discret">Accès permanent</p>
         </div>
       </div>
     </div>
@@ -191,6 +191,7 @@ export default function HeroSection() {
               {[
                 { icon: Shield, text: "Données chiffrées" },
                 { icon: Smartphone, text: "PWA installable" },
+                { icon: Activity, text: "Mode hors-ligne" },
               ].map((badge, i) => (
                 <div
                   key={i}
