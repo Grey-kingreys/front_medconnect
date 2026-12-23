@@ -14,7 +14,7 @@ import { nouvelleCleIdempotence } from "@/lib/api_carnet";
 import { type ClientCreditResume } from "@/lib/api_credit";
 import { sourcePharmacie } from "@/lib/caisse/source_pharmacie_active";
 import type { StockMedicament } from "@/lib/api_pharmacie";
-import { codeErreurVente, creerVente, type UniteVente } from "@/lib/api_ventes";
+import { codeErreurVente, type UniteVente } from "@/lib/api_ventes";
 import { LIBELLES_UNITE_MINIMALE, formaterQuantite } from "@/lib/caisse/regles/quantites";
 import { sourceCaisse } from "@/lib/caisse/source_active";
 import { estErreurReseau } from "@/lib/erreurs_api";
@@ -167,13 +167,14 @@ export default function NouveauCreditPage() {
     setEnvoi(true);
     cleEnvoi.current ??= nouvelleCleIdempotence();
     try {
-      const res = await creerVente(
+      // Même source que la page de vente : sur le poste desktop, la base locale (le crédit se synchronise ensuite).
+      const vente = await sourceCaisse().creerVente(
         structureId,
         // La case « J'ai vu l'ordonnance » vit dans la page : on la reporte sur le panier lu par corpsVente.
         corpsCredit({ ...panier, ordonnanceVue }, surOrdonnance.length > 0, client, dateLimite),
         cleEnvoi.current,
       );
-      const id = res.data.clientCreditId ?? res.data.credit?.clientCreditId ?? (client.genre === "existant" ? client.id : null);
+      const id = vente.clientCreditId ?? vente.credit?.clientCreditId ?? (client.genre === "existant" ? client.id : null);
       router.push(id ? `/dashboard/credits/${encodeURIComponent(id)}` : "/dashboard/credits");
     } catch (err) {
       envoiRef.current = false;

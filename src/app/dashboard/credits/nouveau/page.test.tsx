@@ -40,7 +40,13 @@ vi.mock("@/lib/api_ventes", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api_ventes")>()),
   creerVente,
 }));
-vi.mock("@/lib/caisse/source_active", () => ({ sourceCaisse: () => ({ chargerStock }) }));
+// Web : la source caisse en ligne appelle l'API et renvoie la vente (comme source_en_ligne).
+vi.mock("@/lib/caisse/source_active", () => ({
+  sourceCaisse: () => ({
+    chargerStock,
+    creerVente: (s: string, c: unknown, k: string) => creerVente(s, c, k).then((r: { data: unknown }) => r.data),
+  }),
+}));
 
 const stock = (id: string, nom: string): StockMedicament => ({
   id,
