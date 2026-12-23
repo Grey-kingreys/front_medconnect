@@ -24,6 +24,8 @@ import {
   messageCorrections,
   raisonNonVendable,
   rechercherDansStock,
+  rechercherVendable,
+  toutEstPerime,
   reconcilierPanier,
   retirerDuPanier,
   retirerLignes,
@@ -571,5 +573,29 @@ describe("téléphone du prescripteur", () => {
     expect(telephonePrescripteurValide("+224 622 11 22 33")).toBe(true);
     expect(telephonePrescripteurValide("12345")).toBe(false);
     expect(telephonePrescripteurValide("62+211223")).toBe(false);
+  });
+});
+
+describe("toutEstPerime et rechercherVendable", () => {
+  const perime = stock("p", { quantite: 12, quantiteVendable: 0 }, "Augmentin");
+  const mixte = stock("m", { quantite: 12, quantiteVendable: 5 }, "Amoxicilline");
+  const rupture = stock("r", { quantite: 0, quantiteVendable: 0 }, "Ventoline");
+  const ancien = stock("a", { quantite: 12 }, "Aspirine");
+  const stocks = [perime, mixte, rupture, ancien];
+
+  it("toutEstPerime : seulement quand il reste des boîtes et aucune n'est vendable", () => {
+    expect(toutEstPerime(perime)).toBe(true);
+    expect(toutEstPerime(mixte)).toBe(false);
+    expect(toutEstPerime(rupture)).toBe(false);
+    expect(toutEstPerime(ancien)).toBe(false);
+  });
+
+  it("rechercherVendable écarte les fiches entièrement périmées et garde les autres", () => {
+    expect(rechercherVendable(stocks, "").map((s) => s.id)).toEqual(["m", "r", "a"]);
+    expect(rechercherVendable(stocks, "augmentin")).toEqual([]);
+  });
+
+  it("rechercherDansStock garde les périmés (inventaire, réception)", () => {
+    expect(rechercherDansStock(stocks, "augmentin").map((s) => s.id)).toEqual(["p"]);
   });
 });

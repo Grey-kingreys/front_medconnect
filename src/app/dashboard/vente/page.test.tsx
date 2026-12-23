@@ -501,20 +501,17 @@ describe("Nouvelle vente", () => {
     expect(champ).toHaveValue("spas");
   });
 
-  it("périmé seulement : l'avertissement de la liste n'est pas doublé sous la ligne du panier", async () => {
+  it("périmé seulement : le médicament n'apparaît pas dans la recherche, ni par Entrée", async () => {
     render(<NouvelleVentePage />);
-    await screen.findByText("Augmentin");
-    ajouter("Augmentin");
+    await screen.findByText("Paracétamol");
+    expect(screen.queryByText("Augmentin")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ajouter Augmentin au panier" })).toBeNull();
 
-    const aviss = "Il ne reste que des boîtes périmées : vous devrez choisir le lot à sortir.";
-    expect(screen.getAllByText(aviss)).toHaveLength(1);
-    // Il reste de la place au panier (12 boîtes périmées) : aucun texte de plafond en plus.
-    expect(screen.queryByText("Vous avez pris tout le stock disponible.")).toBeNull();
-    const plus = screen.getByRole("button", { name: "Augmenter la quantité de Augmentin" });
-    for (let i = 0; i < 11; i++) fireEvent.click(plus);
-    expect(plus).toBeDisabled();
-    expect(screen.getAllByText("Vous avez pris tout le stock disponible.")).toHaveLength(1);
-    expect(screen.getAllByText(aviss)).toHaveLength(1);
+    const champ = screen.getByLabelText("Rechercher un médicament");
+    fireEvent.change(champ, { target: { value: "augmentin" } });
+    fireEvent.keyDown(champ, { key: "Enter" });
+    expect(screen.queryByText("Augmentin")).toBeNull();
+    expect(champ).toHaveValue("augmentin");
   });
 
   it("un stock négatif d'un ancien serveur se lit 0 sans signe moins", async () => {
@@ -580,8 +577,8 @@ describe("Nouvelle vente", () => {
           code: "SORTIE_MANUELLE_REQUISE",
           details: [
             {
-              stockId: "sa",
-              nom: "Augmentin",
+              stockId: "s1",
+              nom: "Paracétamol",
               lots: [{ lotId: "l-p", numeroLot: "AG23C777", dateExpiration: "2026-09-01T00:00:00.000Z", quantite: 12 }],
             },
           ],
@@ -589,14 +586,13 @@ describe("Nouvelle vente", () => {
       )
       .mockResolvedValueOnce(succesVente());
     render(<NouvelleVentePage />);
-    await screen.findByText("Augmentin");
-    expect(screen.getByText("Il ne reste que des boîtes périmées : vous devrez choisir le lot à sortir.")).toBeInTheDocument();
-    ajouter("Augmentin");
+    await screen.findByText("Paracétamol");
+    ajouter("Paracétamol");
 
     await confirmerLaVente();
 
     const dialogue = await screen.findByRole("dialog", { name: "Sortie d'un lot périmé" });
-    expect(dialogue).toHaveTextContent("Il ne reste que des boîtes périmées de Augmentin.");
+    expect(dialogue).toHaveTextContent("Il ne reste que des boîtes périmées de Paracétamol.");
     fireEvent.click(within(dialogue).getByRole("button", { name: "Vendre ce lot" }));
     expect(within(dialogue).getByText("Choisissez un lot et indiquez un motif de 3 caractères au moins.")).toBeInTheDocument();
     expect(creerVente).toHaveBeenCalledTimes(1);
@@ -608,7 +604,7 @@ describe("Nouvelle vente", () => {
     expect(await screen.findByRole("heading", { name: "Vente enregistrée" })).toBeInTheDocument();
     expect(creerVente).toHaveBeenCalledTimes(2);
     expect(creerVente.mock.calls[1][1].lignes).toEqual([
-      { stockId: "sa", quantite: 1, unite: "BOITE", sortieManuelle: { lotId: "l-p", motif: "Demande du médecin" } },
+      { stockId: "s1", quantite: 1, unite: "BOITE", sortieManuelle: { lotId: "l-p", motif: "Demande du médecin" } },
     ]);
     expect(creerVente.mock.calls[1][2]).not.toBe(creerVente.mock.calls[0][2]);
   });
@@ -620,12 +616,12 @@ describe("Nouvelle vente", () => {
         details: [{ stockId, nom, lots: [{ lotId, numeroLot, dateExpiration: "2026-09-01T00:00:00.000Z", quantite: 3 }] }],
       });
     creerVente
-      .mockRejectedValueOnce(refusSortie("sa", "Augmentin", "l-a", "AG23C777"))
+      .mockRejectedValueOnce(refusSortie("sd", "Doliprane 500 mg", "l-a", "AG23C777"))
       .mockRejectedValueOnce(refusSortie("s1", "Paracétamol", "l-b", "PA11B222"))
       .mockResolvedValueOnce(succesVente());
     render(<NouvelleVentePage />);
-    await screen.findByText("Augmentin");
-    ajouter("Augmentin");
+    await screen.findByText("Doliprane 500 mg");
+    ajouter("Doliprane 500 mg");
     ajouter("Paracétamol");
 
     await confirmerLaVente();
@@ -649,7 +645,7 @@ describe("Nouvelle vente", () => {
 
     expect(await screen.findByRole("heading", { name: "Vente enregistrée" })).toBeInTheDocument();
     expect(creerVente.mock.calls[2][1].lignes).toEqual([
-      { stockId: "sa", quantite: 1, unite: "BOITE", sortieManuelle: { lotId: "l-a", motif: "Demande du médecin" } },
+      { stockId: "sd", quantite: 1, unite: "UNITE", sortieManuelle: { lotId: "l-a", motif: "Demande du médecin" } },
       { stockId: "s1", quantite: 1, unite: "BOITE", sortieManuelle: { lotId: "l-b", motif: "Aucun autre lot" } },
     ]);
   });

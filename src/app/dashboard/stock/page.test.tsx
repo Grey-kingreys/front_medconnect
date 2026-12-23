@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api_auth";
 import { exporterStock, getMyStock, listerLotsFiche, updateStockQuantite, type StockMedicament } from "@/lib/api_pharmacie";
@@ -295,6 +295,25 @@ describe("Page du stock", () => {
       expect(ligne("Doliprane").textContent).toContain("02/11/2026");
       expect(ligne("Doliprane").textContent).toContain("Périmé");
       expect(screen.getByText(/02\/11\/2026/).className).toContain("text-danger");
+    });
+
+    it("pastille « Périmé » quand toutes les boîtes sont périmées", async () => {
+      vi.mocked(getMyStock).mockResolvedValue(
+        reponse([doliprane(12, { quantiteVendable: 0, dateExpiration: "2026-11-02T00:00:00.000Z" })]),
+      );
+      render(<StockPage />);
+      await screen.findByText("Doliprane");
+      const pastille = within(ligne("Doliprane")).getByText("Périmé", { selector: "span.bg-danger-soft" });
+      expect(pastille.className).toContain("text-danger");
+    });
+
+    it("pas de pastille quand une partie des lots reste vendable", async () => {
+      vi.mocked(getMyStock).mockResolvedValue(
+        reponse([doliprane(12, { quantiteVendable: 5, dateExpiration: "2026-11-02T00:00:00.000Z" })]),
+      );
+      render(<StockPage />);
+      await screen.findByText("Doliprane");
+      expect(ligne("Doliprane").querySelector("span.bg-danger-soft")).toBeNull();
     });
 
     it("ne marque pas périmée une date du jour même", async () => {

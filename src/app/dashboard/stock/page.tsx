@@ -430,6 +430,8 @@ export default function StockPage() {
                   const jourPeremption = s.dateExpiration ? s.dateExpiration.slice(0, 10) : null;
                   // Le jour même reste vendable : périmé seulement après le jour de péremption.
                   const perime = jourPeremption !== null && jourPeremption < aujourdhui;
+                  // Toutes les boîtes sont périmées (un ancien serveur sans `quantiteVendable` : date de la fiche passée).
+                  const toutPerime = s.quantite > 0 && (s.quantiteVendable !== undefined ? s.quantiteVendable === 0 : perime);
                   const lotsEnStock = (s.lots ?? []).filter((l) => l.quantite > 0).length;
                   return (
                   <tr key={s.id} className={`${ui.ligneTableau} group`}>
@@ -491,6 +493,7 @@ export default function StockPage() {
                         ) : (
                           <span className={ui.badge.succes}>OK</span>
                         )}
+                        {toutPerime && <span className={ui.badge.danger}>Périmé</span>}
                         {s.qualifie === false && (
                           <span className={ui.badge.attention}>À qualifier</span>
                         )}
