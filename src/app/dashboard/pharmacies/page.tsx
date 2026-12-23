@@ -1,4 +1,6 @@
 "use client";
+// Dette préexistante, backlog points 21 et 22
+/* eslint-disable react-hooks/set-state-in-effect */
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 
 import { useState, useEffect, useCallback } from "react";
@@ -58,7 +60,7 @@ export default function PharmaciesPage() {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-4">
         <LoadingSpinner />
-        <p className="text-slate-500 animate-pulse">Recherche des pharmacies...</p>
+        <p className="text-texte-discret animate-pulse">Recherche des pharmacies...</p>
       </div>
     );
   }
@@ -103,42 +105,42 @@ export default function PharmaciesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: "var(--font-outfit)" }}>
+          <h1 className="text-3xl font-black text-texte tracking-tight">
             Pharmacies Proches
           </h1>
-          <p className="text-slate-500 text-sm mt-1">Trouvez les pharmacies de garde et vérifiez la disponibilité des médicaments.</p>
+          <p className="text-texte-discret text-sm mt-1">Trouvez les pharmacies de garde et vérifiez la disponibilité des médicaments.</p>
         </div>
         
         <div className="flex items-center gap-3">
-          <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-1 shadow-sm">
+          <div className="flex items-center bg-surface border border-bordure rounded-2xl p-1 shadow-sm">
             <button 
               onClick={() => setViewMode("list")}
-              className={`p-2 rounded-xl transition-all ${viewMode === "list" ? "bg-emerald-500 text-white shadow-lg" : "text-slate-500 hover:text-emerald-500"}`}
+              className={`p-2 rounded-xl transition-all ${viewMode === "list" ? "bg-action text-on-action shadow-sm" : "text-texte-discret hover:text-succes-texte"}`}
             >
               <LayoutGrid className="w-5 h-5" />
             </button>
             <button 
               onClick={() => setViewMode("map")}
-              className={`p-2 rounded-xl transition-all ${viewMode === "map" ? "bg-emerald-500 text-white shadow-lg" : "text-slate-500 hover:text-emerald-500"}`}
+              className={`p-2 rounded-xl transition-all ${viewMode === "map" ? "bg-action text-on-action shadow-sm" : "text-texte-discret hover:text-succes-texte"}`}
             >
               <MapIcon className="w-5 h-5" />
             </button>
           </div>
           <div className="relative w-full sm:w-64">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret" />
             <input 
               type="text" 
               placeholder="Ville, nom..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm focus:outline-none focus:border-emerald-500 transition-all shadow-sm"
+              className="w-full pl-12 pr-4 py-3 bg-surface border border-bordure rounded-2xl text-sm focus:outline-none focus:border-succes transition-all shadow-sm"
             />
           </div>
         </div>
       </div>
 
       {viewMode === "map" ? (
-        <div className="relative h-[600px] rounded-[3rem] overflow-hidden border border-slate-200 dark:border-slate-800 shadow-2xl">
+        <div className="relative h-[600px] rounded-[3rem] overflow-hidden border border-bordure shadow-sm">
           <GlobePicker 
             structures={filtered.map(p => ({
               id: p.id,
@@ -157,26 +159,26 @@ export default function PharmaciesPage() {
           {/* Overlay info if selected from map */}
           {selectedPharmacy && (
             <div className="absolute bottom-8 left-8 right-8 sm:left-auto sm:right-8 sm:w-96 animate-slide-up">
-              <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
+              <div className="bg-surface rounded-3xl p-6 shadow-sm border border-bordure">
                 <div className="flex items-center justify-between mb-4">
-                  <div className="p-3 bg-emerald-500/10 rounded-2xl text-emerald-500"><Pill className="w-6 h-6" /></div>
-                  <button onClick={() => setSelectedPharmacy(null)} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full"><XCircle className="w-5 h-5 text-slate-400" /></button>
+                  <div className="p-3 bg-succes-soft rounded-2xl text-succes-texte"><Pill className="w-6 h-6" /></div>
+                  <button onClick={() => setSelectedPharmacy(null)} className="p-2 hover:bg-surface-alt rounded-full"><XCircle className="w-5 h-5 text-texte-discret" /></button>
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{selectedPharmacy.nom}</h3>
-                <p className="text-sm text-slate-500 mb-4 flex items-center gap-2"><MapPin className="w-4 h-4" /> {selectedPharmacy.adresse}, {selectedPharmacy.ville}</p>
+                <h3 className="text-xl font-bold text-texte mb-2">{selectedPharmacy.nom}</h3>
+                <p className="text-sm text-texte-discret mb-4 flex items-center gap-2"><MapPin className="w-4 h-4" /> {selectedPharmacy.adresse}, {selectedPharmacy.ville}</p>
                 
                 <div className="flex items-center gap-2 text-xs font-bold mb-6">
-                  <span className={`px-2 py-0.5 rounded-full uppercase tracking-widest ${isOpenNow(selectedPharmacy) ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}`}>
+                  <span className={`px-2 py-0.5 rounded-full uppercase tracking-widest ${isOpenNow(selectedPharmacy) ? 'bg-succes-soft text-succes-texte' : 'bg-danger-soft text-danger'}`}>
                     {isOpenNow(selectedPharmacy) ? 'Ouvert' : 'Fermé'}
                   </span>
                   {selectedPharmacy.estDeGarde && (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 uppercase tracking-widest">De Garde</span>
+                    <span className="px-2 py-0.5 rounded-full bg-attention-soft text-attention-texte uppercase tracking-widest">De Garde</span>
                   )}
                 </div>
 
                 <button 
                   onClick={() => router.push(`/dashboard/medicaments?pharmacieId=${selectedPharmacy.id}`)}
-                  className="w-full py-4 bg-emerald-500 text-white rounded-2xl font-bold shadow-xl shadow-emerald-500/20 hover:bg-emerald-600 transition-all flex items-center justify-center gap-2"
+                  className="w-full py-4 bg-action text-on-action rounded-2xl font-bold shadow-sm hover:bg-action-hover transition-all flex items-center justify-center gap-2"
                 >
                   Consulter le stock <Package className="w-4 h-4" />
                 </button>
@@ -187,45 +189,45 @@ export default function PharmaciesPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.length === 0 ? (
-            <div className="col-span-full py-20 text-center bg-white dark:bg-slate-900 rounded-[3rem] border border-dashed border-slate-200 dark:border-slate-800">
-               <Pill className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-               <p className="text-slate-500 font-medium">Aucune pharmacie trouvée dans cette zone.</p>
+            <div className="col-span-full py-20 text-center bg-surface rounded-[3rem] border border-dashed border-bordure">
+               <Pill className="w-12 h-12 text-texte-discret mx-auto mb-4" />
+               <p className="text-texte-discret font-medium">Aucune pharmacie trouvée dans cette zone.</p>
             </div>
           ) : (
             filtered.map((p) => (
-              <div key={p.id} className="group bg-white dark:bg-[#0f172a]/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800/50 rounded-[2.5rem] p-8 hover:border-emerald-500/30 hover:shadow-2xl hover:shadow-emerald-500/5 transition-all duration-300 relative overflow-hidden">
+              <div key={p.id} className="group bg-surface border border-bordure rounded-[2.5rem] p-8 hover:border-succes/30 hover:shadow-sm transition-all duration-300 relative overflow-hidden">
                 {p.estDeGarde && (
-                  <div className="absolute top-0 right-0 px-6 py-2 bg-emerald-500 text-white text-[10px] font-black uppercase tracking-widest rounded-bl-3xl shadow-lg">
+                  <div className="absolute top-0 right-0 px-6 py-2 bg-action text-on-action text-[10px] font-black uppercase tracking-widest rounded-bl-3xl shadow-sm">
                     De Garde
                   </div>
                 )}
                 
                 <div className="space-y-6">
-                  <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 group-hover:scale-110 transition-transform">
+                  <div className="w-16 h-16 rounded-2xl bg-succes-soft flex items-center justify-center text-succes-texte group-hover:scale-110 transition-transform">
                     <Building2 className="w-8 h-8" />
                   </div>
                   
                   <div>
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{p.nom}</h3>
+                    <h3 className="text-xl font-bold text-texte mb-2">{p.nom}</h3>
                     <div className="space-y-2">
-                      <p className="text-sm text-slate-500 flex items-start gap-2"><MapPin className="w-4 h-4 shrink-0 mt-0.5 text-slate-400" /> {p.adresse} · {p.ville}</p>
-                      <p className="text-sm text-slate-500 flex items-center gap-2"><Phone className="w-4 h-4 text-slate-400" /> {p.telephone || "Non renseigné"}</p>
+                      <p className="text-sm text-texte-discret flex items-start gap-2"><MapPin className="w-4 h-4 shrink-0 mt-0.5 text-texte-discret" /> {p.adresse} · {p.ville}</p>
+                      <p className="text-sm text-texte-discret flex items-center gap-2"><Phone className="w-4 h-4 text-texte-discret" /> {p.telephone || "Non renseigné"}</p>
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 dark:border-slate-800/50 flex items-center justify-between">
-                    <div className={`flex items-center gap-2 text-xs font-bold ${isOpenNow(p) ? 'text-emerald-500' : 'text-rose-500'}`}>
+                  <div className="pt-4 border-t border-bordure flex items-center justify-between">
+                    <div className={`flex items-center gap-2 text-xs font-bold ${isOpenNow(p) ? 'text-succes-texte' : 'text-danger'}`}>
                       <Clock className="w-4 h-4" />
                       <span>{isOpenNow(p) ? 'Ouvert' : 'Fermé'}</span>
                     </div>
-                    <button className="p-3 bg-slate-50 dark:bg-slate-900 rounded-2xl text-slate-400 group-hover:text-emerald-500 group-hover:bg-emerald-500/10 transition-all">
+                    <button className="p-3 bg-surface-alt rounded-2xl text-texte-discret group-hover:text-succes-texte group-hover:bg-succes-soft transition-all">
                       <ExternalLink className="w-4 h-4" />
                     </button>
                   </div>
                   
                   <button 
                     onClick={() => router.push(`/dashboard/medicaments?pharmacieId=${p.id}`)}
-                    className="w-full py-4 bg-emerald-500/10 hover:bg-emerald-500 text-emerald-500 hover:text-white rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2"
+                    className="w-full py-4 bg-succes-soft hover:bg-action text-succes-texte hover:text-on-action rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2"
                   >
                     Voir les stocks <Package className="w-4 h-4" />
                   </button>

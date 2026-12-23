@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Loader2, Plus } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { listerReceptions, type PageReceptions } from "@/lib/api_pharmacie";
+import type { PageReceptions } from "@/lib/api_pharmacie";
+import { sourcePharmacie } from "@/lib/caisse/source_pharmacie_active";
 import { ALERTE_INFO, BOUTON_PRIMAIRE, CARTE, FOCUS } from "@/components/pharmacie/classes";
 import { ErreurAvecReessai } from "@/components/pharmacie/ErreurAvecReessai";
 import { formaterDateHeure } from "../ventes/affichage";
@@ -29,7 +30,8 @@ export default function ReceptionsPage() {
   useEffect(() => {
     if (!structureId) return;
     let actif = true;
-    listerReceptions(structureId, page)
+    sourcePharmacie()
+      .listerReceptions(structureId, page)
       .then((res) => {
         if (actif) setEtat({ statut: "pret", page: res.data });
       })
@@ -53,7 +55,7 @@ export default function ReceptionsPage() {
 
   if (loading || user === null) {
     return (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement...
       </div>
@@ -86,7 +88,7 @@ export default function ReceptionsPage() {
       <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
         {enTete}
         <div className={CARTE}>
-          <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+          <p className="text-mc-normal text-texte">
             Votre compte n&apos;est rattaché à aucune pharmacie. Adressez-vous à l&apos;administrateur de votre pharmacie.
           </p>
           <Link href="/dashboard" className={`${BOUTON_PRIMAIRE} mt-4`}>
@@ -100,7 +102,7 @@ export default function ReceptionsPage() {
   let corps;
   if (etat.statut === "chargement") {
     corps = (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement des réceptions...
       </div>
@@ -128,12 +130,12 @@ export default function ReceptionsPage() {
                   <th scope="col" className={`${ui.celluleEntete} text-right`}>Lots</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+              <tbody className="divide-y divide-bordure">
                 {receptions.map((r) => {
                   const lien = `/dashboard/receptions/${encodeURIComponent(r.id)}`;
-                  const classeLien = `block px-3 py-3 text-mc-normal text-slate-900 dark:text-white hover:underline ${FOCUS}`;
+                  const classeLien = `block px-3 py-3 text-mc-normal text-texte hover:underline ${FOCUS}`;
                   return (
-                    <tr key={r.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <tr key={r.id} className="hover:bg-surface-alt">
                       <td>
                         <Link href={lien} className={`${classeLien} font-semibold`}>
                           {formaterDateHeure(r.recueLe)}

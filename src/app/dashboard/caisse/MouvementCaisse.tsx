@@ -131,8 +131,8 @@ function ContenuMouvement({
       >
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-mc-moyen bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
-              <ArrowLeftRight className="w-6 h-6 text-primary-700 dark:text-primary-300" aria-hidden="true" />
+            <div className="h-10 w-10 rounded-mc-moyen bg-action-soft flex items-center justify-center shrink-0">
+              <ArrowLeftRight className="w-6 h-6 text-texte-action" aria-hidden="true" />
             </div>
             <h3 id={titleId} className={ui.texte.section}>
               Mouvement de caisse
@@ -141,11 +141,11 @@ function ContenuMouvement({
 
           <fieldset disabled={verrouille} className="space-y-5 min-w-0">
             <div role="radiogroup" aria-labelledby="legende-type-mouvement" className="space-y-2">
-              <p id="legende-type-mouvement" className="text-mc-normal font-medium text-slate-800 dark:text-slate-200">
+              <p id="legende-type-mouvement" className="text-mc-normal font-medium text-texte">
                 Type de mouvement
               </p>
               {TYPES.map((t) => (
-                <label key={t.valeur} className="flex items-center gap-3 text-mc-normal text-slate-700 dark:text-slate-200">
+                <label key={t.valeur} className="flex items-center gap-3 text-mc-normal text-texte">
                   <input
                     type="radio"
                     name="type-mouvement"
@@ -155,7 +155,7 @@ function ContenuMouvement({
                       setType(t.valeur);
                       setErreur(null);
                     }}
-                    className="w-4 h-4 accent-primary-600"
+                    className="w-4 h-4 accent-action"
                   />
                   {t.libelle}
                 </label>
@@ -163,7 +163,7 @@ function ContenuMouvement({
             </div>
 
             <div>
-              <label htmlFor="montant-mouvement" className="block text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-2">
+              <label htmlFor="montant-mouvement" className="block text-mc-normal font-medium text-texte mb-2">
                 Montant (GNF)
               </label>
               <input
@@ -182,14 +182,14 @@ function ContenuMouvement({
                 className={CHAMP}
               />
               {erreurMontant !== null && (
-                <p id="erreur-montant-mouvement" role="alert" className="text-mc-normal text-rose-700 dark:text-rose-300 mt-1">
+                <p id="erreur-montant-mouvement" role="alert" className="text-mc-normal text-danger mt-1">
                   {erreurMontant}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="mode-mouvement" className="block text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-2">
+              <label htmlFor="mode-mouvement" className="block text-mc-normal font-medium text-texte mb-2">
                 Mode
               </label>
               <select id="mode-mouvement" value={mode} onChange={(e) => setMode(e.target.value)} className={CHAMP}>
@@ -202,7 +202,7 @@ function ContenuMouvement({
             </div>
 
             <div>
-              <label htmlFor="motif-mouvement" className="block text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-2">
+              <label htmlFor="motif-mouvement" className="block text-mc-normal font-medium text-texte mb-2">
                 Motif
               </label>
               <input
@@ -217,7 +217,7 @@ function ContenuMouvement({
                 aria-describedby="aide-motif-mouvement"
                 className={CHAMP}
               />
-              <p id="aide-motif-mouvement" className="text-mc-legende text-slate-600 dark:text-slate-400 mt-1">
+              <p id="aide-motif-mouvement" className="text-mc-legende text-texte-discret mt-1">
                 Par exemple : dépôt au coffre, monnaie apportée
               </p>
             </div>

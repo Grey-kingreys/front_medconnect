@@ -8,13 +8,20 @@
  */
 import type { Referentiels } from "@/lib/api_caisse";
 import type { EtatPosteDesktop, ReponsePont, UtilisateurPoste } from "@/lib/caisse/contrat_desktop";
-import { estDomainePont, schemaUtilisateur, schemasParDomaine, type DomainePont, type NomMethodeAnomalie, type NomMethodeCaisse, type NomMethodeStock } from "@/lib/caisse/contrat_desktop_schemas";
+import { estDomainePont, schemaUtilisateur, schemasParDomaine, type DomainePont, type NomMethodeAnomalie, type NomMethodeCaisse, type NomMethodeCatalogue, type NomMethodeCredit, type NomMethodeFiche, type NomMethodeFournisseur, type NomMethodeInventaire, type NomMethodePoste, type NomMethodeReception, type NomMethodeStock } from "@/lib/caisse/contrat_desktop_schemas";
 import { permissionsRequises } from "@/lib/caisse/permissions_pont";
 import type { CoeurCaisse, ReponseAnnulation } from "./coeur";
 import { messageCorrectionEnregistree, MESSAGE_SORTIE_ENREGISTREE, MESSAGE_SORTIE_REJOUEE } from "./messages_stock";
 import { MESSAGE_ANOMALIE_TRAITEE } from "./anomalies_locales";
+import { MESSAGE_CLIENT_CREDIT_ENREGISTRE, MESSAGE_CLIENT_CREDIT_MODIFIE, MESSAGE_DATE_LIMITE_ENREGISTREE, MESSAGE_DATE_LIMITE_RETIREE, messageRemboursementEnregistre } from "./credit_locale";
+import { MESSAGE_IMPORT_DIFFERE_REJOUE, MESSAGE_IMPORT_MIS_DE_COTE } from "./import_differe_locale";
+import { MESSAGE_INVENTAIRE_REJOUE, messageInventaireEnregistre, nombreEcartsAuDelaDeLaTolerance } from "./inventaire_locale";
+import { messageReceptionEnregistree, MESSAGE_FOURNISSEUR_ENREGISTRE, MESSAGE_RECEPTION_REJOUEE } from "./reception_locale";
+import { MESSAGE_AUCUNE_MODIFICATION, MESSAGE_FICHE_AJOUTEE_HORS_LIGNE, MESSAGE_FICHE_DEJA_PRESENTE, MESSAGE_FICHE_ENREGISTREE_HORS_LIGNE } from "./fiche_edition_locale";
+import { MESSAGE_MISE_DE_COTE } from "./mise_de_cote_locale";
 import { RefusCaisse } from "./refus";
 import type { EtatSynchro } from "./synchro";
+import type { MotifBlocage } from "./types_synchro";
 import type { Utilisateur } from "./types_caisse";
 
 export const MESSAGE_VALIDATION = "Cette demande n'est pas valide.";
@@ -24,6 +31,7 @@ export const MESSAGE_NON_CONNECTE = "Vous n'êtes pas authentifié.";
 /** Même texte que le garde de permissions du back. */
 export const MESSAGE_PERMISSION_REFUSEE = "Vous n'avez pas la permission d'effectuer cette action.";
 export const MESSAGE_FONCTION_ABSENTE = "Cette fonction n'est pas encore disponible sur ce poste.";
+export const MESSAGE_OPERATION_NON_BLOQUEE = "Cette opération n'est pas celle qui bloque les envois de ce poste.";
 export const MESSAGE_ECHEC_ENREGISTREMENT =
   "L'enregistrement sur ce poste a échoué. Réessayez. Si cela persiste, redémarrez l'application.";
 
@@ -86,10 +94,20 @@ export interface DepsPasserelle {
   /** L'état du poste a changé : le rendu doit le relire. */
   etatChange(): void;
   /**
+   * Un compte confirmé d'une autre pharmacie veut utiliser ce poste (T2) : le processus principal range la base de
+   * `depuis`, redémarre et ramène celle de `vers`. Rend vrai si la bascule est lancée, faux si elle est refusée
+   * (garde anti-boucle) : le poste reste alors rattaché à `depuis`. Absent : aucune bascule.
+   */
+  changerDePharmacie?(bascule: { depuis: string; vers: string }): boolean;
+  /**
    * Enregistre un fichier généré par le poste (boîte « Enregistrer sous » du processus principal). Rend faux si la
    * personne a fermé la boîte sans enregistrer. Absent : l'export du stock n'est pas disponible.
    */
   enregistrerFichier?(nomFichier: string, contenu: Buffer): Promise<boolean>;
+  /** L'opération seule que le moteur dit bloquée (identifiant et motif), null sinon ou si le moteur n'est pas branché. */
+  operationBloquee?(): { evenementId: string; motif: MotifBlocage } | null;
+  /** L'opération bloquée vient d'être mise de côté : le moteur lève le blocage et un cycle est lancé sans l'attendre. */
+  apresMiseDeCote?(): void;
   /** Journal sans corps, sans jeton, sans donnée de vente. */
   journal(message: string): void;
 }
@@ -131,12 +149,22 @@ export class Passerelle {
   /**
    * Installe l'identité confirmée par le serveur (`donnees` : le champ `data` de `/auth/me`) et la garde en base
    * locale, sans jeton. Le premier compte de pharmacie (droit `caisse:utiliser`) rattache le poste à sa pharmacie
-   * (D741) ; un compte d'une autre pharmacie est gardé mais ne peut rien écrire. Renvoie faux si la réponse n'est
+   * (D741) ; un compte d'une autre pharmacie avec ce droit fait basculer le poste (T2), sinon il est gardé mais ne peut rien écrire. Renvoie faux si la réponse n'est
    * pas exploitable : l'identité courante ne change pas.
    */
   confirmerIdentite(donnees: unknown): boolean {
     const u = identiteDepuisProfil(donnees);
     if (u === null) return false;
+    const rattachee = this.deps.coeur.structureRattachee();
+    if (u.permissions.includes("caisse:utiliser") && rattachee !== null && rattachee !== u.structureId && this.deps.changerDePharmacie) {
+      // Le profil du nouveau compte n'est pas écrit dans la base de l'ancienne pharmacie : il le sera dans la sienne.
+      if (this.deps.changerDePharmacie({ depuis: rattachee, vers: u.structureId })) {
+        this.utilisateur = u;
+        this.deps.etatChange();
+        return true;
+      }
+      this.deps.journal("changement de pharmacie refusé : le poste reste rattaché à l'autre pharmacie");
+    }
     this.utilisateur = u;
     // Le profil complet de `/auth/me` (type de structure, rôle, etc.) pour le menu hors ligne, jamais un jeton.
     this.deps.coeur.enregistrerProfil({ ...sansJeton(donnees), utilisateurId: u.id });
@@ -173,8 +201,23 @@ export class Passerelle {
 
     const refus = this.controler(domaine, nom, valeurs);
     if (refus !== null) return refus;
+    // Une vente à crédit demande aussi credit:write (le serveur le recontrôle au rejeu).
+    if (domaine === "caisse" && nom === "creerVente") {
+      const corpsVente = valeurs[1] as { clientCreditId?: string; nouveauClientCredit?: unknown; dateLimiteCredit?: string; paiements?: { mode: string }[] };
+      const aCredit = Boolean(corpsVente.clientCreditId) || corpsVente.nouveauClientCredit !== undefined || (corpsVente.paiements?.some((p) => p.mode === "CREDIT") ?? false);
+      if (aCredit && !(this.utilisateur as UtilisateurPoste).permissions.includes("credit:write")) {
+        return echec(403, "PERMISSION_REFUSEE", MESSAGE_PERMISSION_REFUSEE);
+      }
+    }
     if (domaine === "stock" && nom === "exporter") return this.exporterStock(valeurs);
+    if (domaine === "reception") return this.appelerReception(nom as NomMethodeReception, valeurs);
+    if (domaine === "credit") return this.appelerCredit(nom as NomMethodeCredit, valeurs);
+    if (domaine === "inventaire") return this.appelerInventaire(nom as NomMethodeInventaire, valeurs);
+    if (domaine === "fournisseur") return this.appelerFournisseur(nom as NomMethodeFournisseur, valeurs);
+    if (domaine === "fiche") return this.appelerFiche(nom as NomMethodeFiche, valeurs);
+    if (domaine === "catalogue") return this.appelerCatalogue(nom as NomMethodeCatalogue, valeurs);
     if (domaine === "anomalie") return this.appelerAnomalie(nom as NomMethodeAnomalie, valeurs);
+    if (domaine === "poste") return this.appelerPoste(nom as NomMethodePoste, valeurs);
     if (domaine === "stock") return this.appelerStock(nom as NomMethodeStock, valeurs);
     // Les autres domaines pharmacie brancheront leur cœur ici, une fonction à la fois.
     if (domaine !== "caisse") return echec(501, "NON_IMPLEMENTE", MESSAGE_FONCTION_ABSENTE);
@@ -206,6 +249,16 @@ export class Passerelle {
     const u = this.utilisateur as UtilisateurPoste;
     const utilisateur: Utilisateur = { id: u.id, nom: u.nom, superviseur: u.permissions.includes("caisse:superviser") };
     try {
+      if (methode === "listerImportsDifferes") return succes(coeur.listerImportsDifferes(), "Imports mis de côté sur ce poste.");
+      if (methode === "importerDiffere") {
+        // Le droit du mode, comme la route en ligne : le serveur le recontrôle au rejeu
+        const mode = (v[1] as { mode: string }).mode;
+        if (!u.permissions.includes(mode === "livraison" ? "reception:write" : "inventaire:write")) return echec(403, "PERMISSION_REFUSEE", MESSAGE_PERMISSION_REFUSEE);
+        const r = coeur.mettreImportDeCote(v[1] as never, utilisateur);
+        this.deps.etatChange();
+        this.deps.apresVente();
+        return succes(r.import, r.dejaMisDeCote ? MESSAGE_IMPORT_DIFFERE_REJOUE : MESSAGE_IMPORT_MIS_DE_COTE);
+      }
       let reponse: ReponsePont<unknown>;
       if (methode === "sortir") {
         const sortie = coeur.sortirStock(v[1] as never, utilisateur);
@@ -220,6 +273,137 @@ export class Passerelle {
     } catch (e) {
       if (e instanceof RefusCaisse) return { ok: false, status: e.status, code: e.code, message: e.message, details: e.details };
       this.deps.journal(`échec stock.${methode} : ${e instanceof Error ? e.name : "inconnue"}`);
+      return echec(500, "ECHEC_ENREGISTREMENT", MESSAGE_ECHEC_ENREGISTREMENT);
+    }
+  }
+
+  /** Réception : lecture de l'historique récent, ou écriture locale puis cycle de synchronisation sans l'attendre. */
+  private appelerReception(methode: NomMethodeReception, v: unknown[]): ReponsePont<unknown> {
+    const coeur = this.deps.coeur;
+    const u = this.utilisateur as UtilisateurPoste;
+    const utilisateur: Utilisateur = { id: u.id, nom: u.nom, superviseur: u.permissions.includes("caisse:superviser") };
+    try {
+      if (methode === "lister") return succes(coeur.listerReceptions((v[1] as { page?: number }).page), "Réceptions du poste.");
+      if (methode === "lire") return succes(coeur.lireReception(v[1] as string), "Réception trouvée.");
+      const r = coeur.enregistrerReception(v[1] as never, utilisateur);
+      this.deps.etatChange();
+      this.deps.apresVente();
+      return succes(r, r.cree === false ? MESSAGE_RECEPTION_REJOUEE : messageReceptionEnregistree(r.lots.length));
+    } catch (e) {
+      if (e instanceof RefusCaisse) return { ok: false, status: e.status, code: e.code, message: e.message, details: e.details };
+      this.deps.journal(`échec reception.${methode} : ${e instanceof Error ? e.name : "inconnue"}`);
+      return echec(500, "ECHEC_ENREGISTREMENT", MESSAGE_ECHEC_ENREGISTREMENT);
+    }
+  }
+
+  /** Inventaire : lecture de l'historique récent, ou écriture locale puis cycle de synchronisation sans l'attendre. */
+  private appelerInventaire(methode: NomMethodeInventaire, v: unknown[]): ReponsePont<unknown> {
+    const coeur = this.deps.coeur;
+    const u = this.utilisateur as UtilisateurPoste;
+    const utilisateur: Utilisateur = { id: u.id, nom: u.nom, superviseur: u.permissions.includes("caisse:superviser") };
+    try {
+      if (methode === "lister") return succes(coeur.listerInventaires((v[1] as { page?: number }).page), "Inventaires du poste.");
+      if (methode === "lire") return succes(coeur.lireInventaire(v[1] as string), "Inventaire trouvé.");
+      const r = coeur.enregistrerInventaire(v[1] as never, utilisateur);
+      this.deps.etatChange();
+      this.deps.apresVente();
+      return succes(r, r.cree === false ? MESSAGE_INVENTAIRE_REJOUE : messageInventaireEnregistre(r.lignes.length, nombreEcartsAuDelaDeLaTolerance(r)));
+    } catch (e) {
+      if (e instanceof RefusCaisse) return { ok: false, status: e.status, code: e.code, message: e.message, details: e.details };
+      this.deps.journal(`échec inventaire.${methode} : ${e instanceof Error ? e.name : "inconnue"}`);
+      return echec(500, "ECHEC_ENREGISTREMENT", MESSAGE_ECHEC_ENREGISTREMENT);
+    }
+  }
+
+  /** Cahier de crédit : lectures locales, ou écriture locale puis cycle de synchronisation sans l'attendre. */
+  private appelerCredit(methode: NomMethodeCredit, v: unknown[]): ReponsePont<unknown> {
+    const coeur = this.deps.coeur;
+    const u = this.utilisateur as UtilisateurPoste;
+    const utilisateur: Utilisateur = { id: u.id, nom: u.nom, superviseur: u.permissions.includes("caisse:superviser") };
+    try {
+      if (methode === "lister") return succes(coeur.listerCredits(v[1] as never), "Clients de crédit du poste.");
+      if (methode === "lire") return succes(coeur.lireFicheCredit(v[1] as string), "Fiche du client de crédit.");
+      let reponse: ReponsePont<unknown>;
+      switch (methode) {
+        case "creerClient":
+          reponse = succes(coeur.creerClientCredit(v[1] as never, utilisateur), MESSAGE_CLIENT_CREDIT_ENREGISTRE);
+          break;
+        case "modifierClient":
+          reponse = succes(coeur.modifierClientCredit(v[1] as string, v[2] as never, utilisateur), MESSAGE_CLIENT_CREDIT_MODIFIE);
+          break;
+        case "modifierDateLimite": {
+          const dateLimite = (v[2] as { dateLimite: string | null }).dateLimite;
+          reponse = succes(coeur.modifierDateLimiteCredit(v[1] as string, dateLimite, utilisateur), dateLimite === null ? MESSAGE_DATE_LIMITE_RETIREE : MESSAGE_DATE_LIMITE_ENREGISTREE);
+          break;
+        }
+        default: {
+          const r = coeur.enregistrerRemboursementCredit(v[1] as string, v[2] as never, utilisateur);
+          reponse = succes(r, messageRemboursementEnregistre(r.resteAPayer));
+        }
+      }
+      this.deps.etatChange();
+      this.deps.apresVente();
+      return reponse;
+    } catch (e) {
+      if (e instanceof RefusCaisse) return { ok: false, status: e.status, code: e.code, message: e.message, details: e.details };
+      this.deps.journal(`échec credit.${methode} : ${e instanceof Error ? e.name : "inconnue"}`);
+      return echec(500, "ECHEC_ENREGISTREMENT", MESSAGE_ECHEC_ENREGISTREMENT);
+    }
+  }
+
+  /** Fiche : modification des champs sûrs ou ajout depuis le catalogue, écriture locale puis cycle de synchronisation sans l'attendre. */
+  private appelerFiche(methode: NomMethodeFiche, v: unknown[]): ReponsePont<unknown> {
+    const coeur = this.deps.coeur;
+    const u = this.utilisateur as UtilisateurPoste;
+    const utilisateur: Utilisateur = { id: u.id, nom: u.nom, superviseur: u.permissions.includes("caisse:superviser") };
+    try {
+      if (methode === "modifier") {
+        const r = coeur.modifierFiche(v[1] as string, v[2] as never, utilisateur);
+        if (r.modifiee) {
+          this.deps.etatChange();
+          this.deps.apresVente();
+        }
+        return succes(r, r.modifiee ? MESSAGE_FICHE_ENREGISTREE_HORS_LIGNE : MESSAGE_AUCUNE_MODIFICATION);
+      }
+      const r = coeur.creerFiche(v[1] as never, utilisateur);
+      if (r.cree) {
+        this.deps.etatChange();
+        this.deps.apresVente();
+      }
+      return succes(r, r.cree ? MESSAGE_FICHE_AJOUTEE_HORS_LIGNE : MESSAGE_FICHE_DEJA_PRESENTE);
+    } catch (e) {
+      if (e instanceof RefusCaisse) return { ok: false, status: e.status, code: e.code, message: e.message, details: e.details };
+      this.deps.journal(`échec fiche.${methode} : ${e instanceof Error ? e.name : "inconnue"}`);
+      return echec(500, "ECHEC_ENREGISTREMENT", MESSAGE_ECHEC_ENREGISTREMENT);
+    }
+  }
+
+  /** Recherche dans le catalogue global allégé copié sur le poste (lecture seule). */
+  private appelerCatalogue(methode: NomMethodeCatalogue, v: unknown[]): ReponsePont<unknown> {
+    try {
+      return succes(this.deps.coeur.rechercherCatalogue(v[1] as string), "Catalogue du poste.");
+    } catch (e) {
+      this.deps.journal(`échec catalogue.${methode} : ${e instanceof Error ? e.name : "inconnue"}`);
+      return echec(500, "ECHEC_LECTURE", MESSAGE_ECHEC_ENREGISTREMENT);
+    }
+  }
+
+  /** Fournisseurs : liste locale, ou création (écriture locale puis cycle de synchronisation). */
+  private appelerFournisseur(methode: NomMethodeFournisseur, v: unknown[]): ReponsePont<unknown> {
+    const coeur = this.deps.coeur;
+    const u = this.utilisateur as UtilisateurPoste;
+    const utilisateur: Utilisateur = { id: u.id, nom: u.nom, superviseur: u.permissions.includes("caisse:superviser") };
+    try {
+      if (methode === "lister") return succes(coeur.listerFournisseurs(), "Fournisseurs du poste.");
+      const f = coeur.creerFournisseur(v[1] as never, utilisateur);
+      if (f.cree) {
+        this.deps.etatChange();
+        this.deps.apresVente();
+      }
+      return succes(f, MESSAGE_FOURNISSEUR_ENREGISTRE);
+    } catch (e) {
+      if (e instanceof RefusCaisse) return { ok: false, status: e.status, code: e.code, message: e.message, details: e.details };
+      this.deps.journal(`échec fournisseur.${methode} : ${e instanceof Error ? e.name : "inconnue"}`);
       return echec(500, "ECHEC_ENREGISTREMENT", MESSAGE_ECHEC_ENREGISTREMENT);
     }
   }
@@ -257,6 +441,30 @@ export class Passerelle {
     }
   }
 
+  /**
+   * Mise de côté de l'opération bloquée (T3) : seule l'opération que le moteur dit bloquée est acceptée, jamais un
+   * identifiant choisi par le rendu. Écriture locale en une transaction, puis cycle de synchronisation sans l'attendre.
+   */
+  private appelerPoste(methode: NomMethodePoste, v: unknown[]): ReponsePont<unknown> {
+    const u = this.utilisateur as UtilisateurPoste;
+    try {
+      const bloquee = this.deps.operationBloquee?.() ?? null;
+      if (methode !== "mettreDeCote" || bloquee === null || bloquee.evenementId !== v[1]) {
+        throw new RefusCaisse(409, "OPERATION_NON_BLOQUEE", MESSAGE_OPERATION_NON_BLOQUEE);
+      }
+      const titulaire: Utilisateur = { id: u.id, nom: u.nom, superviseur: true };
+      this.deps.coeur.mettreDeCote(bloquee.evenementId, bloquee.motif, titulaire);
+      this.deps.apresMiseDeCote?.();
+      this.deps.etatChange();
+      this.deps.apresVente();
+      return succes(null, MESSAGE_MISE_DE_COTE);
+    } catch (e) {
+      if (e instanceof RefusCaisse) return { ok: false, status: e.status, code: e.code, message: e.message, details: e.details };
+      this.deps.journal(`échec poste.${methode} : ${e instanceof Error ? e.name : "inconnue"}`);
+      return echec(500, "ECHEC_ENREGISTREMENT", MESSAGE_ECHEC_ENREGISTREMENT);
+    }
+  }
+
   /** Utilisateur connecté, pharmacie du poste, droit de la fonction, catalogue : dans cet ordre. */
   private controler(domaine: DomainePont, methode: string, valeurs: unknown[]): ReponsePont<never> | null {
     const u = this.utilisateur;
@@ -277,7 +485,7 @@ export class Passerelle {
     }
     if (rattachee === null) return echec(503, "CATALOGUE_ABSENT", MESSAGE_CATALOGUE_A_CHARGER);
     if (
-      (domaine === "stock" || domaine === "anomalie" || methode === "chargerStock" || methode === "chargerReferentiels" || methode === "etatCaisse") &&
+      (domaine === "stock" || domaine === "fiche" || domaine === "catalogue" || domaine === "anomalie" || domaine === "reception" || domaine === "inventaire" || domaine === "credit" || domaine === "fournisseur" || methode === "chargerStock" || methode === "chargerReferentiels" || methode === "etatCaisse") &&
       !this.deps.coeur.aUnCatalogue()
     ) {
       return echec(503, "CATALOGUE_ABSENT", MESSAGE_CATALOGUE_A_CHARGER);
@@ -351,5 +559,7 @@ export function construireEtat(coeur: CoeurCaisse, moteur: EtatSynchro, utilisat
     dernierContactLe: moteur.dernierContactLe,
     photographieLe: coeur.etatPourSynchro().photographieLe,
     messageEnvoi: moteur.erreur,
+    operationBloquee:
+      moteur.operationBloquee === null ? null : { evenementId: moteur.operationBloquee.evenementId, type: moteur.operationBloquee.type, horodatageLocal: moteur.operationBloquee.horodatageLocal },
   };
 }

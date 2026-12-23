@@ -4,12 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { HandCoins, Plus, Search } from "lucide-react";
 import { ui } from "@/theme/ui";
-import { POLICE_TITRE } from "@/components/pharmacie/classes";
 import { ErreurAvecReessai } from "@/components/pharmacie/ErreurAvecReessai";
 import { useAuth } from "@/hooks/useAuth";
 import { messageErreurPour } from "@/hooks/useToast";
 import { lireContexteAcces } from "@/lib/acces";
-import { listerCredits, type FiltreStatutCredit, type ListeCredits } from "@/lib/api_credit";
+import { type FiltreStatutCredit, type ListeCredits } from "@/lib/api_credit";
+import { sourcePharmacie } from "@/lib/caisse/source_pharmacie_active";
 import { formaterGNF } from "@/lib/format_gnf";
 import { formaterDateCourte } from "../ventes/affichage";
 import { CLASSE_BADGE_STATUT, formaterJourCourt, libelleStatut } from "./affichage";
@@ -47,7 +47,8 @@ export default function CreditsPage() {
   const charger = useCallback(() => {
     if (!structureId) return () => undefined;
     let actif = true;
-    listerCredits(structureId, { q: rechercheEnvoyee, statut, parPage: 200 })
+    sourcePharmacie()
+      .listerCredits(structureId, { q: rechercheEnvoyee, statut, parPage: 200 })
       .then((res) => {
         if (!actif) return;
         setListe(res.data);
@@ -70,10 +71,10 @@ export default function CreditsPage() {
     <div className="mx-auto max-w-mc-contenu space-y-6 animate-fade-in">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className={ui.titrePage} style={POLICE_TITRE}>
+          <h1 className={ui.titrePage}>
             Cahier de crédit
           </h1>
-          <p className="mt-1 text-mc-normal text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-mc-normal text-texte-discret">
             Suivez ce que vos clients vous doivent.
             {liste && liste.resteTotal > 0 && (
               <>
@@ -108,7 +109,7 @@ export default function CreditsPage() {
           <label htmlFor="recherche-credit" className="sr-only">
             Rechercher un client
           </label>
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-texte-discret" aria-hidden="true" />
           <input
             id="recherche-credit"
             type="search"
@@ -158,7 +159,7 @@ export default function CreditsPage() {
                 {clients.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-3 py-12 text-center">
-                      <HandCoins className="mx-auto mb-3 h-10 w-10 text-slate-300 dark:text-slate-600" aria-hidden="true" />
+                      <HandCoins className="mx-auto mb-3 h-10 w-10 text-texte-discret" aria-hidden="true" />
                       <p className={ui.texte.petit}>
                         {aucunFiltre
                           ? "Aucun crédit pour le moment. Cliquez sur Nouveau crédit pour noter ce qu'un client emporte sans payer."
@@ -173,7 +174,7 @@ export default function CreditsPage() {
                         <Link
                           href={`/dashboard/credits/${encodeURIComponent(c.id)}`}
                           title={c.nomComplet}
-                          className="block truncate font-medium text-primary-700 hover:underline dark:text-primary-400"
+                          className="block truncate font-medium text-texte-action hover:underline"
                         >
                           {c.nomComplet}
                         </Link>

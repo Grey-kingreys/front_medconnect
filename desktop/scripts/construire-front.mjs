@@ -3,13 +3,13 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { exigerAdresseApi } from "./adresse_api.mjs";
+import { exigerVariante } from "./adresse_api.mjs";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const racineFront = path.resolve(racine, "..");
 const cible = path.join(racine, "dist-front", "serveur");
 
-exigerAdresseApi();
+const variante = exigerVariante();
 
 // Aucun fichier .env* n'est une entrée de ce build : Next les lit à la racine du front et inlinerait leurs
 // variables NEXT_PUBLIC_*. Une variable déjà définie dans l'environnement n'est jamais écrasée par un fichier :
@@ -38,7 +38,8 @@ const build = spawnSync("npx", args, {
   env: {
     ...environnementBuild,
     NEXT_OUTPUT: "standalone",
-    NEXT_PUBLIC_BASE_URL: "http://127.0.0.1:47613",
+    NEXT_PUBLIC_API_URL: variante.apiUrl,
+    NEXT_PUBLIC_BASE_URL: `http://127.0.0.1:${variante.portBase}`,
     NEXT_TELEMETRY_DISABLED: "1",
   },
 });

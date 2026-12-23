@@ -16,15 +16,13 @@ const steps = [
     title: "Créez votre profil",
     description:
       "Inscrivez-vous en quelques secondes et renseignez votre profil médical : groupe sanguin, allergies, pathologies connues.",
-    color: "from-primary-500 to-primary-600",
   },
   {
     icon: ScanSearch,
     step: "02",
     title: "Explorez les services",
     description:
-      "Accédez à votre carnet de santé, trouvez des établissements à proximité, ou lancez un diagnostic IA selon vos besoins.",
-    color: "from-cyan-500 to-primary-500",
+      "Accédez à votre carnet de santé, trouvez des établissements à proximité, ou lancez une orientation IA selon vos besoins.",
   },
   {
     icon: MapPinCheck,
@@ -32,7 +30,6 @@ const steps = [
     title: "Localisez & Agissez",
     description:
       "Trouvez la pharmacie ou l'hôpital le plus proche, réservez un médicament, ou suivez l'itinéraire en temps réel.",
-    color: "from-secondary-500 to-cyan-500",
   },
   {
     icon: Sparkles,
@@ -40,7 +37,6 @@ const steps = [
     title: "Restez protégé",
     description:
       "Recevez des rappels de vaccination, consultez votre historique et gardez vos données synchronisées en toute sécurité.",
-    color: "from-accent-500 to-primary-500",
   },
 ];
 
@@ -64,8 +60,8 @@ function StepCard({
       {index < steps.length - 1 && (
         <div className="hidden lg:block absolute top-10 left-[calc(100%_-_8px)] w-full h-[2px]">
           <div
-            className={`h-full bg-gradient-to-r ${step.color} transition-all duration-1000 ${
-              isVisible ? "w-full opacity-30" : "w-0 opacity-0"
+            className={`h-full bg-bordure transition-all duration-1000 ${
+              isVisible ? "w-full" : "w-0 opacity-0"
             }`}
             style={{ transitionDelay: `${(index + 1) * 200}ms` }}
           />
@@ -75,7 +71,7 @@ function StepCard({
       {/* Mobile connector */}
       {index < steps.length - 1 && (
         <div className="lg:hidden flex justify-center py-4">
-          <ArrowDown className="w-5 h-5 text-primary-500/30" />
+          <ArrowDown className="w-5 h-5 text-bordure" />
         </div>
       )}
 
@@ -83,23 +79,22 @@ function StepCard({
         {/* Step number + icon */}
         <div className="relative inline-flex mb-6">
           <div
-            className={`w-20 h-20 rounded-3xl bg-gradient-to-br ${step.color} flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform duration-300`}
+            className={`w-20 h-20 rounded-3xl bg-action-soft text-texte-action flex items-center justify-center`}
           >
-            <step.icon className="w-9 h-9 text-white" />
+            <step.icon className="w-9 h-9" />
           </div>
-          <span className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-[var(--surface-elevated)] border-2 border-[var(--border)] flex items-center justify-center text-xs font-bold text-primary-500">
+          <span className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-surface border-2 border-bordure flex items-center justify-center text-xs font-bold text-texte-action">
             {step.step}
           </span>
         </div>
 
         {/* Content */}
         <h3
-          className="text-xl font-bold text-[var(--foreground)] mb-3"
-          style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
+          className="text-xl font-bold text-texte mb-3"
         >
           {step.title}
         </h3>
-        <p className="text-[var(--muted)] leading-relaxed text-sm max-w-xs mx-auto lg:mx-0">
+        <p className="text-texte-discret leading-relaxed text-sm max-w-xs mx-auto lg:mx-0">
           {step.description}
         </p>
       </div>
@@ -129,13 +124,8 @@ export default function HowItWorksSection() {
     <section
       ref={sectionRef}
       id="how-it-works"
-      className="relative section-padding overflow-hidden"
+      className="relative section-padding overflow-hidden bg-surface"
     >
-      {/* Background decoration */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary-500/3 rounded-full blur-3xl" />
-      </div>
-
       <div className="relative z-10 max-w-7xl mx-auto">
         {/* Header */}
         <div
@@ -143,17 +133,16 @@ export default function HowItWorksSection() {
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           }`}
         >
-          <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest text-secondary-400 bg-secondary-500/10 border border-secondary-500/20 mb-6">
+          <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest text-texte-action bg-action-soft border border-bordure mb-6">
             Comment ça marche
           </span>
           <h2
             className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-6"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
           >
-            <span className="text-[var(--foreground)]">Simple comme </span>
-            <span className="gradient-text">1, 2, 3, 4</span>
+            <span className="text-texte">Simple comme </span>
+            <span className="text-texte-action">1, 2, 3, 4</span>
           </h2>
-          <p className="text-lg text-[var(--muted)] leading-relaxed">
+          <p className="text-lg text-texte-discret leading-relaxed">
             Prenez le contrôle de votre santé en quelques étapes simples.
             Aucune connaissance technique requise.
           </p>

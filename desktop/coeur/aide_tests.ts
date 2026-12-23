@@ -25,6 +25,14 @@ export function base(): Stockage {
   return s;
 }
 
+/** Base en mémoire migrée jusqu'à une version donnée (pour éprouver une migration). */
+export function ouvrirBaseVersion(version: number): Stockage {
+  const s = ouvrirStockage(":memory:");
+  OUVERTS.push(s);
+  migrer(s, version);
+  return s;
+}
+
 /** UUID de test reconnaissable : `uuid(7)` donne toujours le même identifiant valide. */
 export function uuid(n: number, prefixe = "00000000"): string {
   return `${prefixe}-0000-4000-8000-${String(n).padStart(12, "0")}`;

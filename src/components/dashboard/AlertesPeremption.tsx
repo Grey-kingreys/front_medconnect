@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Ban, CalendarClock } from "lucide-react";
 import { ApiError } from "@/lib/api_auth";
 import { getAlertesPeremption, type AlertesPeremption as Alertes, type GroupeAlerte, type LotAlerte } from "@/lib/api_pilotage";
+import { etatPosteAttendu, horsLigneSurPoste, useEtatPoste } from "@/lib/caisse/etat_poste";
 import { afficherDatePeremption } from "@/lib/date_peremption";
 import { formaterGNF } from "@/lib/format_gnf";
 import { aCoutTransmis } from "@/lib/marge_affichage";
@@ -16,9 +17,9 @@ type Etat = { statut: "chargement" } | { statut: "pret"; alertes: Alertes } | { 
 /** Nombre de lots détaillés sous les cartes. */
 const LOTS_AFFICHES = 5;
 
-const CLASSES_BLOC = "bg-white dark:bg-[#0f172a]/80 border border-slate-200 dark:border-slate-800/50 rounded-2xl p-5";
+const CLASSES_BLOC = "bg-surface border border-bordure rounded-2xl p-5";
 const CLASSES_LIEN =
-  "inline-flex items-center gap-1 text-sm font-medium text-primary-700 dark:text-primary-400 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded";
+  "inline-flex items-center gap-1 text-sm font-medium text-texte-action hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded";
 
 /** Quantité d'un lot en boîtes entières et unités en plus, jamais négative. */
 function quantiteLot(lot: LotAlerte): string {
@@ -62,9 +63,13 @@ export default function AlertesPeremption({ structureId }: { structureId: string
   const titreId = useId();
   const [etat, setEtat] = useState<Etat>({ statut: "chargement" });
   const [essai, setEssai] = useState(0);
+  const poste = useEtatPoste();
+  const horsLigne = horsLigneSurPoste(poste);
+  const etatAttendu = etatPosteAttendu(poste);
 
   useEffect(() => {
-    if (!structureId) return;
+    // Le calcul des péremptions est fait par le serveur : rien n'est demandé hors ligne ni avant de connaître l'état du poste.
+    if (!structureId || horsLigne || etatAttendu) return;
     let actif = true;
     getAlertesPeremption(structureId)
       .then((res) => {
@@ -77,10 +82,10 @@ export default function AlertesPeremption({ structureId }: { structureId: string
     return () => {
       actif = false;
     };
-  }, [structureId, essai]);
+  }, [structureId, essai, horsLigne, etatAttendu]);
 
   const courant: Etat = !structureId ? { statut: "erreur" } : etat;
-  if (courant.statut === "masque") return null;
+  if (courant.statut === "masque" || horsLigne) return null;
 
   const reessayer = () => {
     setEtat({ statut: "chargement" });
@@ -88,7 +93,7 @@ export default function AlertesPeremption({ structureId }: { structureId: string
   };
 
   const titre = (
-    <h3 id={titreId} className="text-base font-semibold text-slate-900 dark:text-white">
+    <h3 id={titreId} className="text-base font-semibold text-texte">
       Péremptions à surveiller
     </h3>
   );
@@ -107,10 +112,10 @@ export default function AlertesPeremption({ structureId }: { structureId: string
       <section aria-labelledby={titreId} aria-busy="true" className="space-y-4">
         {titre}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Carte libelle="Périmés" icone={Ban} couleur="text-rose-600 dark:text-rose-400">
+          <Carte libelle="Périmés" icone={Ban} couleur="text-danger">
             <Chargement />
           </Carte>
-          <Carte libelle="Dans les prochains jours" icone={CalendarClock} couleur="text-amber-600 dark:text-amber-400">
+          <Carte libelle="Dans les prochains jours" icone={CalendarClock} couleur="text-attention-texte">
             <Chargement />
           </Carte>
         </div>
@@ -138,7 +143,7 @@ export default function AlertesPeremption({ structureId }: { structureId: string
         <Carte
           libelle="Périmés"
           icone={Ban}
-          couleur="text-rose-600 dark:text-rose-400"
+          couleur="text-danger"
           sousTexte={<SousTexteGroupe groupe={alertes.perimes} />}
         >
           <Valeur>{alertes.perimes.nombreLots.toLocaleString("fr-FR")}</Valeur>
@@ -148,7 +153,7 @@ export default function AlertesPeremption({ structureId }: { structureId: string
             key={h.jours}
             libelle={`Dans ${h.jours} jours`}
             icone={CalendarClock}
-            couleur="text-amber-600 dark:text-amber-400"
+            couleur="text-attention-texte"
             sousTexte={<SousTexteGroupe groupe={h} />}
           >
             <Valeur>{h.nombreLots.toLocaleString("fr-FR")}</Valeur>
@@ -157,23 +162,23 @@ export default function AlertesPeremption({ structureId }: { structureId: string
       </div>
       <div className={CLASSES_BLOC}>
         {lots.length === 0 ? (
-          <p className="text-sm text-slate-600 dark:text-slate-400">{messageSansLot}</p>
+          <p className="text-sm text-texte-discret">{messageSansLot}</p>
         ) : (
-          <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+          <ul className="divide-y divide-bordure ">
             {lotsVisibles.map((lot) => {
               const perime = lot.joursRestants < 0;
               return (
                 <li key={lot.lotId} className="py-2 flex items-start gap-3">
                   {perime ? (
-                    <Ban className="w-4 h-4 mt-0.5 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+                    <Ban className="w-4 h-4 mt-0.5 shrink-0 text-danger" aria-hidden="true" />
                   ) : (
-                    <CalendarClock className="w-4 h-4 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                    <CalendarClock className="w-4 h-4 mt-0.5 shrink-0 text-attention-texte" aria-hidden="true" />
                   )}
                   <div>
-                    <p className="text-sm font-medium text-slate-900 dark:text-white">
+                    <p className="text-sm font-medium text-texte">
                       {`${lot.nom}, lot ${lot.numeroLot ?? "sans numéro"} : ${quantiteLot(lot)}`}
                     </p>
-                    <p className="text-sm text-slate-600 dark:text-slate-400">
+                    <p className="text-sm text-texte-discret">
                       {delaiLot(lot)}
                       {perime && (
                         <>
@@ -191,7 +196,7 @@ export default function AlertesPeremption({ structureId }: { structureId: string
           </ul>
         )}
         {autres > 0 && (
-          <p className="mt-2 flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-2 flex flex-wrap items-center gap-3 text-sm text-texte-discret">
             {`Et ${pluriel(autres, "autre lot", "autres lots")}`}
             <Link href="/dashboard/stock" className={CLASSES_LIEN}>
               Voir le stock <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -199,7 +204,7 @@ export default function AlertesPeremption({ structureId }: { structureId: string
           </p>
         )}
         {sansDate > 0 && (
-          <p className="mt-2 flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-2 flex flex-wrap items-center gap-3 text-sm text-texte-discret">
             {`${pluriel(sansDate, "lot sans date de péremption", "lots sans date de péremption")} : datez-les depuis le stock.`}
             <Link href="/dashboard/stock" className={CLASSES_LIEN}>
               Ouvrir le stock <ArrowRight className="w-4 h-4" aria-hidden="true" />

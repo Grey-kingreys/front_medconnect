@@ -5,9 +5,11 @@ import { pathToFileURL } from "node:url";
 import { randomUUID } from "node:crypto";
 import os from "node:os";
 import { retirerEtControlerCookieRefresh } from "../coeur/cookie_session";
+import { demanderBascule, messageBascule, peutBasculer, type Bascule } from "../coeur/bascule_pharmacie";
 import { Passerelle, construireEtat } from "../coeur/passerelle";
 import { ouvrirCaisse, type CaisseOuverte } from "./demarrage";
 import { writeFile } from "node:fs/promises";
+import { fichiersBasculeReels } from "./fichiers";
 import { creerServiceImpression } from "./impression";
 import { enregistrerIpc } from "./ipc";
 import { creerJournalFichier } from "./journal_fichier";
@@ -16,6 +18,7 @@ import { creerServiceMaj, type ServiceMaj } from "./maj";
 import { lancerSonde } from "./sonde";
 import { arreterServeur, demarrerServeur, erreurFatale, pidServeur } from "./serveur-next";
 import { creerServiceSynchro } from "./synchro";
+import { verifierEnvironnement } from "../coeur/environnement";
 
 // Adresse de l'API : figée au build par esbuild (`define`), jamais lue d'un fichier.
 const URL_API = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -29,6 +32,12 @@ function adresseApiAffichee(): string {
   } catch {
     return "";
   }
+}
+
+// Dossier des données propre à la variante, fixé avant toute ouverture de la base (et avant le verrou d'instance, qui en dépend).
+// En paquet seulement : le développement et la sonde gardent le dossier par défaut. Le nom affiché ne change pas.
+if (app.isPackaged && process.env.MC_DOSSIER_DONNEES) {
+  app.setPath("userData", path.join(app.getPath("appData"), process.env.MC_DOSSIER_DONNEES));
 }
 
 // Réduction de mémoire (fiche PD01, section 5, étape a).
@@ -57,9 +66,11 @@ function creerFenetre(): BrowserWindow {
     height: 800,
     show: !sondeActive,
     backgroundColor: "#f8fafc",
-    title: "MedConnecte Caisse",
+    title: process.env.MC_NOM_APP || "MedConnecte Caisse",
     webPreferences: preferencesPage(),
   });
+  // Le titre de la fenêtre reste le nom de la variante (« MedConnecte Caisse (dev) »…), pas celui de la page web.
+  win.on("page-title-updated", (evenement) => evenement.preventDefault());
 
   const urlAttente = pathToFileURL(path.join(__dirname, "attente.html")).href;
   /** Même origine que le serveur local, ou l'écran d'attente exact. */
@@ -114,12 +125,14 @@ if (!premiereInstance) {
 
   // Fermeture : plus de nouveau cycle, on attend la fin de celui qui est en vol (quelques secondes au plus), puis on ferme la base.
   let fermetureFaite = false;
+  // Changement de pharmacie en cours (T2) : le poste va redémarrer, aucune mise à jour ne doit s'installer à la fermeture.
+  let basculeEnCours = false;
   app.on("will-quit", (evenement) => {
     if (fermetureFaite) return;
     fermetureFaite = true;
     evenement.preventDefault();
     // La règle d'installation se lit avant tout arrêt : caisse fermée et ventes toutes envoyées.
-    const installationAutorisee = maj !== null && maj.versionPrete() !== null && maj.installable();
+    const installationAutorisee = !basculeEnCours && maj !== null && maj.versionPrete() !== null && maj.installable();
     service?.arreter();
     maj?.arreter();
     arreterServeur();
@@ -148,6 +161,20 @@ if (!premiereInstance) {
     if (caisse === null) return;
     const { coeur } = caisse;
 
+    // Une base appartient à une seule API : l'adresse est enregistrée à la première ouverture, une autre adresse bloque tout envoi.
+    const environnement = verifierEnvironnement(caisse.stockage, URL_API);
+    if (!environnement.ok) {
+      creerJournalFichier(caisse.dossier)("arrêt : base d'un autre environnement ; aucune synchronisation");
+      try {
+        caisse.stockage.fermer();
+      } catch {
+        // Déjà fermée.
+      }
+      if (!sondeActive) dialog.showErrorBox(process.env.MC_NOM_APP || "MedConnecte Caisse", environnement.message);
+      app.exit(1);
+      return;
+    }
+
     demarrerMesureMemoire();
     fenetre = creerFenetre();
 
@@ -160,6 +187,54 @@ if (!premiereInstance) {
     const envoyer = (canal: string, donnee?: unknown) => {
       const contenu = fenetre?.webContents;
       if (contenu && !contenu.isDestroyed()) contenu.send(canal, donnee);
+    };
+    /**
+     * Changement de pharmacie (T2) : plus de cycle, attente du cycle en vol (4 s au plus, comme à la fermeture), demande
+     * écrite, base fermée, information du vendeur, puis redémarrage. Le déplacement des fichiers se fait au démarrage
+     * suivant (`ouvrirCaisse`). Faux : refusé par la garde anti-boucle, le poste reste tel quel.
+     */
+    const lancerBascule = (bascule: Bascule): boolean => {
+      if (basculeEnCours) return true;
+      if (!peutBasculer(caisse?.basculeAuDemarrage ?? null, bascule)) {
+        journal(`changement de pharmacie refusé : le poste vient déjà de basculer vers ${bascule.vers} et reste rattaché à une autre structure ; appelez le support`);
+        return false;
+      }
+      basculeEnCours = true;
+      journal(`changement de pharmacie demandé : de ${bascule.depuis} vers ${bascule.vers}`);
+      // La demande d'abord : si son écriture échoue, rien n'est arrêté et la synchronisation continue.
+      try {
+        if (!demanderBascule(caisse!.dossier, bascule, fichiersBasculeReels, journal)) throw new Error("identifiant refusé");
+      } catch (erreur) {
+        basculeEnCours = false;
+        journal(`changement de pharmacie abandonné : demande non écrite (${erreur instanceof Error ? erreur.message : "erreur inconnue"})`);
+        return false;
+      }
+      void (async () => {
+        try {
+          service?.arreter();
+          maj?.arreter();
+          const borne = new Promise<void>((ok) => setTimeout(ok, 4000));
+          await Promise.race([service?.attendreFinCycle() ?? Promise.resolve(), borne]);
+          const enAttente = coeur.etatLocal().fileEnAttente;
+          // La boîte d'information avant la fermeture de la base : le poste reste lisible tant qu'elle est ouverte.
+          if (!sondeActive) {
+            await dialog.showMessageBox({
+              type: "info",
+              title: process.env.MC_NOM_APP || "MedConnecte Caisse",
+              message: messageBascule(enAttente),
+              buttons: ["OK"],
+              noLink: true,
+            });
+          }
+          arreterServeur();
+          caisse!.stockage.fermer();
+          app.relaunch();
+          app.exit(0);
+        } catch (erreur) {
+          journal(`changement de pharmacie interrompu : ${erreur instanceof Error ? erreur.name : "erreur inconnue"} ; la demande reste écrite et sera reprise au prochain démarrage`);
+        }
+      })();
+      return true;
     };
     let passerelle: Passerelle;
     const etatPoste = () => ({
@@ -198,7 +273,16 @@ if (!premiereInstance) {
         service!.declencher("apres-vente");
       },
       apresRattachement: () => service!.declencher("demarrage"),
+      operationBloquee: () => {
+        const b = service!.etat().operationBloquee;
+        return b === null ? null : { evenementId: b.evenementId, motif: b.motif };
+      },
+      apresMiseDeCote: () => {
+        service!.moteur.apresMiseDeCote();
+        service!.declencher("apres-vente");
+      },
       etatChange: notifier,
+      changerDePharmacie: lancerBascule,
       enregistrerFichier: async (nomFichier, contenu) => {
         // Boîte « Enregistrer sous » : le nom proposé est celui du serveur, dans les documents de la personne.
         const options = {
@@ -244,7 +328,7 @@ if (!premiereInstance) {
     // La fenêtre ne charge jamais une adresse tant que notre propre serveur n'a pas été confirmé vivant.
     const port = await demarrerServeur();
     if (port === null) {
-      erreurFatale("MedConnecte Caisse ne peut pas démarrer : les ports nécessaires sont occupés. Redémarrez l'ordinateur.");
+      erreurFatale(`${process.env.MC_NOM_APP || "MedConnecte Caisse"} ne peut pas démarrer : les ports nécessaires sont occupés. Redémarrez l'ordinateur.`);
     }
     origine = `http://127.0.0.1:${port}`;
     if (sondeActive) {

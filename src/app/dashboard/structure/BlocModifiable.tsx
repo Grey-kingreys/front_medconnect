@@ -4,10 +4,9 @@ import { useId } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Save } from "lucide-react";
 import type { EtatBloc } from "./enregistrement";
 
-const POLICE_TITRE = { fontFamily: "var(--font-outfit, var(--font-inter))" } as const;
-const CARTE = "bg-white dark:bg-[#0f172a]/80 border border-slate-200 dark:border-slate-800/50 rounded-3xl p-6";
-const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500";
-const BOUTON_PRIMAIRE = `inline-flex items-center justify-center gap-2 px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-2xl text-sm font-bold transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${FOCUS}`;
+const CARTE = "bg-surface border border-bordure rounded-3xl p-6";
+const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-action";
+const BOUTON_PRIMAIRE = `inline-flex items-center justify-center gap-2 px-4 py-3 bg-action hover:bg-action-hover text-on-action rounded-2xl text-sm font-bold transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${FOCUS}`;
 
 interface BlocModifiableProps {
   titre: string;
@@ -28,10 +27,10 @@ export function BlocModifiable({ titre, description, modifiable, etat, modifie, 
 
   const entete = (
     <>
-      <h2 id={idTitre} className="text-lg font-bold text-slate-900 dark:text-white" style={POLICE_TITRE}>
+      <h2 id={idTitre} className="text-lg font-bold text-texte">
         {titre}
       </h2>
-      {description && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>}
+      {description && <p className="mt-1 text-sm text-texte-discret">{description}</p>}
     </>
   );
 
@@ -63,13 +62,13 @@ export function BlocModifiable({ titre, description, modifiable, etat, modifie, 
               )}
             </button>
             {etat.statut === "succes" && (
-              <p role="status" className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+              <p role="status" className="flex items-center gap-2 text-sm font-medium text-succes">
                 <CheckCircle2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                 Modifications enregistrées.
               </p>
             )}
             {etat.statut === "erreur" && (
-              <p role="alert" className="flex items-start gap-2 text-sm font-medium text-emergency-600 dark:text-emergency-400">
+              <p role="alert" className="flex items-start gap-2 text-sm font-medium text-danger">
                 <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
                 {etat.message}
               </p>

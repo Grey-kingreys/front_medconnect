@@ -1,11 +1,11 @@
 {
   "name": "MedConnecte : Santé Numérique en Guinée",
   "short_name": "MedConnecte",
-  "description": "Carnet de santé numérique, diagnostic IA, pharmacie en ligne et urgences 24/7 en Guinée",
+  "description": "Carnet de santé numérique, orientation IA, pharmacie en ligne et urgences 24/7 en Guinée",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#3b82f6",
+  "theme_color": "#005DBA",
   "orientation": "portrait-primary",
   "scope": "/",
   "lang": "fr-GN",
@@ -55,8 +55,8 @@
       ]
     },
     {
-      "name": "Diagnostic IA",
-      "short_name": "Diagnostic",
+      "name": "Orientation IA",
+      "short_name": "Orientation",
       "description": "Analyser mes symptômes",
       "url": "/dashboard/diagnostic",
       "icons": [

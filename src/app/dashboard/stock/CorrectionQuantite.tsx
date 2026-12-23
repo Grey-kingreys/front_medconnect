@@ -118,12 +118,12 @@ function ContenuCorrection({ stock, structureId, onClose, onSucces }: ContenuPro
           </div>
 
           <div className="space-y-1">
-            <p className="text-mc-normal font-semibold text-slate-900 dark:text-slate-100">
+            <p className="text-mc-normal font-semibold text-texte">
               Stock actuel : {formaterQuantite(stock.quantite, coefficient, unite)}
             </p>
             {aRegulariser !== null && (
               <>
-                <p className="text-mc-normal text-amber-700 dark:text-amber-300">{aRegulariser}</p>
+                <p className="text-mc-normal text-attention-texte">{aRegulariser}</p>
                 <p className={ui.texte.petit}>
                   Ces ventes se régularisent à la prochaine réception ou au prochain inventaire.
                 </p>
@@ -146,7 +146,7 @@ function ContenuCorrection({ stock, structureId, onClose, onSucces }: ContenuPro
                     name="sens-correction"
                     checked={sens === valeur}
                     onChange={() => setSens(valeur)}
-                    className={`h-4 w-4 accent-primary-600 ${FOCUS}`}
+                    className={`h-4 w-4 accent-action ${FOCUS}`}
                   />
                   {libelle}
                 </label>
@@ -184,7 +184,7 @@ function ContenuCorrection({ stock, structureId, onClose, onSucces }: ContenuPro
                         name="unite-correction"
                         checked={uniteSaisie === valeur}
                         onChange={() => setUniteSaisie(valeur)}
-                        className={`h-4 w-4 accent-primary-600 ${FOCUS}`}
+                        className={`h-4 w-4 accent-action ${FOCUS}`}
                       />
                       {libelle}
                     </label>

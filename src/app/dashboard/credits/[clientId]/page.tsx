@@ -4,18 +4,12 @@ import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, HandCoins, Pencil } from "lucide-react";
 import { ui } from "@/theme/ui";
-import { POLICE_TITRE } from "@/components/pharmacie/classes";
 import { ErreurAvecReessai } from "@/components/pharmacie/ErreurAvecReessai";
 import { useAuth } from "@/hooks/useAuth";
 import { messageErreurPour } from "@/hooks/useToast";
 import { lireContexteAcces } from "@/lib/acces";
-import {
-  getFicheClientCredit,
-  modifierClientCredit,
-  modifierDateLimitePrise,
-  type FicheClientCredit,
-  type PriseCredit,
-} from "@/lib/api_credit";
+import { type FicheClientCredit, type PriseCredit } from "@/lib/api_credit";
+import { sourcePharmacie } from "@/lib/caisse/source_pharmacie_active";
 import { formaterGNF } from "@/lib/format_gnf";
 import { filtrerTelephonePrescripteur, telephonePrescripteurValide } from "../../vente/panier";
 import { formaterDateHeure, jourConakry } from "../../ventes/affichage";
@@ -53,7 +47,7 @@ function DateLimitePrise({
     setEnvoi(true);
     setErreur(null);
     try {
-      const res = await modifierDateLimitePrise(structureId, prise.venteId, dateLimite);
+      const res = await sourcePharmacie().modifierDateLimitePrise(structureId, prise.venteId, dateLimite);
       setEdition(false);
       onFiche(res.data);
     } catch (err) {
@@ -134,7 +128,8 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
   const charger = useCallback(() => {
     if (!structureId) return () => undefined;
     let actif = true;
-    getFicheClientCredit(structureId, clientId)
+    sourcePharmacie()
+      .lireFicheCredit(structureId, clientId)
       .then((res) => {
         if (!actif) return;
         setFiche(res.data);
@@ -172,7 +167,7 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
     setEnvoiEdition(true);
     setErreurEdition(null);
     try {
-      const res = await modifierClientCredit(structureId, clientId, {
+      const res = await sourcePharmacie().modifierClientCredit(structureId, clientId, {
         nomComplet: nom.trim(),
         telephone: telephone.trim() === "" ? null : telephone.trim(),
         note: note.trim() === "" ? null : note.trim(),
@@ -215,7 +210,7 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className={`${ui.titrePage} break-words`} style={POLICE_TITRE}>
+          <h1 className={`${ui.titrePage} break-words`}>
             {fiche.nomComplet}
           </h1>
           <p className={ui.texte.normal}>{fiche.telephone ?? "Pas de téléphone"}</p>
@@ -232,7 +227,7 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
       <section className={`${ui.carte} flex flex-wrap items-center justify-between gap-4`} aria-label="Reste à payer">
         <div>
           <p className={ui.texte.petit}>Reste à payer</p>
-          <p className="whitespace-nowrap text-3xl font-semibold tabular-nums text-slate-900 dark:text-white" style={POLICE_TITRE}>
+          <p className="whitespace-nowrap text-3xl font-semibold tabular-nums text-texte">
             {formaterGNF(fiche.resteAPayer)}
           </p>
           <p className={ui.texte.legende}>
@@ -249,7 +244,7 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
 
       <section className={`${ui.carte} space-y-3`} aria-labelledby="titre-infos">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="titre-infos" className={ui.texte.section} style={POLICE_TITRE}>
+          <h2 id="titre-infos" className={ui.texte.section}>
             Informations du client
           </h2>
           {peutEcrire && !edition && (
@@ -306,7 +301,7 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
             </div>
           </form>
         ) : (
-          <dl className="space-y-1 text-mc-normal text-slate-800 dark:text-slate-200">
+          <dl className="space-y-1 text-mc-normal text-texte">
             <div className="flex gap-2">
               <dt className="font-medium">Téléphone :</dt>
               <dd>{fiche.telephone ?? "non renseigné"}</dd>
@@ -320,17 +315,17 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
       </section>
 
       <section className={`${ui.carte} space-y-3`} aria-labelledby="titre-prises">
-        <h2 id="titre-prises" className={ui.texte.section} style={POLICE_TITRE}>
+        <h2 id="titre-prises" className={ui.texte.section}>
           Ce qu&apos;il a pris
         </h2>
         {fiche.prises.length === 0 ? (
           <p className={ui.texte.petit}>Aucune prise à crédit pour ce client.</p>
         ) : (
-          <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+          <ul className="divide-y divide-bordure">
             {fiche.prises.map((p) => (
               <li key={p.venteId} className="space-y-1 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-medium text-slate-900 dark:text-white">
+                  <p className="font-medium text-texte">
                     {formaterDateHeure(p.createdAt)} <span className={ui.texte.legende}>({p.numero})</span>
                   </p>
                   <div className="flex items-center gap-2">
@@ -361,17 +356,17 @@ export default function FicheClientCreditPage({ params }: { params: Promise<{ cl
       </section>
 
       <section className={`${ui.carte} space-y-3`} aria-labelledby="titre-remboursements">
-        <h2 id="titre-remboursements" className={ui.texte.section} style={POLICE_TITRE}>
+        <h2 id="titre-remboursements" className={ui.texte.section}>
           Remboursements
         </h2>
         {fiche.remboursements.length === 0 ? (
           <p className={ui.texte.petit}>Aucun remboursement pour le moment.</p>
         ) : (
-          <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+          <ul className="divide-y divide-bordure">
             {fiche.remboursements.map((r) => (
               <li key={r.id} className="flex flex-wrap items-start justify-between gap-2 py-3">
                 <div>
-                  <p className="font-medium text-slate-900 dark:text-white">{formaterDateHeure(r.createdAt)}</p>
+                  <p className="font-medium text-texte">{formaterDateHeure(r.createdAt)}</p>
                   {r.note && <p className={ui.texte.normal}>{r.note}</p>}
                   <p className={ui.texte.legende}>
                     {r.verseEnCaisse ? "Versé en caisse" : "Non versé en caisse"}, enregistré par {r.auteurNom}

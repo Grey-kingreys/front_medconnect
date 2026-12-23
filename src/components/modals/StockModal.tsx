@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { X, Pill, Loader2, Save, Plus, Info, AlertCircle, ChevronDown, CheckCircle2 } from "lucide-react";
 import {
-  getCatalogue,
   Medicament,
   upsertStock,
   createMedicament,
@@ -22,6 +21,9 @@ import { manqueVenteAuDetail } from "@/lib/caisse/regles/prix";
 import { formaterGNF } from "@/lib/format_gnf";
 import { afficherDatePeremption, lireDatePeremption } from "@/lib/date_peremption";
 import { codeErreur, estErreurReseau } from "@/lib/erreurs_api";
+import { sourcePharmacie } from "@/lib/caisse/source_pharmacie_active";
+import { MESSAGE_ACTION_EN_LIGNE } from "@/lib/caisse/source_desktop";
+import type { ChampsFicheSurs } from "@/lib/caisse/contrat_desktop";
 
 interface StockModalProps {
   isOpen: boolean;
@@ -33,6 +35,8 @@ interface StockModalProps {
   fichesActives?: StockMedicament[];
   /** Bascule sur la fenêtre de modification de la fiche d'un médicament déjà en stock choisi à l'ajout. */
   onModifierFiche?: (fiche: StockMedicament) => void;
+  /** Poste desktop hors ligne : seuls le prix de la boîte, le prix à l'unité, la tolérance et les notes se changent, et un médicament du catalogue s'ajoute sans quantité. */
+  horsLigne?: boolean;
 }
 
 type Conversion = "" | "MULTIPLIER" | "CONSERVER";
@@ -93,11 +97,15 @@ const MESSAGE_CONVERSION_REFUSEE =
   "Le stock ne peut pas être converti en unités. Choisissez « le stock compte des unités » pour le garder tel quel, ou corrigez d'abord les lots du produit.";
 const MESSAGE_CHOIX_CONVERSION = "Indiquez si le stock actuel compte des boîtes ou des unités.";
 const MESSAGE_PAR_DEFAUT = "Une erreur est survenue";
+const MESSAGE_HORS_LIGNE_AJOUT =
+  "Sans connexion, on ajoute un médicament du catalogue avec son prix et ses notes. Pour y mettre des boîtes, enregistrez ensuite une réception. Le reste de la fiche (unités par boîte, vente à l'unité, médicament absent du catalogue) demande une connexion.";
+const MESSAGE_HORS_LIGNE_MODIF =
+  "Sans connexion, on change le prix de la boîte, le prix à l'unité, l'écart toléré et les notes. Le reste de la fiche (unité, unités par boîte, vente à l'unité, confirmation) demande une connexion.";
 
 const LABEL = ui.label;
-const AIDE = "text-mc-legende text-slate-600 dark:text-slate-400 ml-1";
+const AIDE = "text-mc-legende text-texte-discret ml-1";
 const SAISIE = ui.champ;
-const CASE_A_COCHER = "w-5 h-5 rounded-mc-petit border-slate-300 text-primary-500 focus:ring-primary-500";
+const CASE_A_COCHER = "w-5 h-5 rounded-mc-petit border-bordure text-texte-action focus:ring-action";
 
 type Entier = { etat: "vide" } | { etat: "ok"; valeur: number } | { etat: "invalide" };
 
@@ -205,7 +213,7 @@ class DejaPresentError extends Error {
 const ficheDuMedicament = (fiches: StockMedicament[] | undefined, med: Medicament) =>
   fiches?.find((f) => f.medicamentId === med.id || f.medicament.id === med.id);
 
-export default function StockModal({ isOpen, onClose, structureId, onSuccess, editItem, fichesActives, onModifierFiche }: StockModalProps) {
+export default function StockModal({ isOpen, onClose, structureId, onSuccess, editItem, fichesActives, onModifierFiche, horsLigne = false }: StockModalProps) {
   const [search, setSearch] = useState("");
   const [catalogue, setCatalogue] = useState<Medicament[]>([]);
   const [loadingCatalogue, setLoadingCatalogue] = useState(false);
@@ -277,17 +285,17 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
     }
     setLoadingCatalogue(true);
     try {
-      const res = await getCatalogue(q);
+      const res = await sourcePharmacie().rechercherCatalogue(structureId, q);
       // Réponse périmée : la fenêtre a été rouverte, ou un médicament a été choisi entre-temps.
       if (recherche !== derniereRecherche.current) return;
-      setCatalogue(res.data);
+      setCatalogue(res);
       setShowDropdown(true);
     } catch (err) {
       console.error(err);
     } finally {
       setLoadingCatalogue(false);
     }
-  }, []);
+  }, [structureId]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -446,6 +454,31 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
     return "fait";
   };
 
+  /** Poste hors ligne, modification : seuls les champs sûrs qui changent partent, par la source locale. */
+  const modifierHorsLigne = async (item: StockMedicament, v: Valeurs): Promise<"rien" | "fait"> => {
+    const champs: ChampsFicheSurs = {};
+    if (v.prixBoite !== (item.prixUnitaire ?? null)) champs.prixUnitaire = v.prixBoite;
+    if ((item.deconditionnable ?? false) && v.prixUnite !== (item.prixUnite ?? null)) champs.prixUnite = v.prixUnite;
+    if (v.tolerance !== (item.toleranceInventaire ?? null)) champs.toleranceInventaire = v.tolerance;
+    const notes = form.notes.trim();
+    if (notes !== (item.notes ?? "")) champs.notes = notes === "" ? null : notes;
+    if (Object.keys(champs).length === 0) return "rien";
+    await sourcePharmacie().modifierFiche(structureId, { id: item.id, medicamentId: item.medicamentId }, champs);
+    return "fait";
+  };
+
+  /** Poste hors ligne, ajout : le médicament du catalogue entre au stock avec son prix et ses notes, sans quantité. */
+  const ajouterHorsLigne = async (v: Valeurs) => {
+    if (!selectedMed) throw new Error(MESSAGE_CHOISIR_MEDICAMENT);
+    const notes = form.notes.trim();
+    const res = await sourcePharmacie().creerFiche(structureId, {
+      medicamentId: selectedMed.id,
+      ...(v.prixBoite !== null ? { prixUnitaire: v.prixBoite } : {}),
+      ...(notes !== "" ? { notes } : {}),
+    });
+    if (!res.data.cree) throw new DejaPresentError();
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (envoiRef.current) return;
@@ -465,7 +498,15 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
     envoiRef.current = true;
     setSaving(true);
     try {
-      if (editItem) {
+      if (horsLigne && editItem) {
+        const issue = await modifierHorsLigne(editItem, lecture.valeurs);
+        if (issue === "rien") {
+          onClose();
+          return;
+        }
+      } else if (horsLigne) {
+        await ajouterHorsLigne(lecture.valeurs);
+      } else if (editItem) {
         const issue = await modifierLaFiche(editItem, lecture.valeurs);
         if (issue === "refus") return;
         if (issue === "rien") {
@@ -551,26 +592,26 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
   const afficherSaisie = !!editItem || ((!!selectedMed || isCreatingNew) && !ficheExistante);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-fade-in">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-texte/50 animate-fade-in">
       <div {...dialogProps} className={ui.dialogue.panneauLarge}>
 
         {/* Header */}
-        <div className="p-8 border-b border-slate-100 dark:border-slate-800/50 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="p-8 border-b border-bordure flex items-center justify-between bg-surface-alt">
           <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-mc-grand flex items-center justify-center ${editItem ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400' : 'bg-primary-500/10 text-primary-700 dark:text-primary-400'}`}>
+            <div className={`w-12 h-12 rounded-mc-grand flex items-center justify-center ${editItem ? 'bg-attention-soft text-attention-texte' : 'bg-action-soft text-texte-action'}`}>
               {editItem ? <Save className="w-6 h-6" aria-hidden="true" /> : <Plus className="w-6 h-6" aria-hidden="true" />}
             </div>
             <div>
-              <h2 id={titleId} className="text-mc-section font-semibold text-slate-900 dark:text-white">
+              <h2 id={titleId} className="text-mc-section font-semibold text-texte">
                 {editItem ? "Modifier le stock" : "Ajouter au stock"}
               </h2>
-              <p className="text-mc-legende text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-widest">
+              <p className="text-mc-legende text-texte-discret font-semibold uppercase tracking-widest">
                 {editItem ? `Gestion du stock : ${editItem.medicament.nom}` : "Nouvel arrivage de médicament"}
               </p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Fermer la fenêtre" className="p-2 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-full transition-colors">
-            <X className="w-6 h-6 text-slate-600 dark:text-slate-400" aria-hidden="true" />
+          <button type="button" onClick={onClose} aria-label="Fermer la fenêtre" className="p-2 hover:bg-surface-alt rounded-full transition-colors">
+            <X className="w-6 h-6 text-texte-discret" aria-hidden="true" />
           </button>
         </div>
 
@@ -593,7 +634,7 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
             <div className="space-y-2 relative" ref={dropdownRef}>
               <label htmlFor="stock-medicament" className={LABEL}>Médicament</label>
               <div className="relative group">
-                <Pill className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors ${selectedMed || isCreatingNew ? 'text-primary-600 dark:text-primary-400' : 'text-slate-600 dark:text-slate-400 group-focus-within:text-primary-600'}`} aria-hidden="true" />
+                <Pill className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors ${selectedMed || isCreatingNew ? 'text-texte-action' : 'text-texte-discret group-focus-within:text-texte-action'}`} aria-hidden="true" />
                 <input
                   id="stock-medicament"
                   type="text"
@@ -607,50 +648,55 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
                     if (isCreatingNew) setIsCreatingNew(false);
                   }}
                   onFocus={() => search.length >= 2 && !selectedMed && !editItem && setShowDropdown(true)}
-                  className={`w-full h-mc-controle pl-12 pr-12 bg-slate-50 dark:bg-slate-900 border rounded-mc-moyen text-mc-normal focus:outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed ${selectedMed || isCreatingNew ? 'border-primary-500/50 ring-2 ring-primary-500/10' : 'border-slate-200 dark:border-slate-800 focus:border-primary-500'}`}
+                  className={`w-full h-mc-controle pl-12 pr-12 bg-surface-alt border rounded-mc-moyen text-mc-normal focus:outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed ${selectedMed || isCreatingNew ? 'border-action ring-2 ring-action' : 'border-bordure focus:border-action'}`}
                 />
                 {!editItem && (
                   loadingCatalogue ? (
-                    <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary-600 animate-spin" aria-hidden="true" />
+                    <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-action animate-spin" aria-hidden="true" />
                   ) : (
-                    <ChevronDown className={`absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-600 dark:text-slate-400 transition-transform ${showDropdown ? 'rotate-180' : ''}`} aria-hidden="true" />
+                    <ChevronDown className={`absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-texte-discret transition-transform ${showDropdown ? 'rotate-180' : ''}`} aria-hidden="true" />
                   )
                 )}
               </div>
 
               {/* Search Results Dropdown */}
               {showDropdown && !editItem && (
-                <div className="absolute z-50 left-0 right-0 top-full mt-2 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-mc-grand shadow-mc max-h-[300px] overflow-y-auto scrollbar-thin animate-slide-down">
+                <div className="absolute z-50 left-0 right-0 top-full mt-2 bg-surface border border-bordure rounded-mc-grand max-h-[300px] overflow-y-auto scrollbar-thin animate-slide-down">
                   {catalogue.map((med) => (
                     <button
                       key={med.id}
                       type="button"
                       onClick={() => handleSelectMed(med)}
-                      className="w-full p-4 flex items-center gap-4 hover:bg-primary-500/5 border-b border-slate-50 dark:border-slate-800 last:border-0 transition-colors text-left group"
+                      className="w-full p-4 flex items-center gap-4 hover:bg-action-soft border-b border-bordure last:border-0 transition-colors text-left group"
                     >
-                      <div className="w-10 h-10 rounded-mc-grand bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 group-hover:bg-primary-500 group-hover:text-white transition-all">
+                      <div className="w-10 h-10 rounded-mc-grand bg-surface-alt flex items-center justify-center text-texte-discret group-hover:bg-action group-hover:text-on-action transition-all">
                         <Pill className="w-5 h-5" aria-hidden="true" />
                       </div>
                       <div className="flex-1">
-                        <p className="font-semibold text-slate-900 dark:text-white group-hover:text-primary-500 transition-colors">{med.nom}</p>
-                        <p className="text-mc-legende text-slate-600 dark:text-slate-400 uppercase tracking-widest">{med.nomGenerique || med.categorie}</p>
+                        <p className="font-semibold text-texte group-hover:text-texte-action transition-colors">{med.nom}</p>
+                        <p className="text-mc-legende text-texte-discret uppercase tracking-widest">{med.nomGenerique || med.categorie}</p>
                       </div>
                       {ficheDuMedicament(fichesActives, med) && (
-                        <span className="shrink-0 px-2 py-1 rounded-mc-moyen bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-mc-legende font-semibold">
+                        <span className="shrink-0 px-2 py-1 rounded-mc-moyen bg-attention-soft text-attention-texte text-mc-legende font-semibold">
                           Déjà en stock
                         </span>
                       )}
                     </button>
                   ))}
 
-                  {/* Create New Option */}
-                  {search.length >= 2 && (
+                  {/* Create New Option : le catalogue commun se complète en ligne seulement */}
+                  {search.length >= 2 && horsLigne && (
+                    <p className="p-4 text-mc-legende text-texte-discret">
+                      {`Un médicament absent de cette liste se crée dans le catalogue avec une connexion. ${MESSAGE_ACTION_EN_LIGNE}`}
+                    </p>
+                  )}
+                  {search.length >= 2 && !horsLigne && (
                     <button
                       type="button"
                       onClick={handleStartCreate}
-                      className="w-full p-6 flex items-center gap-4 bg-primary-500 text-white hover:bg-primary-600 transition-colors text-left"
+                      className="w-full p-6 flex items-center gap-4 bg-action text-on-action hover:bg-action-hover transition-colors text-left"
                     >
-                      <div className="w-10 h-10 rounded-mc-grand bg-white/20 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-mc-grand bg-surface flex items-center justify-center">
                         <Plus className="w-6 h-6" aria-hidden="true" />
                       </div>
                       <div>
@@ -696,10 +742,10 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
 
             {/* Fields for New Medicament (Conditional) */}
             {isCreatingNew && !editItem && (
-              <div className="p-6 bg-primary-500/5 border border-primary-500/20 rounded-mc-grand space-y-4 animate-fade-in">
+              <div className="p-6 bg-action-soft border border-action rounded-mc-grand space-y-4 animate-fade-in">
                 <div className="flex items-center gap-2 mb-2">
-                  <CheckCircle2 className="w-4 h-4 text-primary-600 dark:text-primary-400" aria-hidden="true" />
-                  <p className="text-mc-legende font-semibold uppercase tracking-widest text-primary-700 dark:text-primary-400">Nouveau médicament à enregistrer</p>
+                  <CheckCircle2 className="w-4 h-4 text-texte-action" aria-hidden="true" />
+                  <p className="text-mc-legende font-semibold uppercase tracking-widest text-texte-action">Nouveau médicament à enregistrer</p>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
@@ -732,20 +778,27 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
                     onChange={(e) => setForm({...form, ordonnanceRequise: e.target.checked})}
                     className={CASE_A_COCHER}
                   />
-                  <span className="text-mc-legende font-semibold text-slate-600 dark:text-slate-400 group-hover:text-primary-500 transition-colors">Ordonnance obligatoire ?</span>
+                  <span className="text-mc-legende font-semibold text-texte-discret group-hover:text-texte-action transition-colors">Ordonnance obligatoire ?</span>
                 </label>
               </div>
             )}
 
             {afficherSaisie && (<>
+            {horsLigne && (
+              <p role="note" className={ALERTE_ATTENTION}>
+                <Info className="w-5 h-5 shrink-0" aria-hidden="true" />
+                {editItem ? MESSAGE_HORS_LIGNE_MODIF : MESSAGE_HORS_LIGNE_AJOUT}
+              </p>
+            )}
+
             {/* Stock actuel (modification) : la quantité ne se change plus ici */}
             {editItem && (
               <div className="space-y-1">
-                <p className="text-mc-normal font-semibold text-slate-900 dark:text-white">
+                <p className="text-mc-normal font-semibold text-texte">
                   Stock actuel : {formaterQuantite(editItem.quantite, coefficientAvant, editItem.uniteMinimale ?? "UNITE")}
                 </p>
                 {aRegulariser !== null && (
-                  <p className="text-mc-normal text-amber-700 dark:text-amber-300">{aRegulariser}</p>
+                  <p className="text-mc-normal text-attention-texte">{aRegulariser}</p>
                 )}
                 <p className={AIDE}>
                   Pour changer la quantité : « Corriger la quantité » dans la liste, ou faites un inventaire.
@@ -756,18 +809,18 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
             {/* Lots en stock (modification) : lecture seule, la date se corrige par lot */}
             {editItem && (
               <div className="space-y-2">
-                <h3 className="text-mc-normal font-semibold text-slate-900 dark:text-white">Lots en stock</h3>
+                <h3 className="text-mc-normal font-semibold text-texte">Lots en stock</h3>
                 {lotsEnStock.length === 0 ? (
                   <p className={AIDE}>Aucun lot en stock.</p>
                 ) : (
-                  <ul className="divide-y divide-slate-100 dark:divide-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-mc-grand">
+                  <ul className="divide-y divide-bordure border border-bordure rounded-mc-grand">
                     {lotsEnStock.map((lot) => (
                       <li key={lot.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-mc-normal">
-                        <span className="font-medium text-slate-900 dark:text-white">{lot.numeroLot ?? "Sans numéro"}</span>
-                        <span className="text-slate-600 dark:text-slate-400">
+                        <span className="font-medium text-texte">{lot.numeroLot ?? "Sans numéro"}</span>
+                        <span className="text-texte-discret">
                           {lot.dateExpiration ? afficherDatePeremption(lot.dateExpiration) : "Sans date"}
                         </span>
-                        <span className="font-semibold text-slate-900 dark:text-white">
+                        <span className="font-semibold text-texte">
                           {formaterQuantite(lot.quantite, lot.coefficientReception ?? coefficientAvant, editItem.uniteMinimale ?? "UNITE")}
                         </span>
                       </li>
@@ -782,7 +835,7 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
 
             {/* Vente et prix */}
             <div className="space-y-4">
-              <h3 className="text-mc-normal font-semibold text-slate-900 dark:text-white">Vente et prix</h3>
+              <h3 className="text-mc-normal font-semibold text-texte">Vente et prix</h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -803,6 +856,7 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
                   <select
                     id="stock-unite"
                     value={form.unite}
+                    disabled={horsLigne}
                     onChange={(e) => maj({ unite: e.target.value as UniteMinimale })}
                     aria-describedby={aideUniteAvecStock ? "stock-aide-unite" : undefined}
                     className={SAISIE}
@@ -826,6 +880,7 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
                     inputMode="numeric"
                     autoComplete="off"
                     value={form.coefficient}
+                    disabled={horsLigne}
                     onChange={(e) => maj({ coefficient: e.target.value })}
                     aria-describedby={
                       aideNombreAIndiquer ? "stock-aide-nombre" : editItem && !nonQualifie ? "stock-aide-coefficient" : undefined
@@ -838,7 +893,7 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
                     </p>
                   )}
                   {aideNombreAIndiquer && (
-                    <p id="stock-aide-nombre" className="text-mc-legende text-amber-700 dark:text-amber-300 ml-1">
+                    <p id="stock-aide-nombre" className="text-mc-legende text-attention-texte ml-1">
                       {messageNombreAIndiquer(form.unite)}
                     </p>
                   )}
@@ -851,6 +906,7 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
                     inputMode="numeric"
                     autoComplete="off"
                     value={form.tolerance}
+                    disabled={horsLigne && !editItem}
                     onChange={(e) => maj({ tolerance: e.target.value })}
                     aria-describedby="stock-aide-tolerance"
                     className={SAISIE}
@@ -865,10 +921,11 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
                 <input
                   type="checkbox"
                   checked={form.deconditionnable}
+                  disabled={horsLigne}
                   onChange={(e) => maj({ deconditionnable: e.target.checked })}
                   className={CASE_A_COCHER}
                 />
-                <span className="text-mc-normal font-medium text-slate-800 dark:text-slate-200">{`Se vend aussi ${aArticle(LIBELLES_UNITE_MINIMALE[form.unite].article)} (boîte entamée)`}</span>
+                <span className="text-mc-normal font-medium text-texte">{`Se vend aussi ${aArticle(LIBELLES_UNITE_MINIMALE[form.unite].article)} (boîte entamée)`}</span>
               </label>
 
               {form.deconditionnable && (
@@ -897,7 +954,7 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
             </div>
 
             {/* Qualification (modification d'une fiche non confirmée) */}
-            {editItem && nonQualifie && (
+            {editItem && nonQualifie && !horsLigne && (
               <div className="space-y-4">
                 <div className={ALERTE_ATTENTION}>
                   <Info className="w-5 h-5 shrink-0" aria-hidden="true" />
@@ -906,28 +963,28 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
 
                 {afficherChoix && (
                   <fieldset className="space-y-2">
-                    <legend className="text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-2">
+                    <legend className="text-mc-normal font-medium text-texte mb-2">
                       {`Le stock actuel compte ${nombreStock} ${Math.abs(editItem.quantite) > 1 ? "boîtes" : "boîte"} ou ${nombreStock} ${Math.abs(editItem.quantite) > 1 ? pluriel : singulier} ?${aRegulariser === null ? "" : ` (avec ${aRegulariser})`}`}
                     </legend>
-                    <label className="flex items-start gap-3 text-mc-normal text-slate-800 dark:text-slate-200">
+                    <label className="flex items-start gap-3 text-mc-normal text-texte">
                       <input
                         type="radio"
                         name="stock-conversion"
                         checked={form.conversion !== "CONSERVER"}
                         onChange={() => maj({ conversion: "MULTIPLIER" })}
-                        className="w-5 h-5 mt-0.5 accent-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                        className="w-5 h-5 mt-0.5 accent-action focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
                       />
                       <span>
                         {`${nombreStock} ${Math.abs(editItem.quantite) > 1 ? "boîtes" : "boîte"} : le stock devient ${unitesEnPlus.toLocaleString("fr-FR")} ${Math.abs(unitesEnPlus) > 1 ? pluriel : singulier} (${nombreStock} ${Math.abs(editItem.quantite) > 1 ? "boîtes" : "boîte"} de ${coefficientCourant.toLocaleString("fr-FR")})`}
                       </span>
                     </label>
-                    <label className="flex items-start gap-3 text-mc-normal text-slate-800 dark:text-slate-200">
+                    <label className="flex items-start gap-3 text-mc-normal text-texte">
                       <input
                         type="radio"
                         name="stock-conversion"
                         checked={form.conversion === "CONSERVER"}
                         onChange={() => maj({ conversion: "CONSERVER" })}
-                        className="w-5 h-5 mt-0.5 accent-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                        className="w-5 h-5 mt-0.5 accent-action focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
                       />
                       <span>
                         {`${nombreStock} ${Math.abs(editItem.quantite) > 1 ? pluriel : singulier} : le stock devient ${formaterQuantite(editItem.quantite, coefficientCourant, form.unite)} de ${coefficientCourant.toLocaleString("fr-FR")}`}
@@ -947,13 +1004,13 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
                     onChange={(e) => maj({ confirme: e.target.checked })}
                     className={CASE_A_COCHER}
                   />
-                  <span className="text-mc-normal font-medium text-slate-800 dark:text-slate-200">Je confirme ces informations</span>
+                  <span className="text-mc-normal font-medium text-texte">Je confirme ces informations</span>
                 </label>
               </div>
             )}
 
             {/* Quantité de départ et péremption (ajout) */}
-            {!editItem && (
+            {!editItem && !horsLigne && (
               <div className="space-y-4">
                 <div className="space-y-2">
                   <label htmlFor="stock-quantite-depart" className={LABEL}>Quantité de départ (en boîtes)</label>
@@ -986,7 +1043,7 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
                       Comme sur la facture : mois/année (06/28) ou date complète.
                     </p>
                     {dateLue && dateLue.ok && (
-                      <p aria-live="polite" className="text-mc-normal font-medium text-slate-800 dark:text-slate-200 ml-1">
+                      <p aria-live="polite" className="text-mc-normal font-medium text-texte ml-1">
                         Péremption : {afficherDatePeremption(dateLue.jour)}
                       </p>
                     )}
@@ -997,7 +1054,7 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
                         onChange={(e) => maj({ sansPeremption: e.target.checked })}
                         className={CASE_A_COCHER}
                       />
-                      <span className="text-mc-normal font-medium text-slate-800 dark:text-slate-200">Sans date de péremption</span>
+                      <span className="text-mc-normal font-medium text-texte">Sans date de péremption</span>
                     </label>
                   </div>
                 )}

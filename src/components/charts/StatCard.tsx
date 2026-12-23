@@ -6,42 +6,32 @@ interface StatCardProps {
   label: string;
   value: string | number;
   icon: React.ReactNode;
-  iconColor?: string;       // e.g. "text-primary-400"
-  iconBg?: string;          // e.g. "bg-primary-500/10"
+  iconColor?: string;       // e.g. "text-texte-action"
+  iconBg?: string;          // e.g. "bg-action-soft"
   trend?: {
     value: string;          // e.g. "+12%"
     positive?: boolean;
   };
   sublabel?: string;
   className?: string;
-  gradient?: boolean;       // show a subtle gradient glow
-  accentColor?: string;     // hex for glow effect
+  /** @deprecated sans effet (charte : pas de halo) */
+  accentColor?: string;
 }
 
 export function StatCard({
   label,
   value,
   icon,
-  iconColor = "text-primary-400",
-  iconBg = "bg-primary-500/10",
+  iconColor = "text-texte-action",
+  iconBg = "bg-action-soft",
   trend,
   sublabel,
   className = "",
-  gradient = false,
-  accentColor,
 }: StatCardProps) {
   return (
     <div
-      className={`relative group bg-white dark:bg-[#0f172a]/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800/50 rounded-2xl p-5 overflow-hidden hover:border-slate-300 dark:hover:border-slate-700/60 transition-all duration-300 ${className}`}
+      className={`relative group bg-surface border border-bordure rounded-2xl p-5 overflow-hidden ${className}`}
     >
-      {/* Optional glow */}
-      {gradient && accentColor && (
-        <div
-          className="absolute top-0 right-0 w-32 h-32 rounded-full blur-3xl opacity-10 pointer-events-none transition-opacity duration-300 group-hover:opacity-20"
-          style={{ backgroundColor: accentColor }}
-        />
-      )}
-
       <div className="relative">
         {/* Header */}
         <div className="flex items-start justify-between mb-4">
@@ -52,8 +42,8 @@ export function StatCard({
             <span
               className={`text-xs font-semibold px-2 py-1 rounded-lg ${
                 trend.positive !== false
-                  ? "bg-secondary-500/10 text-secondary-400"
-                  : "bg-emergency-500/10 text-emergency-500"
+                  ? "bg-succes-soft text-succes"
+                  : "bg-danger-soft text-danger"
               }`}
             >
               {trend.value}
@@ -62,20 +52,20 @@ export function StatCard({
         </div>
 
         {/* Value */}
-        <p className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-0.5">
+        <p className="text-3xl font-extrabold text-texte tracking-tight mb-0.5">
           {value === null || value === undefined ? (
-            <span className="text-slate-600 text-lg">-</span>
+            <span className="text-texte-discret text-lg">-</span>
           ) : (
             value
           )}
         </p>
 
         {/* Label */}
-        <p className="text-sm text-slate-500">{label}</p>
+        <p className="text-sm text-texte-discret">{label}</p>
 
         {/* Sublabel */}
         {sublabel && (
-          <p className="text-xs text-slate-600 mt-1">{sublabel}</p>
+          <p className="text-xs text-texte-discret mt-1">{sublabel}</p>
         )}
       </div>
     </div>

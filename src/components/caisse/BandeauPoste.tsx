@@ -14,7 +14,7 @@ interface Ligne {
 
 /** État du poste en une phrase : une seule parmi les six cas, par ordre de gravité. */
 function ligneEtat(e: EtatPosteDesktop): Ligne | null {
-  if (e.autrePharmacie) return { texte: "Ce poste est rattaché à une autre pharmacie.", classe: ALERTE_ERREUR };
+  if (e.autrePharmacie) return { texte: "Ce poste est utilisé par une autre pharmacie. Connectez-vous à internet pour passer à la vôtre.", classe: ALERTE_ERREUR };
   if (!e.catalogueDisponible) {
     return { texte: "Connectez ce poste à internet une première fois pour charger le catalogue.", classe: ALERTE_ATTENTION };
   }
@@ -66,7 +66,7 @@ export function BandeauPoste() {
   return (
     <div className="mb-4 space-y-2 print:hidden">
       {ligne === null ? (
-        <p role="status" className="text-mc-legende font-medium text-slate-600 dark:text-slate-400">
+        <p role="status" className="text-mc-legende font-medium text-texte-discret">
           En ligne
         </p>
       ) : (

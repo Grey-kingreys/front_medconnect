@@ -9,12 +9,21 @@ const etat = vi.hoisted(() => ({
   user: null as AuthUser | null,
   profile: null as UserProfile | null,
   pathname: "/dashboard",
+  poste: { pont: null, etat: null } as unknown,
+  remplacer: vi.fn(),
 }));
 
 vi.mock("@/hooks/useAuth", () => ({
   useAuth: () => ({ user: etat.user, profile: etat.profile, loading: false, logout: vi.fn() }),
 }));
-vi.mock("next/navigation", () => ({ usePathname: () => etat.pathname }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => etat.pathname,
+  useRouter: () => ({ replace: etat.remplacer }),
+}));
+vi.mock("@/lib/caisse/etat_poste", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/caisse/etat_poste")>()),
+  useEtatPoste: () => etat.poste,
+}));
 vi.mock("next/image", () => ({ default: () => null }));
 vi.mock("@/components/ThemeSwitcher", () => ({ ThemeSwitcher: () => null }));
 vi.mock("@/components/PWAInstallButton", () => ({ PWAInstallButton: () => null }));
@@ -68,6 +77,8 @@ describe("garde de page du tableau de bord", () => {
   beforeEach(() => {
     etat.user = null;
     etat.profile = null;
+    etat.poste = { pont: null, etat: null };
+    etat.remplacer.mockClear();
     aller("/dashboard");
   });
 
@@ -131,5 +142,41 @@ describe("garde de page du tableau de bord", () => {
     });
     expect(screen.getByText("Contenu de la page")).toBeTruthy();
     expect(screen.queryByText(MESSAGE)).toBeNull();
+  });
+
+  describe("poste desktop hors ligne", () => {
+    const HORS_LIGNE = { pont: {}, etat: { horsLigne: true } };
+
+    it("affiche le tableau de bord d'un compte de pharmacie, sans redirection", async () => {
+      etat.poste = HORS_LIGNE;
+      etat.user = utilisateur("PHARMACIEN");
+      etat.profile = profil("PHARMACIEN", "PHARMACIE", PERMISSIONS_PHARMACIEN);
+      aller("/dashboard");
+      afficher();
+      expect(await screen.findByText("Contenu de la page")).toBeTruthy();
+      expect(etat.remplacer).not.toHaveBeenCalled();
+      expect(screen.queryByText("Cette action demande une connexion.")).toBeNull();
+    });
+
+    it("garde la demande de connexion pour un compte hors pharmacie", async () => {
+      etat.poste = HORS_LIGNE;
+      etat.user = utilisateur("STRUCTURE_ADMIN");
+      etat.profile = profil("STRUCTURE_ADMIN", "HOPITAL", PERMISSIONS_ADMIN);
+      aller("/dashboard");
+      afficher();
+      expect(await screen.findByText("Cette action demande une connexion.")).toBeTruthy();
+      expect(screen.queryByText("Contenu de la page")).toBeNull();
+      expect(etat.remplacer).not.toHaveBeenCalled();
+    });
+
+    it("garde la demande de connexion pour les autres pages du tableau de bord", async () => {
+      etat.poste = HORS_LIGNE;
+      etat.user = utilisateur("PHARMACIEN");
+      etat.profile = profil("PHARMACIEN", "PHARMACIE", PERMISSIONS_PHARMACIEN);
+      aller("/dashboard/ordonnances");
+      afficher();
+      expect(await screen.findByText("Cette action demande une connexion.")).toBeTruthy();
+      expect(screen.queryByText("Contenu de la page")).toBeNull();
+    });
   });
 });

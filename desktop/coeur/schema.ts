@@ -187,6 +187,143 @@ const ETAPES: string[] = [
     traiteeParNom TEXT NOT NULL
   );
   `,
+  // Version 7 (réception hors ligne) : fournisseurs et réceptions récentes de la dernière photographie (lecture, sans
+  // coût), fournisseurs créés et réceptions faites sur le poste pas encore appliqués par le serveur (même règle de séquence).
+  `
+  CREATE TABLE fournisseurs_photo (
+    id TEXT PRIMARY KEY,
+    rang INTEGER NOT NULL,
+    document TEXT NOT NULL
+  );
+  CREATE TABLE receptions_photo (
+    id TEXT PRIMARY KEY,
+    rang INTEGER NOT NULL,
+    document TEXT NOT NULL
+  );
+  CREATE TABLE fournisseurs_locaux (
+    id TEXT PRIMARY KEY,
+    sequence INTEGER NOT NULL,
+    nom TEXT NOT NULL,
+    telephone TEXT,
+    creeLe TEXT NOT NULL
+  );
+  CREATE TABLE receptions_locales (
+    id TEXT PRIMARY KEY,
+    sequence INTEGER NOT NULL,
+    recueLe TEXT NOT NULL,
+    document TEXT NOT NULL
+  );
+  `,
+  // Version 8 (fiches hors ligne) : catalogue global allégé de la dernière photographie (lecture, ajout d'un médicament
+  // au stock), modifications de champs sûrs d'une fiche et fiches créées sur le poste pas encore appliquées par le
+  // serveur (même règle de séquence que les mouvements).
+  `
+  CREATE TABLE medicaments_catalogue (
+    id TEXT PRIMARY KEY,
+    rang INTEGER NOT NULL,
+    document TEXT NOT NULL
+  );
+  CREATE TABLE fiches_modifiees_locales (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sequence INTEGER NOT NULL,
+    stockId TEXT NOT NULL,
+    champ TEXT NOT NULL,
+    valeur TEXT NOT NULL
+  );
+  CREATE INDEX fiches_modifiees_locales_fiche ON fiches_modifiees_locales (stockId, sequence);
+  CREATE TABLE fiches_creees_locales (
+    stockId TEXT PRIMARY KEY,
+    sequence INTEGER NOT NULL,
+    medicamentId TEXT NOT NULL,
+    document TEXT NOT NULL
+  );
+  `,
+  // Version 9 (inventaire hors ligne) : inventaires récents de la dernière photographie (lecture, sans coût) et
+  // inventaires faits sur le poste pas encore appliqués par le serveur (même règle de séquence que les mouvements).
+  `
+  CREATE TABLE inventaires_photo (
+    id TEXT PRIMARY KEY,
+    rang INTEGER NOT NULL,
+    document TEXT NOT NULL
+  );
+  CREATE TABLE inventaires_locales (
+    id TEXT PRIMARY KEY,
+    sequence INTEGER NOT NULL,
+    creeLe TEXT NOT NULL,
+    document TEXT NOT NULL
+  );
+  `,
+  // Version 10 (cahier de crédit hors ligne) : clients de la dernière photographie (lecture : prises, remboursements,
+  // dates limites, sans coût), puis ce qui a été fait sur le poste et n'est pas encore appliqué par le serveur (même
+  // règle de séquence que les mouvements) : clients créés ou modifiés, prises à crédit (la vente est dans `ventes`),
+  // remboursements et dates limites.
+  `
+  CREATE TABLE clients_credit_photo (
+    id TEXT PRIMARY KEY,
+    rang INTEGER NOT NULL,
+    document TEXT NOT NULL
+  );
+  CREATE TABLE clients_credit_locaux (
+    id TEXT PRIMARY KEY,
+    sequence INTEGER NOT NULL,
+    nomComplet TEXT NOT NULL,
+    telephone TEXT,
+    note TEXT,
+    creeLe TEXT NOT NULL
+  );
+  CREATE TABLE clients_credit_modifies_locaux (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sequence INTEGER NOT NULL,
+    clientId TEXT NOT NULL,
+    champ TEXT NOT NULL,
+    valeur TEXT NOT NULL
+  );
+  CREATE TABLE prises_credit_locales (
+    venteId TEXT PRIMARY KEY,
+    sequence INTEGER NOT NULL,
+    clientId TEXT NOT NULL,
+    dateLimite TEXT
+  );
+  CREATE TABLE remboursements_credit_locaux (
+    id TEXT PRIMARY KEY,
+    sequence INTEGER NOT NULL,
+    clientId TEXT NOT NULL,
+    montant INTEGER NOT NULL,
+    note TEXT,
+    verseEnCaisse INTEGER NOT NULL,
+    auteurNom TEXT NOT NULL,
+    creeLe TEXT NOT NULL
+  );
+  CREATE TABLE dates_limites_locales (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sequence INTEGER NOT NULL,
+    venteId TEXT NOT NULL,
+    dateLimite TEXT
+  );
+  `,
+  // Version 11 (T3, révise D754) : une opération que le serveur ne peut pas lire est mise de côté par le titulaire
+  // (statut MIS_DE_COTE, jamais supprimée) et remplacée à la MÊME séquence par une OPERATION_ECARTEE. La séquence ne
+  // peut donc plus être la clé : table reconstruite avec une clé propre, la séquence restant unique parmi les lignes
+  // qui ne sont pas mises de côté. Aucune ligne n'est perdue ni modifiée.
+  `
+  CREATE TABLE evenements_nouveau (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sequence INTEGER NOT NULL,
+    evenementId TEXT NOT NULL UNIQUE,
+    type TEXT NOT NULL,
+    horodatageLocal TEXT NOT NULL,
+    utilisateurId TEXT NOT NULL,
+    corps TEXT NOT NULL,
+    statut TEXT NOT NULL CHECK (statut IN ('A_ENVOYER', 'ENVOYE', 'EN_ATTENTE', 'REJETE', 'MIS_DE_COTE')),
+    code TEXT,
+    message TEXT
+  );
+  INSERT INTO evenements_nouveau (sequence, evenementId, type, horodatageLocal, utilisateurId, corps, statut, code, message)
+    SELECT sequence, evenementId, type, horodatageLocal, utilisateurId, corps, statut, code, message FROM evenements ORDER BY sequence;
+  DROP TABLE evenements;
+  ALTER TABLE evenements_nouveau RENAME TO evenements;
+  CREATE UNIQUE INDEX evenements_sequence_active ON evenements (sequence) WHERE statut <> 'MIS_DE_COTE';
+  `,
 ];
 
 export const VERSION_SCHEMA = ETAPES.length;

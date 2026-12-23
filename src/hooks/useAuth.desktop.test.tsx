@@ -163,6 +163,29 @@ describe("desktop : démarrage sans réseau", () => {
   }, 15000);
 });
 
+describe("desktop : session valide au chargement", () => {
+  it("le jeton est poussé une fois au processus principal (poste basculé sur une base sans identité)", async () => {
+    sessionEnStockage();
+    localStorage.setItem("access_token", "jeton-valide");
+    fetchSimule.mockImplementation(() => Promise.resolve(reponse(200, { data: PROFIL, message: "", success: true })));
+    const { result } = renderHook(() => useAuth(), { wrapper: enveloppe });
+    await attendreFinChargement(result);
+
+    expect(pont.definirJeton).toHaveBeenCalledTimes(1);
+    expect(pont.definirJeton).toHaveBeenCalledWith("jeton-valide");
+    expect(pont.deconnexion).not.toHaveBeenCalled();
+  });
+
+  it("sans pont (web) : aucun appel au pont", async () => {
+    delete window.medconnecteDesktop;
+    sessionEnStockage();
+    fetchSimule.mockImplementation(() => Promise.resolve(reponse(200, { data: PROFIL, message: "", success: true })));
+    const { result } = renderHook(() => useAuth(), { wrapper: enveloppe });
+    await attendreFinChargement(result);
+    expect(pont.definirJeton).not.toHaveBeenCalled();
+  });
+});
+
 describe("desktop : stockage vide (origine ou port changé)", () => {
   it("rétablit la session d'affichage du profil du pont, sans jeton, et n'efface pas le poste", async () => {
     reseauCoupe();

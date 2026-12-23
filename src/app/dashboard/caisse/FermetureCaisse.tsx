@@ -18,9 +18,7 @@ import {
   BOUTON_PRIMAIRE,
   BOUTON_SECONDAIRE,
   CARTE,
-  CHAMP,
-  POLICE_TITRE,
-} from "@/components/pharmacie/classes";
+  CHAMP,} from "@/components/pharmacie/classes";
 import { formaterJour } from "../ventes/affichage";
 import { ChampEspeces } from "./ChampEspeces";
 import { montantDepuisChiffres } from "./comptage";
@@ -43,9 +41,9 @@ export function texteEcart(ecart: number): string {
 
 /** Un écart n'est jamais en vert s'il n'est pas nul : rose en manque, ambre en surplus. */
 export function classeEcart(ecart: number): string {
-  if (ecart < 0) return "text-rose-700 dark:text-rose-300";
-  if (ecart > 0) return "text-amber-700 dark:text-amber-300";
-  return "text-slate-700 dark:text-slate-300";
+  if (ecart < 0) return "text-danger";
+  if (ecart > 0) return "text-attention-texte";
+  return "text-texte";
 }
 
 const chiffres = (valeur: string) => valeur.replace(/\D/g, "").slice(0, 10);
@@ -201,7 +199,7 @@ export function FermetureCaisse({ structureId, sessionId, bilan, modes, jourPass
   return (
     <>
       <div id="fermeture-caisse" className={`${CARTE} space-y-5`}>
-        <h2 className={ui.texte.section} style={POLICE_TITRE}>
+        <h2 className={ui.texte.section}>
           Fermeture de la caisse
         </h2>
         {jourPasse !== null && (
@@ -209,7 +207,7 @@ export function FermetureCaisse({ structureId, sessionId, bilan, modes, jourPass
             Les ventes de cette caisse sont comptées pour le {formaterJour(jourPasse)}.
           </p>
         )}
-        <p className="text-mc-normal text-slate-700 dark:text-slate-300">Comptez l&apos;argent de votre caisse.</p>
+        <p className="text-mc-normal text-texte">Comptez l&apos;argent de votre caisse.</p>
 
         <ChampEspeces
           id="especes-fermeture"
@@ -224,10 +222,10 @@ export function FermetureCaisse({ structureId, sessionId, bilan, modes, jourPass
 
         {modesSansComptage.length > 0 && (
           <fieldset disabled={verrouille} className="space-y-4 min-w-0">
-            <legend className="text-mc-normal font-semibold text-slate-900 dark:text-white mb-2">Relevés du téléphone</legend>
+            <legend className="text-mc-normal font-semibold text-texte mb-2">Relevés du téléphone</legend>
             {modesSansComptage.map((m, index) => (
               <div key={m.code}>
-                <label htmlFor={`releve-${m.code}`} className="block text-mc-normal text-slate-700 dark:text-slate-300 mb-1">
+                <label htmlFor={`releve-${m.code}`} className="block text-mc-normal text-texte mb-1">
                   Relevé {m.libelle} (facultatif)
                 </label>
                 <input
@@ -244,7 +242,7 @@ export function FermetureCaisse({ structureId, sessionId, bilan, modes, jourPass
                   aria-describedby={`aide-releve-${m.code}`}
                   className={CHAMP}
                 />
-                <p id={`aide-releve-${m.code}`} className="text-mc-legende text-slate-600 dark:text-slate-400 mt-1">
+                <p id={`aide-releve-${m.code}`} className="text-mc-legende text-texte-discret mt-1">
                   Montant reçu sur le téléphone de la pharmacie pendant votre service.
                 </p>
               </div>
@@ -254,7 +252,7 @@ export function FermetureCaisse({ structureId, sessionId, bilan, modes, jourPass
 
         <div aria-live="polite" className="space-y-1 text-mc-normal font-medium">
           {ecartEspeces === null ? (
-            <p className="text-slate-700 dark:text-slate-300">Écart espèces : saisissez le montant du tiroir</p>
+            <p className="text-texte">Écart espèces : saisissez le montant du tiroir</p>
           ) : (
             <p className={classeEcart(ecartEspeces)}>Écart espèces : {texteEcart(ecartEspeces)}</p>
           )}
@@ -262,7 +260,7 @@ export function FermetureCaisse({ structureId, sessionId, bilan, modes, jourPass
             const saisi = releves[m.code] ?? "";
             if (saisi === "") {
               return (
-                <p key={m.code} className="text-slate-700 dark:text-slate-300">
+                <p key={m.code} className="text-texte">
                   {m.libelle} : non rapproché
                 </p>
               );
@@ -277,7 +275,7 @@ export function FermetureCaisse({ structureId, sessionId, bilan, modes, jourPass
         </div>
 
         <div>
-          <label htmlFor="commentaire-fermeture" className="block text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-2">
+          <label htmlFor="commentaire-fermeture" className="block text-mc-normal font-medium text-texte mb-2">
             {commentaireRequis
               ? `Commentaire (obligatoire : écart supérieur à ${formaterGNF(bilan.seuilEcartCaisse)})`
               : "Commentaire"}
@@ -362,14 +360,14 @@ function ContenuConfirmation({ especes, onClose, onConfirmer, dialogProps, title
       >
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-mc-moyen bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
-              <Lock className="w-6 h-6 text-primary-700 dark:text-primary-300" aria-hidden="true" />
+            <div className="h-10 w-10 rounded-mc-moyen bg-action-soft flex items-center justify-center shrink-0">
+              <Lock className="w-6 h-6 text-texte-action" aria-hidden="true" />
             </div>
             <h3 id={titleId} className={ui.texte.section}>
               Fermer la caisse ?
             </h3>
           </div>
-          <p className="text-mc-normal text-slate-700 dark:text-slate-200">
+          <p className="text-mc-normal text-texte">
             Espèces comptées : {formaterGNF(especes)}. Après la fermeture, plus aucune vente ne peut être ajoutée à cette caisse.
           </p>
           <div className="flex flex-col-reverse sm:flex-row gap-3 w-full">
@@ -419,12 +417,11 @@ export function CaisseFermee({ bilan, jourPasse, onNouvelleCaisse }: CaisseFerme
 
   return (
     <div className={`${CARTE} flex flex-col items-start gap-4`}>
-      <CircleCheck className="h-10 w-10 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+      <CircleCheck className="h-10 w-10 text-succes-texte" aria-hidden="true" />
       <h2
         ref={titre}
         tabIndex={-1}
-        className="text-mc-page font-semibold text-slate-900 dark:text-white focus:outline-none"
-        style={POLICE_TITRE}
+        className="text-mc-page font-semibold text-texte focus:outline-none"
       >
         Caisse fermée
       </h2>
@@ -433,18 +430,18 @@ export function CaisseFermee({ bilan, jourPasse, onNouvelleCaisse }: CaisseFerme
           Les ventes de cette caisse sont comptées pour le {formaterJour(jourPasse)}.
         </p>
       )}
-      <div className="text-mc-normal text-slate-700 dark:text-slate-300 space-y-1">
+      <div className="text-mc-normal text-texte space-y-1">
         <p>Ventes : {bilan.activite.nombreVentes}</p>
         <p>Annulations : {bilan.activite.nombreAnnulations}</p>
-        <p className="font-semibold text-slate-900 dark:text-white">Encaissé : {formaterGNF(bilan.activite.montantEncaisse)}</p>
+        <p className="font-semibold text-texte">Encaissé : {formaterGNF(bilan.activite.montantEncaisse)}</p>
       </div>
-      <ul className="w-full space-y-3 text-mc-normal text-slate-700 dark:text-slate-300">
+      <ul className="w-full space-y-3 text-mc-normal text-texte">
         {bilan.theorique.map((t) => {
           const compteMode = bilan.compte.find((c) => c.mode === t.mode)?.montant ?? null;
           const ecart = bilan.ecarts.find((e) => e.mode === t.mode)?.ecart ?? null;
           return (
             <li key={t.mode} className="space-y-0.5">
-              <p className="font-semibold text-slate-900 dark:text-white">{t.libelle}</p>
+              <p className="font-semibold text-texte">{t.libelle}</p>
               <p>Attendu : {formaterGNF(t.montant)}</p>
               <p>Compté : {compteMode === null ? "non rapproché" : formaterGNF(compteMode)}</p>
               {ecart !== null && <p className={`font-medium ${classeEcart(ecart)}`}>Écart : {texteEcart(ecart)}</p>}
@@ -452,7 +449,7 @@ export function CaisseFermee({ bilan, jourPasse, onNouvelleCaisse }: CaisseFerme
           );
         })}
       </ul>
-      {commentaire && <p className="text-mc-normal text-slate-700 dark:text-slate-300">Commentaire : {commentaire}</p>}
+      {commentaire && <p className="text-mc-normal text-texte">Commentaire : {commentaire}</p>}
       {!bilan.fond.compte && (
         <p role="status" className={ALERTE_ATTENTION}>
           <AlertCircle className="w-5 h-5 flex-shrink-0" aria-hidden="true" />

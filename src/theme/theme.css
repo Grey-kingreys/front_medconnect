@@ -8,8 +8,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-outfit);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-sans);
 
   /* Primary - Medical Blue */
   --color-primary-50: #eff6ff;
@@ -54,6 +54,31 @@
   /* Cyan accent for medical tech */
   --color-cyan-400: #22d3ee;
   --color-cyan-500: #06b6d4;
+
+  /* Jetons de rôle de la charte (bg-action, text-texte-discret, border-bordure...).
+     Valeurs définies plus bas, par thème (bleu, pharmacie) et par mode (clair, sombre). */
+  --color-action: var(--mc-action);
+  --color-action-hover: var(--mc-action-hover);
+  --color-action-soft: var(--mc-action-soft);
+  --color-on-action: var(--mc-on-action);
+  --color-texte-action: var(--mc-texte-action);
+  --color-texte: var(--mc-texte);
+  --color-texte-discret: var(--mc-texte-discret);
+  --color-surface: var(--mc-surface);
+  --color-surface-alt: var(--mc-surface-alt);
+  --color-bordure: var(--mc-bordure);
+  --color-danger: var(--mc-danger);
+  --color-danger-soft: var(--mc-danger-soft);
+  --color-danger-fond: var(--mc-danger-fond);
+  --color-danger-fond-hover: var(--mc-danger-fond-hover);
+  --color-attention: var(--mc-attention);
+  --color-attention-texte: var(--mc-attention-texte);
+  --color-attention-soft: var(--mc-attention-soft);
+  --color-succes: var(--mc-succes);
+  --color-succes-texte: var(--mc-succes-texte);
+  --color-succes-soft: var(--mc-succes-soft);
+  --color-neutre: var(--mc-neutre);
+  --color-neutre-soft: var(--mc-neutre-soft);
 }
 
 /* Variables de thème clair */
@@ -64,8 +89,30 @@
   --surface-elevated: #ffffff;
   --border: #e2e8f0;
   --muted: #64748b;
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.3);
+
+  /* Jetons de rôle (charte v1.0, corrigée : voir docs/CHARTE-APPLICATION.md). Thème bleu, clair. */
+  --mc-action: #005dba;
+  --mc-action-hover: #0050a0;
+  --mc-action-soft: #edf4fa;
+  --mc-on-action: #ffffff;
+  --mc-texte-action: #005dba;
+  --mc-texte: #29313a;
+  --mc-texte-discret: #656b71;
+  --mc-surface: #ffffff;
+  --mc-surface-alt: #f2f6f8;
+  --mc-bordure: #dce4e9;
+  --mc-danger: #c62e22;
+  --mc-danger-soft: #fbedeb;
+  --mc-danger-fond: #c62e22;
+  --mc-danger-fond-hover: #a8241a;
+  --mc-attention: #b06e00;
+  --mc-attention-texte: #8a5600;
+  --mc-attention-soft: #fdf3e1;
+  --mc-succes: #008e2d;
+  --mc-succes-texte: #007a27;
+  --mc-succes-soft: #eaf6ee;
+  --mc-neutre: #5f6b78;
+  --mc-neutre-soft: #eef1f4;
 }
 
 /* Variables de thème sombre */
@@ -76,8 +123,48 @@
   --surface-elevated: #1e293b;
   --border: #1e293b;
   --muted: #94a3b8;
-  --glass-bg: rgba(15, 23, 42, 0.7);
-  --glass-border: rgba(30, 41, 59, 0.5);
+
+  /* Jetons de rôle, thème bleu, sombre : l'action reste foncée (texte blanc dessus), le texte d'action s'éclaircit */
+  --mc-action: #005dba;
+  --mc-action-hover: #0050a0;
+  --mc-action-soft: #12263a;
+  --mc-texte-action: #7db4f0;
+  --mc-texte: #f2f6f8;
+  --mc-texte-discret: #a9b3bc;
+  --mc-surface: #1b2128;
+  --mc-surface-alt: #242c34;
+  --mc-bordure: #3a444e;
+  --mc-danger: #ff8f85;
+  --mc-danger-soft: #3a1815;
+  --mc-attention: #f2b544;
+  --mc-attention-texte: #f2b544;
+  --mc-attention-soft: #33260a;
+  --mc-succes: #4cd07a;
+  --mc-succes-texte: #4cd07a;
+  --mc-succes-soft: #10301c;
+  --mc-neutre: #9aa7b4;
+  --mc-neutre-soft: #2a323a;
+}
+
+/* Thème pharmacie : posé sur <html> par useThemeRole pour les comptes d'une structure pharmacie */
+[data-theme="pharmacie"] {
+  --mc-action: #007a27;
+  --mc-action-hover: #006320;
+  --mc-action-soft: #edf7f0;
+  --mc-texte-action: #007a27;
+  --mc-succes: #006320;
+  --mc-succes-texte: #006320;
+  --mc-succes-soft: #edf7f0;
+}
+
+.dark[data-theme="pharmacie"] {
+  --mc-action: #007a27;
+  --mc-action-hover: #006320;
+  --mc-action-soft: #12301e;
+  --mc-texte-action: #6fd28c;
+  --mc-succes: #4cd07a;
+  --mc-succes-texte: #4cd07a;
+  --mc-succes-soft: #10301c;
 }
 
 /* ===== Jetons de taille "mc" (nouveaux, sans effet sur les pages existantes) ===== */

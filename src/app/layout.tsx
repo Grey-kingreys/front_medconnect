@@ -1,23 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import StructuredData from "@/components/StructuredData";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || "https://medconnecte.com"),
@@ -27,13 +14,13 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.json",
   description:
-    "Carnet de santé numérique, diagnostic IA, pharmacie en ligne et urgences 24/7 en Guinée. Géolocalisez hôpitaux et cliniques à Conakry, Labé, Kindia. Gratuit, sécurisé, hors-ligne.",
+    "Carnet de santé numérique, orientation IA, pharmacie en ligne et urgences 24/7 en Guinée. Géolocalisez hôpitaux et cliniques à Conakry, Labé, Kindia. Gratuit et sécurisé.",
   keywords: [
     "MedConnecte Guinée",
     "santé numérique Conakry",
     "carnet de santé électronique",
     "pharmacie en ligne Guinée",
-    "diagnostic médical IA",
+    "orientation médicale IA",
     "géolocalisation hôpital Conakry",
     "urgence médicale 24/7",
     "dossier médical numérique",
@@ -61,9 +48,9 @@ export const metadata: Metadata = {
     locale: "fr_GN",
     url: process.env.NEXT_PUBLIC_BASE_URL || "https://medconnecte.com",
     siteName: "MedConnecte Guinée",
-    title: "MedConnecte : Votre santé connectée en Guinée",
+    title: "MedConnecte : Votre santé connectée et protégée",
     description:
-      "Carnet de santé intelligent, diagnostic IA, pharmacie digitale et urgences 24/7. La plateforme santé 360° pour la Guinée. Gratuit et sécurisé.",
+      "Carnet de santé intelligent, orientation IA, pharmacie digitale et urgences 24/7. La plateforme santé 360° pour la Guinée. Gratuit et sécurisé.",
     images: [
       {
         url: "/og-image.png",
@@ -78,7 +65,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "MedConnecte : Santé Numérique en Guinée",
     description:
-      "Carnet de santé intelligent, diagnostic IA, pharmacie en ligne et urgences 24/7. Gratuit, sécurisé, hors-ligne.",
+      "Carnet de santé intelligent, orientation IA, pharmacie en ligne et urgences 24/7. Gratuit et sécurisé.",
     images: ["/og-image.png"],
     creator: "@MedConnecteGN",
     site: "@MedConnecteGN",
@@ -110,7 +97,7 @@ export const metadata: Metadata = {
     "mobile-web-app-capable": "yes",
     "apple-mobile-web-app-capable": "yes",
     "application-name": "MedConnecte",
-    "msapplication-TileColor": "#3b82f6",
+    "msapplication-TileColor": "#005DBA",
     "msapplication-config": "/browserconfig.xml",
     "twitter:domain": "medconnecte.com",
   },
@@ -132,7 +119,7 @@ export const viewport: Viewport = {
   userScalable: true,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b2128" },
   ],
 };
 
@@ -144,11 +131,11 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${inter.variable} ${outfit.variable} h-full antialiased`}
+      className="h-full antialiased"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-white text-slate-900 dark:bg-[#0f172a] dark:text-white transition-colors duration-300">
+      <body className="min-h-full flex flex-col bg-surface text-texte transition-colors duration-300">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <AuthProvider>
             <StructuredData />

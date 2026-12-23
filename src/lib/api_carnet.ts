@@ -79,7 +79,8 @@ export interface Ordonnance {
   consultationId: string | null;
   consultation?: Consultation;
   medecinNom: string | null;
-  medicaments: string; // JSON string
+  /** Renvoyés déchiffrés par l'API sous forme de liste ; lire avec `lireMedicaments` (`lib/medicaments_ordonnance`). */
+  medicaments: unknown;
   notes: string | null;
   dateEmission: string;
   dateExpiration: string | null;

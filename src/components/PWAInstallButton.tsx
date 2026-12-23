@@ -75,7 +75,7 @@ export function PWAInstallButton() {
 
   if (isInstalled) {
     return (
-      <div className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-secondary-500 bg-secondary-500/10 rounded-xl border border-secondary-500/20">
+      <div className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-succes-texte bg-succes-soft rounded-xl border border-succes/30">
         <Check size={14} />
         Application installée
       </div>

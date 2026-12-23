@@ -13,12 +13,12 @@ export default function StructuredData() {
     url: baseUrl,
     logo: {
       "@type": "ImageObject",
-      url: `${baseUrl}/images/logo.png`,
-      width: 512,
-      height: 512,
+      url: `${baseUrl}/images/marque/mc_symbole.png`,
+      width: 633,
+      height: 659,
     },
     description:
-      "Plateforme de santé numérique 360° en Guinée. Carnet de santé intelligent, diagnostic IA, pharmacie en ligne, urgences 24/7 et géolocalisation médicale.",
+      "Plateforme de santé numérique 360° en Guinée. Carnet de santé intelligent, orientation IA, pharmacie en ligne, urgences 24/7 et géolocalisation médicale.",
     telephone: "+224 624-81-59-98",
     email: "contact@medconnecte.com",
     address: {
@@ -63,7 +63,7 @@ export default function StructuredData() {
     url: baseUrl,
     name: "MedConnecte : Plateforme de Santé Numérique en Guinée",
     description:
-      "Carnet de santé numérique, diagnostic IA, pharmacie en ligne, urgences 24/7. Géolocalisez hôpitaux et cliniques à Conakry, Labé, Kindia.",
+      "Carnet de santé numérique, orientation IA, pharmacie en ligne, urgences 24/7. Géolocalisez hôpitaux et cliniques à Conakry, Labé, Kindia.",
     inLanguage: "fr-GN",
     isPartOf: {
       "@type": "WebSite",
@@ -104,7 +104,7 @@ export default function StructuredData() {
     applicationCategory: "HealthApplication",
     operatingSystem: "All",
     description:
-      "Application web progressive (PWA) pour gérer votre santé : carnet médical, diagnostic IA, pharmacie en ligne, urgences.",
+      "Application web progressive (PWA) pour gérer votre santé : carnet médical, orientation IA, pharmacie en ligne, urgences.",
     offers: {
       "@type": "Offer",
       price: "0",
@@ -119,7 +119,7 @@ export default function StructuredData() {
     screenshot: `${baseUrl}/og-image.png`,
     featureList: [
       "Carnet de santé numérique",
-      "Diagnostic par Intelligence Artificielle",
+      "Orientation par Intelligence Artificielle",
       "Géolocalisation des hôpitaux et pharmacies",
       "Urgences 24/7",
       "Pharmacie en ligne",
@@ -176,10 +176,10 @@ export default function StructuredData() {
       },
       {
         "@type": "Question",
-        name: "Le diagnostic IA remplace-t-il une consultation médicale ?",
+        name: "L'orientation IA remplace-t-elle une consultation médicale ?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Non. Le diagnostic IA de MedConnecte est un outil d'orientation préliminaire. Il ne remplace en aucun cas une consultation avec un professionnel de santé qualifié.",
+          text: "Non. L'orientation IA de MedConnecte est un outil d'aide à l'orientation. Il ne remplace en aucun cas une consultation avec un professionnel de santé qualifié.",
         },
       },
     ],

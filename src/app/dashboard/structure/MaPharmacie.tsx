@@ -29,15 +29,14 @@ import {
   type ResultatCorps,
 } from "./enregistrement";
 
-const POLICE_TITRE = { fontFamily: "var(--font-outfit, var(--font-inter))" } as const;
-const CARTE = "bg-white dark:bg-[#0f172a]/80 border border-slate-200 dark:border-slate-800/50 rounded-3xl p-6";
+const CARTE = "bg-surface border border-bordure rounded-3xl p-6";
 const CHAMP =
-  "w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm text-slate-900 dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 transition-all";
-const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500";
-const LABEL = "block mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300";
-const BOUTON_SECONDAIRE = `inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors ${FOCUS}`;
-const TITRE_H2 = "text-lg font-bold text-slate-900 dark:text-white";
-const TEXTE_AIDE = "text-sm text-slate-500 dark:text-slate-400";
+  "w-full px-4 py-3 bg-surface border border-bordure rounded-2xl text-sm text-texte focus:outline-none focus-visible:ring-2 focus-visible:ring-action transition-all";
+const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-action";
+const LABEL = "block mb-1.5 text-sm font-medium text-texte";
+const BOUTON_SECONDAIRE = `inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm font-medium text-texte border border-bordure hover:bg-surface-alt transition-colors ${FOCUS}`;
+const TITRE_H2 = "text-lg font-bold text-texte";
+const TEXTE_AIDE = "text-sm text-texte-discret";
 const NON_RENSEIGNE = "Non renseigné";
 
 interface MaPharmacieProps {
@@ -114,32 +113,31 @@ function EnTete({
   logo,
 }: Pick<MaPharmacieProps, "structure" | "peutModifier" | "logo">) {
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-slate-100 dark:bg-gradient-to-br dark:from-[#0f172a] dark:to-[#1e1b4b] border border-slate-200 dark:border-slate-800/50 p-6 sm:p-8">
-      <div className="absolute top-0 right-0 w-64 h-64 bg-primary-500/8 rounded-full blur-3xl pointer-events-none" />
+    <div className="relative overflow-hidden rounded-3xl bg-surface-alt border border-bordure p-6 sm:p-8">
       <div className="relative flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-green-500 flex items-center justify-center shadow-lg flex-shrink-0 overflow-hidden">
+          <div className="w-14 h-14 rounded-2xl bg-action-soft text-texte-action flex items-center justify-center flex-shrink-0 overflow-hidden">
             <ImageWithFallback
               src={structure.logoUrl}
               alt={`Logo de ${structure.nom}`}
               className="w-full h-full object-cover"
-              fallback={<Building2 className="w-7 h-7 text-slate-900 dark:text-white" />}
+              fallback={<Building2 className="w-7 h-7" />}
             />
           </div>
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-600 dark:text-slate-300">Pharmacie</span>
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-surface/10 text-texte-discret">Pharmacie</span>
               <span
-                className={`text-xs font-semibold px-2 py-0.5 rounded-full ${structure.isActive ? "bg-secondary-500/10 text-secondary-600 dark:text-secondary-400" : "bg-slate-200 dark:bg-slate-700/50 text-slate-600 dark:text-slate-400"}`}
+                className={`text-xs font-semibold px-2 py-0.5 rounded-full ${structure.isActive ? "bg-succes-soft text-succes" : "bg-surface-alt text-texte-discret"}`}
               >
                 {structure.isActive ? "Active" : "Inactive"}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white" style={POLICE_TITRE}>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-texte">
               {structure.nom}
             </h1>
             {(structure.ville || structure.adresse) && (
-              <div className="flex items-center gap-1.5 mt-1 text-sm text-slate-500 dark:text-slate-400">
+              <div className="flex items-center gap-1.5 mt-1 text-sm text-texte-discret">
                 <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
                 {[structure.ville, structure.adresse].filter(Boolean).join(" · ")}
               </div>
@@ -162,14 +160,14 @@ function EnTete({
                 type="button"
                 onClick={logo.onSupprimer}
                 disabled={logo.occupe}
-                className={`text-xs text-red-500 hover:underline disabled:opacity-50 ${FOCUS}`}
+                className={`text-xs text-danger hover:underline disabled:opacity-50 ${FOCUS}`}
               >
                 Supprimer le logo
               </button>
             )}
-            {logo.occupe && <span className="text-xs text-slate-400">Mise à jour…</span>}
+            {logo.occupe && <span className="text-xs text-texte-discret">Mise à jour…</span>}
             {logo.erreur && (
-              <span role="alert" className="text-xs text-red-500">
+              <span role="alert" className="text-xs text-danger">
                 {logo.erreur}
               </span>
             )}
@@ -200,7 +198,7 @@ const AIDE_GARDE = "La pharmacie apparaît ouverte aux patients, même en dehors
 function MessageEtat({ etat }: { etat: EtatBloc }) {
   if (etat.statut === "enregistrement") {
     return (
-      <p className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+      <p className="flex items-center gap-2 text-sm text-texte-discret">
         <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
         Enregistrement…
       </p>
@@ -208,7 +206,7 @@ function MessageEtat({ etat }: { etat: EtatBloc }) {
   }
   if (etat.statut === "succes") {
     return (
-      <p role="status" className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+      <p role="status" className="flex items-center gap-2 text-sm font-medium text-succes">
         <CheckCircle2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
         Enregistré.
       </p>
@@ -216,7 +214,7 @@ function MessageEtat({ etat }: { etat: EtatBloc }) {
   }
   if (etat.statut === "erreur") {
     return (
-      <p role="alert" className="flex items-start gap-2 text-sm font-medium text-emergency-600 dark:text-emergency-400">
+      <p role="alert" className="flex items-start gap-2 text-sm font-medium text-danger">
         <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
         {etat.message}
       </p>
@@ -247,18 +245,18 @@ function BandeauOuverture({
 
   return (
     <section aria-labelledby={idTitre} className={CARTE}>
-      <h2 id={idTitre} className={TITRE_H2} style={POLICE_TITRE}>
+      <h2 id={idTitre} className={TITRE_H2}>
         Ouverture et garde
       </h2>
       <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
         {peutModifier ? (
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-4">
-              <span id={idGarde} className="text-sm font-medium text-slate-900 dark:text-white">
+              <span id={idGarde} className="text-sm font-medium text-texte">
                 De garde
               </span>
               <div className="flex items-center gap-3">
-                <span className="text-sm text-slate-600 dark:text-slate-300">{estDeGarde ? "Oui" : "Non"}</span>
+                <span className="text-sm text-texte-discret">{estDeGarde ? "Oui" : "Non"}</span>
                 <button
                   type="button"
                   role="switch"
@@ -267,11 +265,11 @@ function BandeauOuverture({
                   aria-describedby={idAideGarde}
                   disabled={etatGarde.statut === "enregistrement"}
                   onClick={() => enregistrer({ ok: true, corps: { estDeGarde: !estDeGarde } }, setEtatGarde)}
-                  className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors disabled:opacity-60 ${FOCUS} ${estDeGarde ? "bg-primary-600" : "bg-slate-300 dark:bg-slate-700"}`}
+                  className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors disabled:opacity-60 ${FOCUS} ${estDeGarde ? "bg-action" : "bg-bordure"}`}
                 >
                   <span
                     aria-hidden="true"
-                    className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${estDeGarde ? "translate-x-6" : "translate-x-1"}`}
+                    className={`inline-block h-5 w-5 rounded-full bg-surface shadow-sm transition-transform ${estDeGarde ? "translate-x-6" : "translate-x-1"}`}
                   />
                 </button>
               </div>
@@ -283,14 +281,14 @@ function BandeauOuverture({
           </div>
         ) : (
           <div className="space-y-1">
-            <p className="text-sm font-medium text-slate-900 dark:text-white">De garde : {estDeGarde ? "Oui" : "Non"}</p>
+            <p className="text-sm font-medium text-texte">De garde : {estDeGarde ? "Oui" : "Non"}</p>
             <p className={TEXTE_AIDE}>{AIDE_GARDE}</p>
           </div>
         )}
 
         {peutModifier ? (
           <fieldset disabled={etatOuverture.statut === "enregistrement"} className="space-y-2 min-w-0">
-            <legend className="mb-2 text-sm font-medium text-slate-900 dark:text-white">Ouverture</legend>
+            <legend className="mb-2 text-sm font-medium text-texte">Ouverture</legend>
             <div className="flex flex-wrap gap-2">
               {OPTIONS_OUVERTURE.map((option) => (
                 <label key={option.libelle} className="cursor-pointer">
@@ -301,7 +299,7 @@ function BandeauOuverture({
                     checked={ouverture === option.valeur}
                     onChange={() => enregistrer({ ok: true, corps: { estOuvertManuel: option.valeur } }, setEtatOuverture)}
                   />
-                  <span className="inline-block px-4 py-2.5 rounded-2xl text-sm font-medium border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors peer-checked:bg-primary-600 peer-checked:border-primary-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 peer-disabled:opacity-60">
+                  <span className="inline-block px-4 py-2.5 rounded-2xl text-sm font-medium border border-bordure text-texte hover:bg-surface-alt transition-colors peer-checked:bg-action peer-checked:border-action peer-checked:text-on-action peer-focus-visible:ring-2 peer-focus-visible:ring-action peer-disabled:opacity-60">
                     {option.libelle}
                   </span>
                 </label>
@@ -312,7 +310,7 @@ function BandeauOuverture({
           </fieldset>
         ) : (
           <div className="space-y-1">
-            <p className="text-sm font-medium text-slate-900 dark:text-white">Ouverture : {libelleOuverture}</p>
+            <p className="text-sm font-medium text-texte">Ouverture : {libelleOuverture}</p>
             <p className={TEXTE_AIDE}>{AIDE_OUVERTURE(ouverture)}</p>
           </div>
         )}
@@ -396,19 +394,19 @@ function BlocInformations({
               onChange={(e) => changer("description", e.target.value)}
               className={`${CHAMP} resize-y`}
             />
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{saisie.description.length} / 500</p>
+            <p className="mt-1 text-xs text-texte-discret">{saisie.description.length} / 500</p>
           </div>
           <dl className="space-y-3 text-sm">
             <div>
-              <dt className="font-medium text-slate-700 dark:text-slate-300">Email</dt>
-              <dd className="text-slate-900 dark:text-white break-all">{structure.email || NON_RENSEIGNE}</dd>
-              <dd className="text-xs text-slate-500 dark:text-slate-400">
+              <dt className="font-medium text-texte">Email</dt>
+              <dd className="text-texte break-all">{structure.email || NON_RENSEIGNE}</dd>
+              <dd className="text-xs text-texte-discret">
                 L&apos;email sert à la connexion de l&apos;administrateur, il ne se modifie pas ici.
               </dd>
             </div>
             <div>
-              <dt className="font-medium text-slate-700 dark:text-slate-300">Type</dt>
-              <dd className="text-slate-900 dark:text-white">Pharmacie</dd>
+              <dt className="font-medium text-texte">Type</dt>
+              <dd className="text-texte">Pharmacie</dd>
             </div>
           </dl>
         </div>
@@ -423,8 +421,8 @@ function BlocInformations({
             ["Email", structure.email],
           ].map(([libelle, valeur]) => (
             <div key={libelle}>
-              <dt className="font-medium text-slate-700 dark:text-slate-300">{libelle}</dt>
-              <dd className="text-slate-900 dark:text-white break-words">{valeur || NON_RENSEIGNE}</dd>
+              <dt className="font-medium text-texte">{libelle}</dt>
+              <dd className="text-texte break-words">{valeur || NON_RENSEIGNE}</dd>
             </div>
           ))}
         </dl>
@@ -484,19 +482,19 @@ function BlocHoraires({
               const plage = plages[jour];
               return (
                 <li key={jour} className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <span className="sm:w-24 text-sm font-medium text-slate-900 dark:text-white">{jour}</span>
-                  <label className="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                  <span className="sm:w-24 text-sm font-medium text-texte">{jour}</span>
+                  <label className="inline-flex items-center gap-2 text-sm text-texte">
                     <input
                       type="checkbox"
                       aria-label={`Fermé le ${nomJour}`}
                       checked={plage.ferme}
                       onChange={(e) => changer(jour, { ferme: e.target.checked })}
-                      className={`h-4 w-4 rounded border-slate-300 dark:border-slate-700 ${FOCUS}`}
+                      className={`h-4 w-4 rounded border-bordure ${FOCUS}`}
                     />
                     Fermé
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
-                    <label htmlFor={`${id}-${jour}-o`} className="text-xs text-slate-500 dark:text-slate-400">
+                    <label htmlFor={`${id}-${jour}-o`} className="text-xs text-texte-discret">
                       Ouverture
                     </label>
                     <input
@@ -508,7 +506,7 @@ function BlocHoraires({
                       onChange={(e) => changer(jour, { ouverture: e.target.value })}
                       className={`${CHAMP.replace("w-full ", "")} w-32 disabled:opacity-50`}
                     />
-                    <label htmlFor={`${id}-${jour}-f`} className="text-xs text-slate-500 dark:text-slate-400">
+                    <label htmlFor={`${id}-${jour}-f`} className="text-xs text-texte-discret">
                       Fermeture
                     </label>
                     <input
@@ -531,11 +529,11 @@ function BlocHoraires({
         <table className="w-full text-sm">
           <tbody>
             {JOURS_SEMAINE.map((jour) => (
-              <tr key={jour} className="border-b border-slate-100 dark:border-slate-800/50 last:border-0">
-                <th scope="row" className="py-2 text-left font-medium text-slate-700 dark:text-slate-300">
+              <tr key={jour} className="border-b border-bordure last:border-0">
+                <th scope="row" className="py-2 text-left font-medium text-texte">
                   {jour}
                 </th>
-                <td className="py-2 text-right text-slate-900 dark:text-white">
+                <td className="py-2 text-right text-texte">
                   {afficherPlage(lireHoraires(structure.horaires)[jour])}
                 </td>
               </tr>
@@ -637,16 +635,16 @@ function BlocPosition({
       ) : positionConnue ? (
         <dl className="space-y-3 text-sm">
           <div>
-            <dt className="font-medium text-slate-700 dark:text-slate-300">Latitude</dt>
-            <dd className="text-slate-900 dark:text-white">{Number(structure.latitude).toFixed(6)}</dd>
+            <dt className="font-medium text-texte">Latitude</dt>
+            <dd className="text-texte">{Number(structure.latitude).toFixed(6)}</dd>
           </div>
           <div>
-            <dt className="font-medium text-slate-700 dark:text-slate-300">Longitude</dt>
-            <dd className="text-slate-900 dark:text-white">{Number(structure.longitude).toFixed(6)}</dd>
+            <dt className="font-medium text-texte">Longitude</dt>
+            <dd className="text-texte">{Number(structure.longitude).toFixed(6)}</dd>
           </div>
         </dl>
       ) : (
-        <p className="text-sm text-slate-500 dark:text-slate-400">Position non renseignée.</p>
+        <p className="text-sm text-texte-discret">Position non renseignée.</p>
       )}
     </BlocModifiable>
   );
@@ -666,14 +664,14 @@ function Equipe({
   const lien = peutVoirEquipe && (
     <Link
       href="/dashboard/membres"
-      className={`group flex items-center gap-3 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-primary-500/30 transition-all ${FOCUS}`}
+      className={`group flex items-center gap-3 p-4 rounded-2xl border border-bordure hover:border-action transition-all ${FOCUS}`}
     >
-      <Users className="w-5 h-5 text-primary-500" aria-hidden="true" />
+      <Users className="w-5 h-5 text-texte-action" aria-hidden="true" />
       <div>
-        <p className="text-sm font-medium text-slate-900 dark:text-white">
+        <p className="text-sm font-medium text-texte">
           {peutGererEquipe ? "Gérer l'équipe" : "Voir l'équipe"}
         </p>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-texte-discret">
           {peutGererEquipe ? "Ajouter ou désactiver des pharmaciens" : "Consulter la liste des membres"}
         </p>
       </div>
@@ -682,32 +680,32 @@ function Equipe({
 
   return (
     <section aria-labelledby={idTitre} className="space-y-4">
-      <h2 id={idTitre} className={TITRE_H2} style={POLICE_TITRE}>
+      <h2 id={idTitre} className={TITRE_H2}>
         Équipe
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard label="Membres de l'équipe" value={structure.membres.length} icon={<Users className="w-5 h-5" />} iconColor="text-primary-400" iconBg="bg-primary-500/10" accentColor="#3b82f6" gradient />
-        <StatCard label="Pharmaciens" value={pharmaciens.length} icon={<Pill className="w-5 h-5" />} iconColor="text-emerald-400" iconBg="bg-emerald-500/10" accentColor="#10b981" gradient />
-        <StatCard label="Membres actifs" value={actifs.length} icon={<Activity className="w-5 h-5" />} iconColor="text-secondary-400" iconBg="bg-secondary-500/10" accentColor="#10b981" gradient />
+        <StatCard label="Membres de l'équipe" value={structure.membres.length} icon={<Users className="w-5 h-5" />} iconColor="text-texte-action" iconBg="bg-action-soft" />
+        <StatCard label="Pharmaciens" value={pharmaciens.length} icon={<Pill className="w-5 h-5" />} iconColor="text-texte-action" iconBg="bg-action-soft" />
+        <StatCard label="Membres actifs" value={actifs.length} icon={<Activity className="w-5 h-5" />} iconColor="text-texte-action" iconBg="bg-action-soft" />
       </div>
       <div className={CARTE}>
         {structure.membres.length === 0 && <p className={`mb-4 ${TEXTE_AIDE}`}>Aucun membre pour l&apos;instant.</p>}
         {lien}
         {structure.admin && (
-          <div className={peutVoirEquipe ? "mt-6 pt-4 border-t border-slate-200 dark:border-slate-800/50" : ""}>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mb-2">Administrateur</p>
+          <div className={peutVoirEquipe ? "mt-6 pt-4 border-t border-bordure" : ""}>
+            <p className="text-xs text-texte-discret mb-2">Administrateur</p>
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-                <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+              <div className="w-9 h-9 rounded-xl bg-surface-alt flex items-center justify-center">
+                <span className="text-xs font-bold text-texte-discret">
                   {structure.admin.prenom[0]}
                   {structure.admin.nom[0]}
                 </span>
               </div>
               <div>
-                <p className="text-sm font-medium text-slate-900 dark:text-white">
+                <p className="text-sm font-medium text-texte">
                   {structure.admin.prenom} {structure.admin.nom}
                 </p>
-                <p className="text-xs text-slate-600 dark:text-slate-400">{structure.admin.email}</p>
+                <p className="text-xs text-texte-discret">{structure.admin.email}</p>
               </div>
             </div>
           </div>

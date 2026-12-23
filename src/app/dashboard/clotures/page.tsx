@@ -33,7 +33,6 @@ import {
   CARTE,
   CHAMP,
   FOCUS,
-  POLICE_TITRE,
 } from "@/components/pharmacie/classes";
 import { ErreurAvecReessai } from "@/components/pharmacie/ErreurAvecReessai";
 import { formaterDateHeure, formaterHeure, formaterJour, jourConakry } from "../ventes/affichage";
@@ -43,7 +42,7 @@ const LONGUEUR_MAX_MOTIF = 500;
 const MESSAGE_CLOTURE_INCERTAINE =
   "La clôture n'a peut-être pas été enregistrée. Appuyez sur « Vérifier » pour recharger la journée.";
 const MESSAGE_EXPORT_RESEAU = "Le fichier n'a pas pu être téléchargé. Vérifiez votre connexion puis réessayez.";
-const LIEN = `underline underline-offset-2 text-primary-700 dark:text-primary-300 rounded ${FOCUS}`;
+const LIEN = `underline underline-offset-2 text-texte-action rounded ${FOCUS}`;
 
 const motifForcageValide = (motif: string) => {
   const longueur = motif.trim().length;
@@ -86,8 +85,8 @@ function Dialogue({
       >
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-mc-moyen bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center shrink-0">
-              <Lock className="w-6 h-6 text-primary-700 dark:text-primary-300" aria-hidden="true" />
+            <div className="h-10 w-10 rounded-mc-moyen bg-action-soft flex items-center justify-center shrink-0">
+              <Lock className="w-6 h-6 text-texte-action" aria-hidden="true" />
             </div>
             <h3 id={titleId} className={ui.texte.section}>
               {titre}
@@ -153,18 +152,18 @@ function ContenuForcage({
 
   return (
     <>
-      <ul className="space-y-1 text-mc-normal font-medium text-slate-900 dark:text-white">
+      <ul className="space-y-1 text-mc-normal font-medium text-texte">
         {postes.map((p) => (
           <li key={p.posteId}>
             {p.libelle} ({p.posteCode})
           </li>
         ))}
       </ul>
-      <p className="text-mc-normal text-slate-700 dark:text-slate-200">
+      <p className="text-mc-normal text-texte">
         Les ventes de ce poste remontées plus tard seront comptées le jour de leur arrivée et signalées.
       </p>
       <div>
-        <label htmlFor="motif-forcage" className="block text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-2">
+        <label htmlFor="motif-forcage" className="block text-mc-normal font-medium text-texte mb-2">
           Motif
         </label>
         <textarea
@@ -179,17 +178,17 @@ function ContenuForcage({
           aria-describedby="aide-motif-forcage"
           className={CHAMP}
         />
-        <p id="aide-motif-forcage" className="text-mc-legende text-slate-600 dark:text-slate-400 mt-1">
+        <p id="aide-motif-forcage" className="text-mc-legende text-texte-discret mt-1">
           Par exemple : poste en panne, coupure de courant. Entre 3 et 500 caractères.
         </p>
         {motifRefuse && (
-          <p role="alert" className="text-mc-normal text-rose-700 dark:text-rose-300 mt-1">
+          <p role="alert" className="text-mc-normal text-danger mt-1">
             Indiquez un motif de 3 à 500 caractères.
           </p>
         )}
       </div>
       {erreur && (
-        <div role="alert" className="p-4 rounded-mc-moyen bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-mc-normal">
+        <div role="alert" className="p-4 rounded-mc-moyen bg-danger-soft text-danger text-mc-normal">
           {erreur}
         </div>
       )}
@@ -236,12 +235,12 @@ function TableauTotaux({ totaux }: { totaux: TotalCloture[] }) {
                 <td className={`${ui.cellule} text-right`}>
                   <span>non rapproché</span>
                   {t.sessionsNonRapprochees === undefined ? (
-                    <span className="block text-mc-legende text-slate-600 dark:text-slate-400">
+                    <span className="block text-mc-legende text-texte-discret">
                       Aucun relevé n&apos;a été saisi pour ce mode à la fermeture d&apos;au moins une caisse.
                     </span>
                   ) : (
                     t.sessionsNonRapprochees > 0 && (
-                      <span className="block text-mc-legende text-slate-600 dark:text-slate-400">
+                      <span className="block text-mc-legende text-texte-discret">
                         {t.sessionsNonRapprochees} caisse(s) sans relevé
                       </span>
                     )
@@ -251,7 +250,7 @@ function TableauTotaux({ totaux }: { totaux: TotalCloture[] }) {
                 <td className={`${ui.cellule} text-right tabular-nums whitespace-nowrap`}>{formaterGNF(t.compte)}</td>
               )}
               <td
-                className={`${ui.cellule} text-right tabular-nums whitespace-nowrap ${t.ecart !== null && t.ecart < 0 ? "text-rose-700 dark:text-rose-300" : ""}`}
+                className={`${ui.cellule} text-right tabular-nums whitespace-nowrap ${t.ecart !== null && t.ecart < 0 ? "text-danger" : ""}`}
               >
                 {t.compte === null || t.ecart === null ? "" : libelleEcart(t.ecart)}
               </td>
@@ -446,10 +445,10 @@ export default function CloturesPage() {
 
   const enTete = (
     <div>
-      <h1 className={ui.titrePage} style={POLICE_TITRE}>
+      <h1 className={ui.titrePage}>
         Clôture de caisse
       </h1>
-      <p className="text-mc-normal text-slate-600 dark:text-slate-400 mt-1">
+      <p className="text-mc-normal text-texte-discret mt-1">
         Vérifiez les caisses de la journée, puis clôturez-la. Une journée clôturée ne change plus.
       </p>
     </div>
@@ -457,7 +456,7 @@ export default function CloturesPage() {
 
   if (loading || user === null) {
     return (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement...
       </div>
@@ -469,7 +468,7 @@ export default function CloturesPage() {
       <div className="max-w-mc-contenu mx-auto space-y-6 animate-fade-in">
         {enTete}
         <div className={CARTE}>
-          <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+          <p className="text-mc-normal text-texte">
             Votre compte n&apos;est rattaché à aucune pharmacie. Adressez-vous à l&apos;administrateur de votre pharmacie.
           </p>
           <Link href="/dashboard" className={`${BOUTON_PRIMAIRE} mt-4`}>
@@ -488,7 +487,7 @@ export default function CloturesPage() {
     <div className={CARTE}>
       <div className="flex flex-wrap items-end gap-4">
         <div>
-          <label htmlFor="jour-cloture" className="block text-mc-normal font-medium text-slate-800 dark:text-slate-200 mb-2">
+          <label htmlFor="jour-cloture" className="block text-mc-normal font-medium text-texte mb-2">
             Journée à vérifier
           </label>
           <input
@@ -506,7 +505,7 @@ export default function CloturesPage() {
           </button>
         )}
       </div>
-      <h2 className={`${ui.texte.section} mt-4 capitalize`} style={POLICE_TITRE}>
+      <h2 className={`${ui.texte.section} mt-4 capitalize`}>
         {formaterJour(jour)}
       </h2>
     </div>
@@ -557,11 +556,11 @@ export default function CloturesPage() {
 
   const blocRemontees = peutVoirAnomalies && (erreurRemontees || (remontees !== null && remontees.length > 0)) && (
     <section className={CARTE} aria-labelledby="titre-remontees">
-      <h2 id="titre-remontees" className={`${ui.texte.section} mb-4`} style={POLICE_TITRE}>
+      <h2 id="titre-remontees" className={`${ui.texte.section} mb-4`}>
         Sommes arrivées après une clôture (toutes journées)
       </h2>
       {erreurRemontees ? (
-        <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+        <p className="text-mc-normal text-texte">
           Les sommes arrivées après une clôture n&apos;ont pas pu être vérifiées.
         </p>
       ) : (
@@ -574,11 +573,11 @@ export default function CloturesPage() {
             ))}
           </ul>
           {totalRemontees > (remontees ?? []).length && (
-            <p className="text-mc-normal font-medium text-slate-900 dark:text-white">
+            <p className="text-mc-normal font-medium text-texte">
               et {totalRemontees - (remontees ?? []).length} autres, à voir dans les anomalies
             </p>
           )}
-          <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+          <p className="text-mc-normal text-texte">
             Ces sommes ne figurent dans le total d&apos;aucune clôture. Traitez-les dans les{" "}
             <Link href="/dashboard/anomalies?type=REMONTEE_APRES_CLOTURE" className={LIEN}>
               anomalies
@@ -593,30 +592,30 @@ export default function CloturesPage() {
   const clotures = moisCharge !== null && moisCharge.mois === mois ? moisCharge.clotures : null;
   const blocMois = (
     <section className={CARTE} aria-labelledby="titre-mois">
-      <h2 id="titre-mois" className={`${ui.texte.section} mb-4`} style={POLICE_TITRE}>
+      <h2 id="titre-mois" className={`${ui.texte.section} mb-4`}>
         Journées clôturées ce mois-ci
       </h2>
       {clotures === null ? (
         erreurMois === mois ? (
-          <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+          <p className="text-mc-normal text-texte">
             Les journées clôturées de ce mois n&apos;ont pas pu être chargées.
           </p>
         ) : (
-          <p role="status" className="text-mc-normal text-slate-600 dark:text-slate-400">
+          <p role="status" className="text-mc-normal text-texte-discret">
             Chargement...
           </p>
         )
       ) : clotures.length === 0 ? (
-        <p className="text-mc-normal text-slate-700 dark:text-slate-300">Aucune journée clôturée ce mois-ci.</p>
+        <p className="text-mc-normal text-texte">Aucune journée clôturée ce mois-ci.</p>
       ) : (
-        <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+        <ul className="divide-y divide-bordure">
           {clotures.map((c) => {
             const especes = c.totaux.find((t) => t.mode === "ESPECES");
             return (
-              <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-mc-normal text-slate-900 dark:text-white">
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-mc-normal text-texte">
                 <span className="capitalize">
                   {formaterJour(c.jour)}
-                  {c.forcee && <span className="normal-case text-amber-700 dark:text-amber-300">, forcée</span>}
+                  {c.forcee && <span className="normal-case text-attention-texte">, forcée</span>}
                 </span>
                 <span className="flex items-center gap-4">
                   {especes !== undefined && <span className="whitespace-nowrap">Espèces attendues : {formaterGNF(especes.theorique)}</span>}
@@ -646,7 +645,7 @@ export default function CloturesPage() {
     );
   } else if (prepActuelle === null) {
     corps = (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement de la journée...
       </div>
@@ -678,11 +677,11 @@ export default function CloturesPage() {
           </div>
         )}
         <section className={CARTE} aria-labelledby="titre-totaux">
-          <h2 id="titre-totaux" className={`${ui.texte.section} mb-4`} style={POLICE_TITRE}>
+          <h2 id="titre-totaux" className={`${ui.texte.section} mb-4`}>
             Totaux par mode
           </h2>
           {cloture.totaux.length === 0 ? (
-            <p className="text-mc-normal text-slate-700 dark:text-slate-300">Aucun paiement ce jour-là.</p>
+            <p className="text-mc-normal text-texte">Aucun paiement ce jour-là.</p>
           ) : (
             <TableauTotaux totaux={cloture.totaux} />
           )}
@@ -709,21 +708,21 @@ export default function CloturesPage() {
     corps = (
       <>
         <section className={CARTE} aria-labelledby="titre-caisses">
-          <h2 id="titre-caisses" className={`${ui.texte.section} mb-4`} style={POLICE_TITRE}>
+          <h2 id="titre-caisses" className={`${ui.texte.section} mb-4`}>
             Caisses de la journée
           </h2>
           {prepActuelle.sessions.length === 0 ? (
-            <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+            <p className="text-mc-normal text-texte">
               Aucune caisse ce jour-là. La journée peut être clôturée à vide.
             </p>
           ) : (
-            <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+            <ul className="divide-y divide-bordure">
               {prepActuelle.sessions.map((s) => (
-                <li key={s.id} className="flex flex-wrap items-start justify-between gap-2 py-3 text-mc-normal text-slate-900 dark:text-white">
+                <li key={s.id} className="flex flex-wrap items-start justify-between gap-2 py-3 text-mc-normal text-texte">
                   <span>
                     {s.posteLibelle} ({s.posteCode}), {s.utilisateurNom}
                   </span>
-                  <span className="text-slate-700 dark:text-slate-300">
+                  <span className="text-texte">
                     ouverte à {formaterHeure(s.ouverteLe)}, {libelleStatut(s)}
                   </span>
                 </li>
@@ -734,7 +733,7 @@ export default function CloturesPage() {
 
         {prepActuelle.postesAttendus.length > 0 && (
           <section className={CARTE} aria-labelledby="titre-a-regler">
-            <h2 id="titre-a-regler" className={`${ui.texte.section} mb-4`} style={POLICE_TITRE}>
+            <h2 id="titre-a-regler" className={`${ui.texte.section} mb-4`}>
               À régler avant de clôturer
             </h2>
             <ul className="space-y-3">
@@ -756,11 +755,11 @@ export default function CloturesPage() {
         )}
 
         <section className={CARTE} aria-labelledby="titre-totaux">
-          <h2 id="titre-totaux" className={`${ui.texte.section} mb-4`} style={POLICE_TITRE}>
+          <h2 id="titre-totaux" className={`${ui.texte.section} mb-4`}>
             Totaux par mode
           </h2>
           {prepActuelle.totaux.length === 0 ? (
-            <p className="text-mc-normal text-slate-700 dark:text-slate-300">Aucun paiement enregistré ce jour-là.</p>
+            <p className="text-mc-normal text-texte">Aucun paiement enregistré ce jour-là.</p>
           ) : (
             <TableauTotaux totaux={prepActuelle.totaux} />
           )}
@@ -787,7 +786,7 @@ export default function CloturesPage() {
                   setForcageOuvert(true);
                 }}
                 disabled={envoi || incertain}
-                className={`${BOUTON_SECONDAIRE} border border-slate-200 dark:border-slate-700`}
+                className={`${BOUTON_SECONDAIRE} border border-bordure`}
               >
                 Clôturer quand même (poste hors connexion)
               </button>
@@ -804,7 +803,7 @@ export default function CloturesPage() {
           envoiEnCours={envoi}
           titre={`Clôturer la journée du ${formaterJour(jour)} ?`}
         >
-          <p className="text-mc-normal text-slate-700 dark:text-slate-200">
+          <p className="text-mc-normal text-texte">
             Après la clôture, plus aucune vente ni correction ne peut être ajoutée à cette journée : une correction se fera par une annulation, comptée le jour où elle est faite.
           </p>
           <BoutonsDialogue

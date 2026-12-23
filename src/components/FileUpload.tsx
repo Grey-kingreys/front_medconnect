@@ -73,7 +73,7 @@ export default function FileUpload({
       <label
         htmlFor={inputId}
         aria-disabled={disabled || uploading}
-        className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border border-blue-600 px-4 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-50 ${
+        className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border border-action px-4 py-2 text-sm font-medium text-texte-action transition hover:bg-action-soft ${
           disabled || uploading ? "cursor-not-allowed opacity-60" : ""
         }`}
       >
@@ -82,21 +82,21 @@ export default function FileUpload({
 
       {uploading && (
         <div
-          className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-gray-200"
+          className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-alt"
           role="progressbar"
           aria-valuenow={progress}
           aria-valuemin={0}
           aria-valuemax={100}
         >
           <div
-            className="h-full bg-blue-600 transition-all"
+            className="h-full bg-action transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>
       )}
 
       {shownError && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className="mt-2 text-sm text-danger">
           {shownError}
         </p>
       )}

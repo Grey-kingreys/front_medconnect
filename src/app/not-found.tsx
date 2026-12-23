@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { Heart, Home, ArrowLeft, Search, Stethoscope } from "lucide-react";
-import Image from "next/image";
+import { LogoMarque } from "@/components/LogoMarque";
 import Link from "next/link";
 
 /* ── ECG / Heartbeat Monitor Line ── */
@@ -26,32 +26,21 @@ function ECGMonitor() {
   return (
     <div className="relative w-full max-w-2xl mx-auto">
       {/* Monitor screen */}
-      <div className="relative bg-slate-950/80 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 overflow-hidden shadow-2xl shadow-primary-500/5">
-        {/* Scanline effect */}
-        <div className="absolute inset-0 pointer-events-none opacity-[0.03]">
-          <div
-            className="w-full h-full"
-            style={{
-              backgroundImage:
-                "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.1) 2px, rgba(255,255,255,0.1) 4px)",
-            }}
-          />
-        </div>
-
+      <div className="relative bg-surface-alt border border-bordure rounded-3xl p-6 sm:p-8 overflow-hidden shadow-sm">
         {/* Monitor header */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <div
               className={`w-2.5 h-2.5 rounded-full ${phase === "beating"
-                  ? "bg-secondary-500 animate-pulse"
-                  : "bg-emergency-500"
+                  ? "bg-succes animate-pulse"
+                  : "bg-danger"
                 }`}
             />
-            <span className="text-xs font-mono uppercase tracking-widest text-slate-500">
+            <span className="text-xs font-mono uppercase tracking-widest text-texte-discret">
               {phase === "beating" ? "Recherche en cours..." : "Signal perdu"}
             </span>
           </div>
-          <span className="text-xs font-mono text-slate-600">
+          <span className="text-xs font-mono text-texte-discret">
             MedConnecte Monitor v4.0.4
           </span>
         </div>
@@ -74,18 +63,10 @@ function ECGMonitor() {
                 <path
                   d="M 20 0 L 0 0 0 20"
                   fill="none"
-                  stroke="rgba(59,130,246,0.06)"
+                  stroke="var(--mc-bordure)"
                   strokeWidth="0.5"
                 />
               </pattern>
-              {/* Glow filter */}
-              <filter id="ecg-glow">
-                <feGaussianBlur stdDeviation="2" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
             </defs>
             <rect width="400" height="100" fill="url(#ecg-grid)" />
 
@@ -94,11 +75,10 @@ function ECGMonitor() {
               ref={pathRef}
               d={phase === "beating" ? beatingPath : flatlinePath}
               fill="none"
-              stroke={phase === "beating" ? "#10b981" : "#ef4444"}
+              stroke={phase === "beating" ? "var(--mc-succes)" : "var(--mc-danger)"}
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              filter="url(#ecg-glow)"
               className="transition-all duration-1000"
               style={{
                 strokeDasharray: 1200,
@@ -113,7 +93,7 @@ function ECGMonitor() {
 
           {/* Scanning line */}
           <div
-            className={`absolute top-0 bottom-0 w-px ${phase === "beating" ? "bg-secondary-400/40" : "bg-emergency-500/30"
+            className={`absolute top-0 bottom-0 w-px ${phase === "beating" ? "bg-succes-soft" : "bg-danger-soft"
               }`}
             style={{
               animation: "ecg-scan 2s linear infinite",
@@ -125,26 +105,26 @@ function ECGMonitor() {
         <div className="flex items-center justify-between mt-4">
           <div className="flex items-center gap-4">
             <div className="text-center">
-              <p className="text-[10px] font-mono uppercase text-slate-600">
+              <p className="text-[10px] font-mono uppercase text-texte-discret">
                 BPM
               </p>
               <p
                 className={`text-lg font-bold font-mono ${phase === "beating"
-                    ? "text-secondary-500"
-                    : "text-emergency-500"
+                    ? "text-succes-texte"
+                    : "text-danger"
                   }`}
               >
                 {phase === "beating" ? "72" : "-"}
               </p>
             </div>
             <div className="text-center">
-              <p className="text-[10px] font-mono uppercase text-slate-600">
+              <p className="text-[10px] font-mono uppercase text-texte-discret">
                 SpO2
               </p>
               <p
                 className={`text-lg font-bold font-mono ${phase === "beating"
-                    ? "text-primary-400"
-                    : "text-emergency-500"
+                    ? "text-texte-action"
+                    : "text-danger"
                   }`}
               >
                 {phase === "beating" ? "98%" : "-"}
@@ -155,8 +135,8 @@ function ECGMonitor() {
           {/* Status */}
           <div
             className={`px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider ${phase === "beating"
-                ? "bg-secondary-500/10 text-secondary-400 border border-secondary-500/20"
-                : "bg-emergency-500/10 text-emergency-500 border border-emergency-500/20 animate-pulse"
+                ? "bg-succes-soft text-succes-texte border border-succes/30"
+                : "bg-danger-soft text-danger border border-danger/30 animate-pulse"
               }`}
           >
             {phase === "beating" ? "Connexion..." : "Page introuvable"}
@@ -174,11 +154,6 @@ function FloatingParticles() {
       className="absolute inset-0 overflow-hidden pointer-events-none"
       aria-hidden="true"
     >
-      {/* Gradient blobs */}
-      <div className="absolute top-1/4 -left-32 w-96 h-96 bg-primary-500/5 rounded-full blur-3xl animate-blob" />
-      <div className="absolute bottom-1/4 right-0 w-80 h-80 bg-emergency-500/5 rounded-full blur-3xl animate-blob animate-delay-500" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent-500/3 rounded-full blur-3xl" />
-
       {/* Floating crosses */}
       {[...Array(6)].map((_, i) => (
         <div
@@ -198,7 +173,7 @@ function FloatingParticles() {
             fill="none"
             stroke="currentColor"
             strokeWidth="1.5"
-            className="text-primary-400"
+            className="text-texte-action"
           >
             <path d="M12 4v16M4 12h16" />
           </svg>
@@ -219,7 +194,7 @@ export default function NotFound() {
   }, []);
 
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-center gradient-hero overflow-hidden">
+    <div className="relative min-h-screen flex flex-col items-center justify-center bg-surface overflow-hidden">
       <FloatingParticles />
 
       {/* Custom keyframes injected via style tag */}
@@ -243,8 +218,8 @@ export default function NotFound() {
           75% { clip-path: inset(10% 0 70% 0); transform: translate(1px, 0); }
         }
         @keyframes number-reveal {
-          0% { opacity: 0; transform: scale(0.8) translateY(20px); filter: blur(10px); }
-          100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+          0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+          100% { opacity: 1; transform: scale(1) translateY(0); }
         }
         @keyframes content-rise {
           0% { opacity: 0; transform: translateY(30px); }
@@ -270,14 +245,7 @@ export default function NotFound() {
           <div className="relative inline-block">
             <h1
               className="text-[120px] sm:text-[160px] lg:text-[200px] font-black leading-none tracking-tighter select-none"
-              style={{
-                fontFamily: "var(--font-outfit, var(--font-inter))",
-                background:
-                  "linear-gradient(135deg, #ef4444 0%, #dc2626 30%, #1e293b 70%, #0f172a 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}
+              style={{ color: "var(--mc-danger)" }}
             >
               404
             </h1>
@@ -286,8 +254,7 @@ export default function NotFound() {
             <h1
               className="absolute inset-0 text-[120px] sm:text-[160px] lg:text-[200px] font-black leading-none tracking-tighter select-none opacity-20 pointer-events-none"
               style={{
-                fontFamily: "var(--font-outfit, var(--font-inter))",
-                color: "#ef4444",
+                color: "var(--mc-danger)",
                 animation: "glitch-1 3s ease-in-out infinite",
               }}
               aria-hidden="true"
@@ -297,7 +264,7 @@ export default function NotFound() {
 
             {/* Stethoscope icon overlay */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-              <Stethoscope className="w-12 h-12 sm:w-16 sm:h-16 text-slate-900 dark:text-white/10" />
+              <Stethoscope className="w-12 h-12 sm:w-16 sm:h-16 text-texte " />
             </div>
           </div>
         </div>
@@ -314,20 +281,19 @@ export default function NotFound() {
           }}
         >
           {/* Diagnostic badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-emergency-500/20 bg-emergency-500/5 text-emergency-500 text-sm font-medium">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-danger/30 bg-danger-soft text-danger text-sm font-medium">
             <Heart className="w-4 h-4" />
             <span>Diagnostic : Page introuvable</span>
           </div>
 
           <h2
-            className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white"
-            style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
+            className="text-2xl sm:text-3xl lg:text-4xl font-bold text-texte "
           >
             Cette page a besoin d&apos;un{" "}
-            <span className="gradient-text">médecin</span>
+            <span className="text-texte-action">médecin</span>
           </h2>
 
-          <p className="text-slate-500 dark:text-slate-400 text-base sm:text-lg max-w-md mx-auto leading-relaxed">
+          <p className="text-texte-discret text-base sm:text-lg max-w-md mx-auto leading-relaxed">
             Il semble que la page que vous cherchez n&apos;existe pas, a été
             déplacée ou est en consultation ailleurs.
           </p>
@@ -336,17 +302,15 @@ export default function NotFound() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
             <Link
               href="/"
-              className="group relative inline-flex items-center justify-center gap-2.5 px-8 py-4 text-base font-semibold text-slate-900 dark:text-white rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-primary-500/25 hover:-translate-y-0.5"
+              className="inline-flex items-center justify-center gap-2.5 px-8 py-4 text-base font-semibold bg-action text-on-action hover:bg-action-hover rounded-2xl transition-colors duration-300"
             >
-              <span className="absolute inset-0 bg-gradient-to-r from-primary-600 via-primary-500 to-cyan-500" />
-              <span className="absolute inset-0 bg-gradient-to-r from-primary-500 via-cyan-500 to-secondary-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <Home className="relative w-5 h-5" />
-              <span className="relative">Retour à l&apos;accueil</span>
+              <Home className="w-5 h-5" />
+              <span>Retour à l&apos;accueil</span>
             </Link>
 
             <button
               onClick={() => window.history.back()}
-              className="inline-flex items-center justify-center gap-2.5 px-8 py-4 text-base font-medium text-slate-600 dark:text-slate-300 border border-slate-700 rounded-2xl hover:bg-white/5 hover:border-slate-500 hover:text-slate-900 dark:text-white transition-all duration-300"
+              className="inline-flex items-center justify-center gap-2.5 px-8 py-4 text-base font-medium text-texte-discret border border-bordure rounded-2xl hover:bg-surface-alt hover:text-texte transition-colors duration-300"
             >
               <ArrowLeft className="w-5 h-5" />
               <span>Page précédente</span>
@@ -355,7 +319,7 @@ export default function NotFound() {
 
           {/* Search suggestion */}
           <div className="pt-6">
-            <div className="inline-flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/5 border border-white/5 text-slate-500 text-sm">
+            <div className="inline-flex items-center gap-3 px-5 py-3 rounded-2xl bg-surface-alt border border-bordure text-texte-discret text-sm">
               <Search className="w-4 h-4" />
               <span>
                 Essayez de vérifier l&apos;URL ou utilisez la navigation
@@ -371,18 +335,11 @@ export default function NotFound() {
         >
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-500 dark:text-slate-400 transition-colors"
+            className="inline-flex items-center gap-2 text-texte-discret hover:text-texte transition-colors"
           >
-            <Image
-              src="/images/logo.png"
-              alt="MedConnecte Logo"
-              width={24}
-              height={24}
-              className="rounded-md opacity-60 hover:opacity-100 transition-opacity duration-300"
-            />
+            <LogoMarque largeur={24} alt="" className="opacity-60 hover:opacity-100 transition-opacity duration-300" />
             <span
-              className="text-sm font-semibold"
-              style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
+              className="text-sm font-bold"
             >
               MedConnecte
             </span>

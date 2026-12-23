@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { X, AlertCircle, Loader2, Send, Mail, ChevronDown } from "lucide-react";
 import { createStructure, StructureType, ApiError } from "@/lib/api_admin";
+import { ui } from "@/theme/ui";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
 
 export function CreateStructureModal({
@@ -45,41 +46,41 @@ export function CreateStructureModal({
   };
 
   const inputCls =
-    "w-full px-4 py-3 bg-slate-900/60 border border-slate-700/50 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-600 focus:outline-none focus:border-primary-500/50 focus:ring-2 focus:ring-primary-500/20 transition-all duration-200 text-sm";
+    "w-full px-4 py-3 bg-surface-alt border border-bordure rounded-xl text-texte placeholder:text-texte-discret focus:outline-none focus:border-action/30 focus:ring-2 focus:ring-action/40 transition-all duration-200 text-sm";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-texte/50"
         onClick={onClose}
         aria-hidden="true"
       />
-      <div {...dialogProps} className="relative w-full max-w-lg bg-[#0f172a]/95 backdrop-blur-2xl border border-slate-200 dark:border-slate-800/60 rounded-3xl shadow-2xl shadow-black/30 overflow-hidden animate-slide-up">
-        <div className="flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-800/50">
+      <div {...dialogProps} className="relative w-full max-w-lg bg-surface border border-bordure rounded-3xl overflow-hidden animate-slide-up">
+        <div className="flex items-center justify-between p-6 border-b border-bordure">
           <div>
-            <h2 id={titleId} className="text-lg font-semibold text-slate-900 dark:text-white">Créer une structure</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <h2 id={titleId} className="text-lg font-semibold text-texte">Créer une structure</h2>
+            <p className="text-xs text-texte-discret mt-0.5">
               Un email d&apos;invitation sera envoyé automatiquement
             </p>
           </div>
           <button
             onClick={onClose}
             aria-label="Fermer"
-            className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-white hover:bg-slate-800/50 transition-colors"
+            className="p-2 rounded-lg text-texte-discret hover:text-texte hover:bg-surface-alt transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {error && (
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-emergency-500/10 border border-emergency-500/20 text-emergency-400 text-sm">
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-danger-soft border border-danger/30 text-danger text-sm">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{error}</span>
             </div>
           )}
           <div>
-            <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
-              Nom de la structure <span className="text-emergency-500">*</span>
+            <label className="block text-sm font-medium text-texte-discret mb-2">
+              Nom de la structure <span className="text-danger">*</span>
             </label>
             <input
               type="text"
@@ -92,8 +93,8 @@ export function CreateStructureModal({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
-                Type <span className="text-emergency-500">*</span>
+              <label className="block text-sm font-medium text-texte-discret mb-2">
+                Type <span className="text-danger">*</span>
               </label>
               <div className="relative">
                 <select
@@ -105,12 +106,12 @@ export function CreateStructureModal({
                   <option value="CLINIQUE">Clinique</option>
                   <option value="PHARMACIE">Pharmacie</option>
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret pointer-events-none" />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
-                Email <span className="text-emergency-500">*</span>
+              <label className="block text-sm font-medium text-texte-discret mb-2">
+                Email <span className="text-danger">*</span>
               </label>
               <input
                 type="email"
@@ -124,7 +125,7 @@ export function CreateStructureModal({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+              <label className="block text-sm font-medium text-texte-discret mb-2">
                 Téléphone
               </label>
               <input
@@ -136,7 +137,7 @@ export function CreateStructureModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+              <label className="block text-sm font-medium text-texte-discret mb-2">
                 Ville
               </label>
               <input
@@ -149,7 +150,7 @@ export function CreateStructureModal({
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+            <label className="block text-sm font-medium text-texte-discret mb-2">
               Adresse
             </label>
             <input
@@ -160,11 +161,11 @@ export function CreateStructureModal({
               className={inputCls}
             />
           </div>
-          <div className="flex items-start gap-2 p-3 rounded-xl bg-primary-500/5 border border-primary-500/10 text-xs text-slate-500">
-            <Mail className="w-4 h-4 text-primary-400 flex-shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2 p-3 rounded-xl bg-action-soft border border-action/30 text-xs text-texte-discret">
+            <Mail className="w-4 h-4 text-texte-action flex-shrink-0 mt-0.5" />
             <span>
               Un email avec un lien d&apos;invitation (valable 72h) sera envoyé à{" "}
-              <strong className="text-slate-500 dark:text-slate-400">{form.email || "l'adresse indiquée"}</strong> pour
+              <strong className="text-texte-discret">{form.email || "l'adresse indiquée"}</strong> pour
               que l&apos;administrateur configure son espace.
             </span>
           </div>
@@ -172,18 +173,16 @@ export function CreateStructureModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-slate-500 dark:text-slate-400 border border-slate-700/50 hover:bg-slate-800/50 transition-all"
+              className="flex-1 px-4 py-3 rounded-xl text-sm font-medium text-texte-discret border border-bordure hover:bg-surface-alt transition-all"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 group relative flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-primary-500/25 disabled:opacity-60"
+              className={`flex-1 ${ui.bouton.primaire}`}
             >
-              <span className="absolute inset-0 bg-gradient-to-r from-primary-600 to-cyan-500" />
-              <span className="absolute inset-0 bg-gradient-to-r from-primary-500 to-secondary-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-              <span className="relative flex items-center gap-2">
+              <span className="flex items-center gap-2">
                 {saving ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (

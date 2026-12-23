@@ -26,9 +26,7 @@ import {
   ALERTE_SUCCES,
   BOUTON_PRIMAIRE,
   BOUTON_SECONDAIRE,
-  CARTE,
-  POLICE_TITRE,
-} from "@/components/pharmacie/classes";
+  CARTE,} from "@/components/pharmacie/classes";
 import { ErreurAvecReessai } from "@/components/pharmacie/ErreurAvecReessai";
 import { formaterDateHeure, formaterHeure, formaterJour, jourConakry } from "../ventes/affichage";
 import { ChampEspeces } from "./ChampEspeces";
@@ -217,10 +215,10 @@ export default function MaCaissePage() {
 
   const enTete = (
     <div>
-      <h1 className={ui.titrePage} style={POLICE_TITRE}>
+      <h1 className={ui.titrePage}>
         Ma caisse
       </h1>
-      <p className="text-mc-normal text-slate-600 dark:text-slate-400 mt-1">
+      <p className="text-mc-normal text-texte-discret mt-1">
         Ouvrez votre caisse, comptez le fond, puis fermez-la en fin de service.
       </p>
     </div>
@@ -228,7 +226,7 @@ export default function MaCaissePage() {
 
   if (loading || user === null) {
     return (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement...
       </div>
@@ -240,7 +238,7 @@ export default function MaCaissePage() {
       <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
         {enTete}
         <div className={CARTE}>
-          <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+          <p className="text-mc-normal text-texte">
             Votre compte n&apos;est rattaché à aucune pharmacie. Adressez-vous à l&apos;administrateur de votre pharmacie.
           </p>
           <Link href="/dashboard" className={`${BOUTON_PRIMAIRE} mt-4`}>
@@ -265,7 +263,7 @@ export default function MaCaissePage() {
 
   if (!charge || referentiels === null) {
     return (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement de votre caisse...
       </div>
@@ -334,7 +332,7 @@ export default function MaCaissePage() {
 
       {session === null && (
         <div className={`${CARTE} space-y-5`}>
-          <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+          <p className="text-mc-normal text-texte">
             Votre caisse est fermée. Indiquez la monnaie du tiroir pour l&apos;ouvrir. Si vous vendez avant, elle s&apos;ouvrira toute seule et vous devrez saisir la monnaie ici.
           </p>
           <ChampEspeces
@@ -369,7 +367,7 @@ export default function MaCaissePage() {
 
       {session !== null && autreVendeur && (
         <div className={CARTE}>
-          <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+          <p className="text-mc-normal text-texte">
             Ce poste est occupé par la caisse de {session.utilisateurNom}, ouverte {momentOuverture}.
           </p>
         </div>
@@ -377,16 +375,16 @@ export default function MaCaissePage() {
 
       {session !== null && !autreVendeur && (
         <div className={`${CARTE} space-y-5`}>
-          <h2 className={ui.texte.section} style={POLICE_TITRE}>
+          <h2 className={ui.texte.section}>
             Caisse ouverte
           </h2>
-          <div className="text-mc-normal text-slate-700 dark:text-slate-300 space-y-1">
+          <div className="text-mc-normal text-texte space-y-1">
             <p>Ouverte {momentOuverture}</p>
             <p>
               Poste : {session.poste.libelle} ({session.poste.code})
             </p>
             {session.jourMetier !== aujourdhui && <p>Ventes comptées pour le {formaterJour(session.jourMetier)}</p>}
-            <p className="font-semibold text-slate-900 dark:text-white">
+            <p className="font-semibold text-texte">
               {session.fondCompte
                 ? `Fond de caisse : ${formaterGNF(session.fondCaisse)}`
                 : "Fond de caisse : pas encore compté"}
@@ -480,7 +478,7 @@ export default function MaCaissePage() {
       )}
 
       {session !== null && !autreVendeur && bilan === null && !erreurBilan && (
-        <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+        <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
           <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
           Chargement du bilan...
         </div>
@@ -489,13 +487,13 @@ export default function MaCaissePage() {
       {session !== null && !autreVendeur && bilan !== null && (
         <>
           <div className={`${CARTE} space-y-2`}>
-            <h2 className={ui.texte.section} style={POLICE_TITRE}>
+            <h2 className={ui.texte.section}>
               Votre activité
             </h2>
-            <div className="text-mc-normal text-slate-700 dark:text-slate-300 space-y-1">
+            <div className="text-mc-normal text-texte space-y-1">
               <p>Ventes : {bilan.activite.nombreVentes}</p>
               <p>Annulations : {bilan.activite.nombreAnnulations}</p>
-              <p className="font-semibold text-slate-900 dark:text-white">Encaissé : {formaterGNF(bilan.activite.montantEncaisse)}</p>
+              <p className="font-semibold text-texte">Encaissé : {formaterGNF(bilan.activite.montantEncaisse)}</p>
               {bilan.activite.parMode.map((m) => (
                 <p key={m.mode}>
                   {m.libelle} : {formaterGNF(m.montant)} ({m.nombrePaiements} {m.nombrePaiements > 1 ? "paiements" : "paiement"})
@@ -505,13 +503,13 @@ export default function MaCaissePage() {
           </div>
 
           <div className={`${CARTE} space-y-2`}>
-            <h2 className={ui.texte.section} style={POLICE_TITRE}>
+            <h2 className={ui.texte.section}>
               Mouvements de caisse
             </h2>
             {bilan.mouvements.length === 0 ? (
-              <p className="text-mc-normal text-slate-700 dark:text-slate-300">Aucun mouvement de caisse.</p>
+              <p className="text-mc-normal text-texte">Aucun mouvement de caisse.</p>
             ) : (
-              <ul className="text-mc-normal text-slate-700 dark:text-slate-300 space-y-1">
+              <ul className="text-mc-normal text-texte space-y-1">
                 {bilan.mouvements.map((m) => (
                   <li key={m.id}>
                     {LIBELLES_MOUVEMENT[m.type]} de {formaterGNF(m.montant)}, {m.motif}, {momentMouvement(m.horodatageServeur)}
@@ -522,10 +520,10 @@ export default function MaCaissePage() {
           </div>
 
           <div className={`${CARTE} space-y-2`}>
-            <h2 className={ui.texte.section} style={POLICE_TITRE}>
+            <h2 className={ui.texte.section}>
               Attendu dans la caisse
             </h2>
-            <div className="text-mc-normal text-slate-700 dark:text-slate-300 space-y-1">
+            <div className="text-mc-normal text-texte space-y-1">
               {bilan.theorique.map((t) => (
                 <p key={t.mode}>
                   {t.libelle} : {formaterGNF(t.montant)}

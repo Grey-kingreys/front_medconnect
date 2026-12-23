@@ -7,14 +7,15 @@ import { cpSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { exigerAdresseApi } from "./adresse_api.mjs";
+import { exigerVariante } from "./adresse_api.mjs";
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(racine, "dist");
 const avecBytecode = !process.argv.includes("--sans-bytecode");
 
 // L'adresse de l'API est figée dans le processus principal au build, comme pour le front (jamais lue d'un fichier).
-const adresseApi = exigerAdresseApi();
+const variante = exigerVariante();
+const adresseApi = variante.apiUrl;
 mkdirSync(dist, { recursive: true });
 for (const reste of ["main.cjs", "principal.js", "principal.jsc"]) rmSync(path.join(dist, reste), { force: true });
 
@@ -25,13 +26,18 @@ await build({
   platform: "node",
   format: "cjs",
   target: "node24",
-  external: ["electron", "better-sqlite3"],
+  external: ["electron", "better-sqlite3-multiple-ciphers"],
   // Code resserré (noms courts, espaces retirés) quand il part chez une officine.
   minify: avecBytecode,
   legalComments: "none",
   // Adresses figées au build : API, et mises à jour (absente : mises à jour manuelles).
   define: {
     "process.env.NEXT_PUBLIC_API_URL": JSON.stringify(adresseApi),
+    // Variante : nom affiché, premier port du serveur local, canal de mise à jour.
+    "process.env.MC_NOM_APP": JSON.stringify(variante.nomProduit),
+    "process.env.MC_DOSSIER_DONNEES": JSON.stringify(variante.dossierDonnees),
+    "process.env.MC_PORT_BASE": JSON.stringify(String(variante.portBase)),
+    "process.env.MC_CANAL_MAJ": JSON.stringify(variante.canalMaj),
     "process.env.MC_MAJ_URL": process.env.MC_MAJ_URL ? JSON.stringify(process.env.MC_MAJ_URL) : "undefined",
   },
   logLevel: "warning",

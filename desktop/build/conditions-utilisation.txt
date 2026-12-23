@@ -18,7 +18,7 @@ MedConnecte vous accorde un droit personnel, non exclusif et non transférable d
 
 4. Données stockées sur le poste
 
-Pour continuer à vendre quand internet s'arrête, le Logiciel garde sur l'ordinateur : le catalogue et le stock de la pharmacie, les ventes et les mouvements de caisse, les réglages du poste (imprimante, format du ticket), un fichier d'identification du poste (appareil.json) et un journal technique (journal.log). Ces données se trouvent dans le dossier des données du Logiciel, en général « %APPDATA%\MedConnecte Caisse » (la page « Ce poste » du Logiciel affiche ce dossier et permet de l'ouvrir).
+Pour continuer à vendre quand internet s'arrête, le Logiciel garde sur l'ordinateur : le catalogue et le stock de la pharmacie, les ventes et les mouvements de caisse, les réglages du poste (imprimante, format du ticket), un fichier d'identification du poste (appareil.json) et un journal technique (journal.log). Ces données se trouvent dans le dossier des données du Logiciel, en général « %APPDATA%\MedConnecte Caisse Prod » (la page « Ce poste » du Logiciel affiche ce dossier et permet de l'ouvrir).
 
 5. Synchronisation avec le serveur MedConnecte
 

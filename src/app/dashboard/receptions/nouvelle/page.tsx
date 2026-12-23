@@ -7,10 +7,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { messageErreurPour } from "@/hooks/useToast";
 import { nouvelleCleIdempotence } from "@/lib/api_carnet";
 import {
-  creerFournisseur,
-  enregistrerReception,
-  getMyStock,
-  listerFournisseurs,
   type CorpsReception,
   type EnteteFactureDemandee,
   type Fournisseur,
@@ -19,6 +15,7 @@ import {
   type StockMedicament,
 } from "@/lib/api_pharmacie";
 import { ApiError } from "@/lib/api_auth";
+import { sourcePharmacie } from "@/lib/caisse/source_pharmacie_active";
 import { LIBELLES_UNITE_MINIMALE, deOuD } from "@/lib/caisse/regles/quantites";
 import { controlerLigne, controlerSomme, lireMontant, lireTauxTva } from "@/lib/facture_fournisseur";
 import { formaterGNF } from "@/lib/format_gnf";
@@ -38,19 +35,19 @@ import { ui } from "@/theme/ui";
 import { jourConakry } from "../../ventes/affichage";
 import { rechercherDansStock } from "../../vente/panier";
 
-const CHAMP_INVALIDE = CHAMP.replace("border-slate-300", "border-rose-500").replace("dark:border-slate-700", "dark:border-rose-500");
+const CHAMP_INVALIDE = CHAMP.replace("border-bordure", "border-danger");
 // Quantité : largeur fixe qui ne se réduit jamais (6 chiffres tiennent), chiffres alignés à droite.
 // Champs compacts du tableau (une ligne de facture : hauteur réduite, texte petit).
 const compact = (classes: string) =>
   classes.replace("h-mc-controle ", "h-mc-controle-petit ").replace("text-mc-normal", "text-mc-petit").replace("px-3", "px-2");
 const CHAMP_PETIT = compact(CHAMP);
 const CHAMP_PETIT_INVALIDE = compact(CHAMP_INVALIDE);
-const CHAMP_QUANTITE = CHAMP_PETIT.replace("w-full ", "w-20 shrink-0 text-right tabular-nums ");
-const CHAMP_QUANTITE_INVALIDE = CHAMP_PETIT_INVALIDE.replace("w-full ", "w-20 shrink-0 text-right tabular-nums ");
+const CHAMP_QUANTITE = CHAMP_PETIT.replace("w-full ", "w-full text-right tabular-nums ");
+const CHAMP_QUANTITE_INVALIDE = CHAMP_PETIT_INVALIDE.replace("w-full ", "w-full text-right tabular-nums ");
 // Montants : alignés à droite, chiffres de largeur fixe.
 const CHAMP_NOMBRE = CHAMP_PETIT.replace("w-full ", "w-full text-right tabular-nums ");
 const CHAMP_NOMBRE_INVALIDE = CHAMP_PETIT_INVALIDE.replace("w-full ", "w-full text-right tabular-nums ");
-const SELECT_UNITE = `h-mc-controle-petit px-2 rounded-mc-moyen border border-slate-300 bg-white text-mc-petit text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 disabled:opacity-60 ${FOCUS}`;
+const SELECT_UNITE = `h-mc-controle-petit px-2 rounded-mc-moyen border border-bordure bg-surface text-mc-petit text-texte disabled:opacity-60 ${FOCUS}`;
 // En-têtes serrés comme sur la facture papier
 const ENTETE = ui.celluleEnteteSerree;
 const CELLULE = "px-2 py-1.5";
@@ -65,7 +62,7 @@ const filtrerDate = (v: string) => v.replace(/[^\d/.\-\s]/g, "");
 const CHAMPS_ENTIERS: readonly string[] = ["qteCommandee", "colisage"];
 // Nombre de colonnes du tableau des lignes (pour les rangées qui occupent toute la largeur).
 const COLONNES = 13;
-const ICONE = "w-4 h-4 text-slate-600 dark:text-slate-400";
+const ICONE = "w-4 h-4 text-texte-discret";
 
 const LIGNES_MAX = 200;
 const SUGGESTIONS_MAX = 8;
@@ -326,6 +323,23 @@ export default function NouvelleReceptionPage() {
   const [erreursEntete, setErreursEntete] = useState<Partial<Record<keyof EnteteSaisie, string>>>({});
   const [lignes, setLignes] = useState<LigneSaisie[]>([ligneVide(1)]);
   const [erreurs, setErreurs] = useState<Record<number, ErreursLigne>>({});
+  // Champs du pied de facture saisis à la main : ils ne sont plus recalculés.
+  const [saisisMain, setSaisisMain] = useState<Partial<Record<(typeof MONTANTS_ENTETE)[number], boolean>>>({});
+
+  // Valeurs affichées du pied : calculées à partir des lignes tant que le champ n'est pas saisi à la main.
+  const pied = (() => {
+    const montants = lignes.filter((l) => !estVide(l)).map((l) => lireMontant(l.montantLigne));
+    const renseignes = montants.filter((m): m is number => m !== null);
+    const htCalcule = renseignes.length > 0 ? String(renseignes.reduce((s, m) => s + m, 0)) : "";
+    const montantHT = saisisMain.montantHT ? entete.montantHT : htCalcule;
+    const totalTva = entete.totalTva;
+    const ht = lireMontant(montantHT);
+    const tva = totalTva.trim() === "" ? 0 : lireMontant(totalTva);
+    const ttcCalcule = ht !== null && tva !== null ? String(ht + tva) : "";
+    const montantTTC = saisisMain.montantTTC ? entete.montantTTC : ttcCalcule;
+    const netAPayer = saisisMain.netAPayer ? entete.netAPayer : montantTTC;
+    return { montantHT, totalTva, montantTTC, netAPayer };
+  })();
 
   const [ligneActive, setLigneActive] = useState<number | null>(null);
   const [indexSuggestion, setIndexSuggestion] = useState(0);
@@ -363,10 +377,10 @@ export default function NouvelleReceptionPage() {
   useEffect(() => {
     if (!structureId) return;
     let actif = true;
-    Promise.all([getMyStock(structureId), listerFournisseurs(structureId)])
+    Promise.all([sourcePharmacie().chargerStockInfo(structureId), sourcePharmacie().listerFournisseurs(structureId)])
       .then(([s, f]) => {
         if (!actif) return;
-        const fiches = s.data.stocks.filter((x) => !x.archiveLe);
+        const fiches = s.stocks.filter((x) => !x.archiveLe);
         setStock(fiches);
         setFournisseurs(f.data);
         setErreurChargement(null);
@@ -493,7 +507,8 @@ export default function NouvelleReceptionPage() {
     const telephone = telFournisseur.trim();
     setFournisseurEnCours(true);
     setErreurFournisseur(null);
-    creerFournisseur(structureId, { nom, ...(telephone !== "" ? { telephone } : {}) })
+    sourcePharmacie()
+      .creerFournisseur(structureId, { nom, ...(telephone !== "" ? { telephone } : {}) })
       .then((res) => {
         setFournisseurEnCours(false);
         const fournisseur: Fournisseur = {
@@ -586,7 +601,8 @@ export default function NouvelleReceptionPage() {
     setBandeauLignes(false);
     setReessayable(false);
     setConfirmationModif(false);
-    enregistrerReception(structureId, corps)
+    sourcePharmacie()
+      .enregistrerReception(structureId, corps)
       .then((res) => {
         envoiEnCours.current = false;
         setEnvoi(false);
@@ -684,8 +700,8 @@ export default function NouvelleReceptionPage() {
     if (entete.referenceCommande.trim() !== "") factureDemandee.referenceCommande = entete.referenceCommande.trim();
     if (entete.dateFacture !== "") factureDemandee.dateFacture = entete.dateFacture;
     for (const c of MONTANTS_ENTETE) {
-      if (entete[c].trim() === "") continue;
-      const v = lireMontant(entete[c]);
+      if (pied[c].trim() === "") continue;
+      const v = lireMontant(pied[c]);
       if (v === null) erreursFact[c] = MSG_MONTANT;
       else factureDemandee[c] = v;
     }
@@ -735,6 +751,7 @@ export default function NouvelleReceptionPage() {
     setLignes([ligneVide(prochaineCle.current++)]);
     setErreurs({});
     setEntete(enteteVide);
+    setSaisisMain({});
     setErreursEntete({});
     setBandeau(null);
     setReessayable(false);
@@ -769,7 +786,7 @@ export default function NouvelleReceptionPage() {
           className={erreur ? CHAMP_INVALIDE : ui.champ}
         />
         {erreur && (
-          <p id={`erreur-facture-${c}`} className="mt-1 text-mc-normal text-rose-700 dark:text-rose-300">
+          <p id={`erreur-facture-${c}`} className="mt-1 text-mc-normal text-danger">
             {erreur}
           </p>
         )}
@@ -801,7 +818,7 @@ export default function NouvelleReceptionPage() {
           className={nombre ? (erreur ? CHAMP_NOMBRE_INVALIDE : CHAMP_NOMBRE) : erreur ? CHAMP_PETIT_INVALIDE : CHAMP_PETIT}
         />
         {erreur && (
-          <p id={`erreur-${l.cle}-${d.cle}`} className="mt-1 text-mc-legende text-rose-700 dark:text-rose-300">
+          <p id={`erreur-${l.cle}-${d.cle}`} className="mt-1 text-mc-legende text-danger">
             {erreur}
           </p>
         )}
@@ -822,7 +839,7 @@ export default function NouvelleReceptionPage() {
 
   if (loading || user === null) {
     return (
-      <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement...
       </div>
@@ -834,7 +851,7 @@ export default function NouvelleReceptionPage() {
       <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
         {enTete}
         <div className={CARTE}>
-          <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+          <p className="text-mc-normal text-texte">
             Votre compte n&apos;est rattaché à aucune pharmacie. Adressez-vous à l&apos;administrateur de votre pharmacie.
           </p>
           <Link href="/dashboard" className={`${BOUTON_PRIMAIRE} mt-4`}>
@@ -851,7 +868,7 @@ export default function NouvelleReceptionPage() {
       <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
         {enTete}
         <div className={`${CARTE} flex flex-col items-start gap-4`}>
-          <CircleCheck className="w-10 h-10 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+          <CircleCheck className="w-10 h-10 text-succes-texte" aria-hidden="true" />
           <h2
             ref={titreSucces}
             tabIndex={-1}
@@ -860,7 +877,7 @@ export default function NouvelleReceptionPage() {
             {message}
           </h2>
           {reception.cree === false && (
-            <p className="text-mc-normal text-slate-700 dark:text-slate-300">
+            <p className="text-mc-normal text-texte">
               Cette réception était déjà enregistrée : rien n&apos;a été ajouté deux fois.
             </p>
           )}
@@ -893,7 +910,7 @@ export default function NouvelleReceptionPage() {
       <div className="max-w-6xl mx-auto space-y-6 animate-fade-in">
         {enTete}
         {erreurChargement === null ? (
-          <div role="status" className="flex items-center gap-3 text-mc-normal text-slate-600 dark:text-slate-400">
+          <div role="status" className="flex items-center gap-3 text-mc-normal text-texte-discret">
             <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
             Chargement du stock...
           </div>
@@ -907,7 +924,7 @@ export default function NouvelleReceptionPage() {
   const lignesRemplies = lignes.filter((l) => !estVide(l));
   const avertissementSomme = controlerSomme(
     lignesRemplies.map((l) => (l.montantLigne.trim() === "" ? null : lireMontant(l.montantLigne))),
-    entete.montantHT.trim() === "" ? null : lireMontant(entete.montantHT),
+    pied.montantHT.trim() === "" ? null : lireMontant(pied.montantHT),
   );
   const lignesChoisies = lignes.filter((l) => l.stockId !== null);
   const totalBoites = lignes.reduce((somme, l) => {
@@ -1025,7 +1042,7 @@ export default function NouvelleReceptionPage() {
               </button>
             </div>
             {erreurFournisseur && (
-              <p role="alert" className="md:col-span-3 text-mc-normal text-rose-700 dark:text-rose-300">
+              <p role="alert" className="md:col-span-3 text-mc-normal text-danger">
                 {erreurFournisseur}
               </p>
             )}
@@ -1044,7 +1061,7 @@ export default function NouvelleReceptionPage() {
           </div>
         )}
         {erreurChargement && (
-          <p role="alert" className="text-mc-normal text-rose-700 dark:text-rose-300">
+          <p role="alert" className="text-mc-normal text-danger">
             Les fiches n&apos;ont pas pu être actualisées. Vérifiez votre connexion puis réessayez.
           </p>
         )}
@@ -1055,20 +1072,20 @@ export default function NouvelleReceptionPage() {
               <tr className={`${ui.enteteTableau} align-bottom`}>
                 <th scope="col" className={`${ENTETE} w-10 text-right`}>Ligne</th>
                 <th scope="col" className={`${ENTETE} w-24`}>Code</th>
-                <th scope="col" className={`${ENTETE} sticky left-0 z-10 w-60 bg-slate-50 dark:bg-slate-800`}>Désignation des produits</th>
+                <th scope="col" className={`${ENTETE} sticky left-0 z-10 w-60 shadow-[2px_0_4px_-2px_rgba(15,23,42,0.15)] bg-surface-alt`}>Désignation des produits</th>
                 <th scope="col" className={`${ENTETE} w-28`}>Péremption<br />(MM/AA)</th>
                 <th scope="col" className={`${ENTETE} w-14`}>TB</th>
                 <th scope="col" className={`${ENTETE} w-28 text-right`}>Prix<br />public</th>
                 <th scope="col" className={`${ENTETE} w-16 text-right`}>TVA</th>
                 <th scope="col" className={`${ENTETE} w-24 text-right`}>Qté<br />commandée</th>
-                <th scope="col" className={`${ENTETE} w-28`}>Qté<br />livrée</th>
+                <th scope="col" className={`${ENTETE} w-28 text-right`}>Qté<br />livrée</th>
                 <th scope="col" className={`${ENTETE} w-28 text-right`}>Prix<br />unitaire</th>
                 <th scope="col" className={`${ENTETE} w-32 text-right`}>Montant<br />HT</th>
                 <th scope="col" className={`${ENTETE} w-22 text-right`}>Colisage</th>
                 <th scope="col" className={`${ENTETE} w-10`}><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-bordure">
               {lignes.map((l, index) => {
                 const n = index + 1;
                 const fiche = l.stockId !== null ? fiches.find((s) => s.id === l.stockId) : undefined;
@@ -1086,9 +1103,9 @@ export default function NouvelleReceptionPage() {
                 return (
                   <Fragment key={l.cle}>
                     <tr className="align-top">
-                      <td className={`${CELLULE} text-right tabular-nums text-slate-600 dark:text-slate-400`}>{n}</td>
+                      <td className={`${CELLULE} text-right tabular-nums text-texte-discret`}>{n}</td>
                       <td className={CELLULE}>{detail(l, n, e, "codeFournisseur")}</td>
-                      <td className={`${CELLULE} sticky left-0 z-10 bg-white dark:bg-slate-900`}>
+                      <td className={`${CELLULE} sticky left-0 z-10 shadow-[2px_0_4px_-2px_rgba(15,23,42,0.15)] bg-surface`}>
                         <input
                           data-champ={`${l.cle}:medicament`}
                           type="text"
@@ -1119,7 +1136,7 @@ export default function NouvelleReceptionPage() {
                             id={idListe}
                             role="listbox"
                             aria-label={`Médicaments trouvés, ligne ${n}`}
-                            className="mt-1 max-h-56 overflow-y-auto rounded-mc-moyen border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-mc divide-y divide-slate-200 dark:divide-slate-800"
+                            className="mt-1 max-h-56 overflow-y-auto rounded-mc-moyen border border-bordure bg-surface shadow-mc divide-y divide-bordure"
                           >
                             {liste.map((s, i) => (
                               <li
@@ -1131,15 +1148,15 @@ export default function NouvelleReceptionPage() {
                                   ev.preventDefault();
                                   choisir(l.cle, s);
                                 }}
-                                className={`px-3 py-2 cursor-pointer text-mc-petit text-slate-900 dark:text-white ${
+                                className={`px-3 py-2 cursor-pointer text-mc-petit text-texte ${
                                   i === Math.min(indexSuggestion, liste.length - 1)
-                                    ? "bg-primary-50 dark:bg-primary-500/15"
-                                    : "hover:bg-slate-100 dark:hover:bg-slate-800"
+                                    ? "bg-action-soft"
+                                    : "hover:bg-surface-alt"
                                 }`}
                               >
                                 <span className="font-semibold">{s.medicament.nom}</span>
                                 {s.medicament.nomGenerique && (
-                                  <span className="block text-mc-legende text-slate-600 dark:text-slate-400">
+                                  <span className="block text-mc-legende text-texte-discret">
                                     {s.medicament.nomGenerique}
                                   </span>
                                 )}
@@ -1148,12 +1165,12 @@ export default function NouvelleReceptionPage() {
                           </ul>
                         )}
                         {aucun && (
-                          <p className="mt-1 text-mc-legende text-slate-700 dark:text-slate-300">
+                          <p className="mt-1 text-mc-legende text-texte">
                             Aucun médicament ne correspond à « {l.texte.trim()} ».
                           </p>
                         )}
                         {e.medicament && (
-                          <p id={`erreur-${l.cle}-medicament`} className="mt-1 text-mc-legende text-rose-700 dark:text-rose-300">
+                          <p id={`erreur-${l.cle}-medicament`} className="mt-1 text-mc-legende text-danger">
                             {e.medicament}
                           </p>
                         )}
@@ -1176,24 +1193,24 @@ export default function NouvelleReceptionPage() {
                             className={`${messagePeremption ? CHAMP_PETIT_INVALIDE : CHAMP_PETIT} disabled:opacity-60`}
                           />
                           {messagePeremption ? (
-                            <p id={`info-${l.cle}-peremption`} className="mt-1 text-mc-legende text-rose-700 dark:text-rose-300">
+                            <p id={`info-${l.cle}-peremption`} className="mt-1 text-mc-legende text-danger">
                               {messagePeremption}
                             </p>
                           ) : (
                             datePeremptionLue && (
-                              <p id={`info-${l.cle}-peremption`} className="mt-1 text-mc-legende text-slate-700 dark:text-slate-300">
+                              <p id={`info-${l.cle}-peremption`} className="mt-1 text-mc-legende text-texte">
                                 {datePeremptionLue}
                               </p>
                             )
                           )}
-                          <label className="mt-1 flex items-center gap-2 whitespace-nowrap text-mc-legende text-slate-800 dark:text-slate-200">
+                          <label className="mt-1 flex items-center gap-2 whitespace-nowrap text-mc-legende text-texte">
                             <input
                               type="checkbox"
                               aria-label={`Sans date, ligne ${n}`}
                               checked={l.sansDate}
                               disabled={verrouille}
                               onChange={(ev) => modifierLigne(l.cle, { sansDate: ev.target.checked }, "peremption")}
-                              className={`w-4 h-4 rounded-mc-petit accent-primary-600 ${FOCUS}`}
+                              className={`w-4 h-4 rounded-mc-petit accent-action ${FOCUS}`}
                             />
                             Sans date
                           </label>
@@ -1204,7 +1221,7 @@ export default function NouvelleReceptionPage() {
                       <td className={CELLULE}>{detail(l, n, e, "tauxTva", true)}</td>
                       <td className={CELLULE}>{detail(l, n, e, "qteCommandee", true)}</td>
                       <td className={CELLULE}>
-                        <div className="flex flex-col items-end gap-1">
+                        <div className="flex flex-col items-stretch gap-1">
                           <input
                             data-champ={`${l.cle}:quantite`}
                             type="text"
@@ -1230,11 +1247,11 @@ export default function NouvelleReceptionPage() {
                               <option value="UNITE">{`en ${unite.pluriel}`}</option>
                             </select>
                           ) : (
-                            <span className="py-1.5 text-mc-petit text-slate-700 dark:text-slate-300">boîtes</span>
+                            <span className="py-1.5 text-right text-mc-petit text-texte">boîtes</span>
                           )}
                         </div>
                         {e.quantite && (
-                          <p id={`erreur-${l.cle}-quantite`} className="mt-1 text-mc-legende text-rose-700 dark:text-rose-300">
+                          <p id={`erreur-${l.cle}-quantite`} className="mt-1 text-mc-legende text-danger">
                             {e.quantite}
                           </p>
                         )}
@@ -1254,7 +1271,7 @@ export default function NouvelleReceptionPage() {
                           className={e.cout ? CHAMP_NOMBRE_INVALIDE : CHAMP_NOMBRE}
                         />
                         {e.cout && (
-                          <p id={`erreur-${l.cle}-cout`} className="mt-1 text-mc-legende text-rose-700 dark:text-rose-300">
+                          <p id={`erreur-${l.cle}-cout`} className="mt-1 text-mc-legende text-danger">
                             {e.cout}
                           </p>
                         )}
@@ -1317,7 +1334,7 @@ export default function NouvelleReceptionPage() {
                                   type="button"
                                   onClick={reessayerChargement}
                                   disabled={verrouille}
-                                  className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-medium hover:bg-amber-100 dark:hover:bg-amber-500/20 disabled:opacity-60 ${FOCUS}`}
+                                  className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-medium hover:bg-attention-soft disabled:opacity-60 ${FOCUS}`}
                                 >
                                   J&apos;ai confirmé la fiche : actualiser
                                 </button>
@@ -1334,12 +1351,12 @@ export default function NouvelleReceptionPage() {
           </table>
         </div>
 
-        <p id="aide-cout" className="text-mc-normal text-slate-600 dark:text-slate-400">
+        <p id="aide-cout" className="text-mc-normal text-texte-discret">
           Sans coût, la marge de ce lot restera inconnue.
         </p>
-        <p className="text-mc-normal text-slate-600 dark:text-slate-400">
+        <p className="text-mc-normal text-texte-discret">
           Un médicament absent de la liste s&apos;ajoute d&apos;abord depuis Stock Médicaments, bouton « Ajouter un médicament ».{" "}
-          <Link href="/dashboard/stock" className="font-medium text-primary-700 dark:text-primary-300 underline">
+          <Link href="/dashboard/stock" className="font-medium text-texte-action underline">
             Aller au stock
           </Link>
         </p>
@@ -1354,16 +1371,16 @@ export default function NouvelleReceptionPage() {
         </button>
 
         <div className="flex justify-end">
-          <div className="w-full max-w-sm space-y-2 rounded-mc-moyen border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+          <div className="w-full max-w-md space-y-2 rounded-mc-moyen border border-bordure bg-surface-alt p-3">
             {MONTANTS_ENTETE.map((c) => {
               const erreur = erreursEntete[c];
               const fort = c === "netAPayer";
               return (
                 <div key={c}>
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="grid grid-cols-[11rem_minmax(0,1fr)] items-center gap-3">
                     <label
                       htmlFor={`facture-${c}`}
-                      className={`text-mc-legende uppercase tracking-wide ${fort ? "font-semibold text-slate-900 dark:text-slate-100" : "font-medium text-slate-600 dark:text-slate-400"}`}
+                      className={`whitespace-nowrap text-mc-legende uppercase tracking-wide ${fort ? "font-semibold text-texte" : "font-medium text-texte-discret"}`}
                     >
                       {LIBELLES_PIED[c]}
                     </label>
@@ -1373,25 +1390,29 @@ export default function NouvelleReceptionPage() {
                       type="text"
                       inputMode="numeric"
                       aria-label={`${LIBELLES_ENTETE[c]} (GNF)`}
-                      value={entete[c]}
+                      value={pied[c]}
                       readOnly={verrouille}
                       aria-invalid={erreur ? true : undefined}
                       aria-describedby={erreur ? `erreur-facture-${c}` : undefined}
                       onChange={(ev) => {
-                        setEntete((prev) => ({ ...prev, [c]: filtrerMontant(ev.target.value) }));
+                        const valeur = filtrerMontant(ev.target.value);
+                        setEntete((prev) => ({ ...prev, [c]: valeur }));
+                        // Champ vidé : il redevient calculé.
+                        setSaisisMain((prev) => ({ ...prev, [c]: valeur.trim() !== "" }));
                         if (erreur) setErreursEntete((prev) => ({ ...prev, [c]: undefined }));
                       }}
                       className={`${erreur ? CHAMP_NOMBRE_INVALIDE : CHAMP_NOMBRE} ${fort ? "font-semibold" : ""}`}
                     />
                   </div>
                   {erreur && (
-                    <p id={`erreur-facture-${c}`} className="mt-1 text-right text-mc-legende text-rose-700 dark:text-rose-300">
+                    <p id={`erreur-facture-${c}`} className="mt-1 text-right text-mc-legende text-danger">
                       {erreur}
                     </p>
                   )}
                 </div>
               );
             })}
+            <p className="text-right text-mc-legende text-texte-discret">Calculé à partir des lignes, modifiable.</p>
           </div>
         </div>
         {avertissementSomme && (
@@ -1416,7 +1437,7 @@ export default function NouvelleReceptionPage() {
                   type="button"
                   onClick={() => corpsEnvoye.current && envoyer(corpsEnvoye.current)}
                   disabled={envoi}
-                  className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-semibold bg-rose-700 text-white hover:bg-rose-800 disabled:opacity-60 ${FOCUS}`}
+                  className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-semibold bg-danger-fond text-on-action hover:bg-danger-fond-hover disabled:opacity-60 ${FOCUS}`}
                 >
                   Réessayer l&apos;envoi
                 </button>
@@ -1424,7 +1445,7 @@ export default function NouvelleReceptionPage() {
                   type="button"
                   onClick={() => setConfirmationModif(true)}
                   disabled={envoi}
-                  className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-medium hover:bg-rose-100 dark:hover:bg-rose-500/20 disabled:opacity-60 ${FOCUS}`}
+                  className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-medium hover:bg-danger-soft disabled:opacity-60 ${FOCUS}`}
                 >
                   Modifier la saisie
                 </button>
@@ -1437,14 +1458,14 @@ export default function NouvelleReceptionPage() {
                   <button
                     type="button"
                     onClick={modifierLaSaisie}
-                    className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-semibold bg-rose-700 text-white hover:bg-rose-800 ${FOCUS}`}
+                    className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-semibold bg-danger-fond text-on-action hover:bg-danger-fond-hover ${FOCUS}`}
                   >
                     Modifier
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmationModif(false)}
-                    className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-medium hover:bg-rose-100 dark:hover:bg-rose-500/20 ${FOCUS}`}
+                    className={`h-mc-controle-petit px-3 rounded-mc-moyen text-mc-petit font-medium hover:bg-danger-soft ${FOCUS}`}
                   >
                     Annuler
                   </button>
@@ -1456,7 +1477,7 @@ export default function NouvelleReceptionPage() {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p aria-live="polite" className="text-mc-normal font-medium text-slate-900 dark:text-white">
+        <p aria-live="polite" className="text-mc-normal font-medium text-texte">
           {`${lignesChoisies.length} ${lignesChoisies.length > 1 ? "lignes" : "ligne"}, ${libelleBoites(totalBoites)}`}
         </p>
         <button ref={boutonEnvoi} type="button" onClick={valider} disabled={verrouille} className={BOUTON_PRIMAIRE}>

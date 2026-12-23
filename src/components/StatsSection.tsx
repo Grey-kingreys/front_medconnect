@@ -9,28 +9,24 @@ const stats = [
     value: 50000,
     suffix: "+",
     label: "Utilisateurs actifs",
-    gradient: "from-primary-500 to-cyan-500",
   },
   {
     icon: Building2,
     value: 1200,
     suffix: "+",
     label: "Établissements référencés",
-    gradient: "from-secondary-500 to-cyan-500",
   },
   {
     icon: MapPin,
     value: 45,
     suffix: "",
     label: "Villes couvertes",
-    gradient: "from-accent-500 to-primary-500",
   },
   {
     icon: HeartPulse,
     value: 98,
     suffix: "%",
     label: "Satisfaction utilisateur",
-    gradient: "from-emergency-500 to-accent-500",
   },
 ];
 
@@ -102,12 +98,8 @@ export default function StatsSection() {
     <section
       ref={sectionRef}
       id="stats"
-      className="relative py-20 sm:py-28 overflow-hidden"
+      className="relative py-20 sm:py-28 overflow-hidden bg-surface-alt"
     >
-      {/* Background */}
-      <div className="absolute inset-0 gradient-hero" />
-      <div className="absolute inset-0 gradient-mesh" />
-
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
           {stats.map((stat, index) => (
@@ -123,16 +115,15 @@ export default function StatsSection() {
               {/* Icon */}
               <div className="inline-flex mb-4">
                 <div
-                  className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${stat.gradient} flex items-center justify-center shadow-lg opacity-80`}
+                  className={`w-14 h-14 rounded-2xl bg-action-soft text-texte-action flex items-center justify-center`}
                 >
-                  <stat.icon className="w-7 h-7 text-white" />
+                  <stat.icon className="w-7 h-7" />
                 </div>
               </div>
 
               {/* Number */}
               <div
-                className="text-4xl sm:text-5xl font-extrabold text-white mb-2"
-                style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
+                className="text-4xl sm:text-5xl font-extrabold text-texte mb-2"
               >
                 <AnimatedCounter
                   target={stat.value}
@@ -142,7 +133,7 @@ export default function StatsSection() {
               </div>
 
               {/* Label */}
-              <p className="text-sm sm:text-base text-slate-400 font-medium">
+              <p className="text-sm sm:text-base text-texte-discret font-medium">
                 {stat.label}
               </p>
             </div>

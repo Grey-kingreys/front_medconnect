@@ -1,4 +1,6 @@
 "use client";
+// Dette préexistante, backlog points 21 et 22
+/* eslint-disable @typescript-eslint/no-explicit-any, react-hooks/set-state-in-effect */
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 
 import { useState, useEffect, useCallback } from "react";
@@ -99,7 +101,7 @@ export default function MapPage() {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-4">
         <LoadingSpinner />
-        <p className="text-slate-500 animate-pulse">Recherche des établissements de santé...</p>
+        <p className="text-texte-discret animate-pulse">Recherche des établissements de santé...</p>
       </div>
     );
   }
@@ -182,7 +184,7 @@ export default function MapPage() {
     const medecinTraitantId = autorisations?.medecinTraitantId;
 
     return (
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col h-full max-h-[80vh] overflow-y-auto custom-scrollbar">
+      <div className="bg-surface rounded-3xl p-6 shadow-sm border border-bordure flex flex-col h-full max-h-[80vh] overflow-y-auto custom-scrollbar">
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-4">
             <ImageWithFallback
@@ -190,48 +192,48 @@ export default function MapPage() {
               alt={`Logo de ${structureDetails.nom}`}
               className="w-16 h-16 rounded-2xl object-cover flex-shrink-0"
               fallback={
-                <div className={`p-4 rounded-2xl ${structureDetails.type === "HOPITAL" ? "bg-primary-500/10 text-primary-500" : "bg-purple-500/10 text-purple-500"}`}>
+                <div className={`p-4 rounded-2xl ${structureDetails.type === "HOPITAL" ? "bg-action-soft text-texte-action" : "bg-action-soft text-texte-action"}`}>
                   <Building2 className="w-8 h-8" />
                 </div>
               }
             />
             <div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">{structureDetails.nom}</h3>
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-500">{structureDetails.type}</p>
+              <h3 className="text-xl font-bold text-texte">{structureDetails.nom}</h3>
+              <p className="text-xs font-bold uppercase tracking-widest text-texte-discret">{structureDetails.type}</p>
             </div>
           </div>
-          <button onClick={() => {setSelectedStructureId(null); setStructureDetails(null);}} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full">
-            <XCircle className="w-6 h-6 text-slate-400" />
+          <button onClick={() => {setSelectedStructureId(null); setStructureDetails(null);}} className="p-2 hover:bg-surface-alt rounded-full">
+            <XCircle className="w-6 h-6 text-texte-discret" />
           </button>
         </div>
 
         <div className="space-y-4 mb-6">
-          <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
-            <MapPin className="w-4 h-4 text-slate-400" /> {structureDetails.adresse}, {structureDetails.ville}
+          <div className="flex items-center gap-3 text-sm text-texte-discret">
+            <MapPin className="w-4 h-4 text-texte-discret" /> {structureDetails.adresse}, {structureDetails.ville}
           </div>
           {structureDetails.telephone && (
-            <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
-              <Phone className="w-4 h-4 text-slate-400" /> {structureDetails.telephone}
+            <div className="flex items-center gap-3 text-sm text-texte-discret">
+              <Phone className="w-4 h-4 text-texte-discret" /> {structureDetails.telephone}
             </div>
           )}
           
           <div className="space-y-2">
             <div className="flex items-center gap-3 text-sm">
-              <Clock className="w-4 h-4 text-slate-400" /> 
-              <span className="text-slate-600 dark:text-slate-300 font-bold">Statut actuel :</span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${isCurrentlyOpen ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}`}>
+              <Clock className="w-4 h-4 text-texte-discret" /> 
+              <span className="text-texte-discret font-bold">Statut actuel :</span>
+              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${isCurrentlyOpen ? 'bg-succes-soft text-succes-texte' : 'bg-danger-soft text-danger'}`}>
                 {isCurrentlyOpen ? 'Ouvert' : 'Fermé'}
               </span>
             </div>
             
             {Object.keys(parsedSchedule).length > 0 && (
-              <div className="mt-2 ml-7 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800">
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Horaires de la semaine</p>
+              <div className="mt-2 ml-7 p-3 bg-surface-alt rounded-xl border border-bordure">
+                <p className="text-[10px] font-black uppercase tracking-widest text-texte-discret mb-2">Horaires de la semaine</p>
                 <div className="grid grid-cols-1 gap-1">
                   {Object.entries(parsedSchedule).map(([day, time]) => {
                     const isToday = day === ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"][new Date().getDay()];
                     return (
-                      <div key={day} className={`flex justify-between text-[11px] ${isToday ? 'text-primary-500 font-bold' : 'text-slate-500'}`}>
+                      <div key={day} className={`flex justify-between text-[11px] ${isToday ? 'text-texte-action font-bold' : 'text-texte-discret'}`}>
                         <span>{day}</span>
                         <span>{time}</span>
                       </div>
@@ -244,7 +246,7 @@ export default function MapPage() {
 
           {/* Authorization Section for Patient */}
           {isPatient && (
-            <div className={`mt-4 p-4 rounded-2xl border ${hasAuthorizedStructure ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400' : 'bg-primary-500/10 border-primary-500/20 text-primary-700 dark:text-primary-400'}`}>
+            <div className={`mt-4 p-4 rounded-2xl border ${hasAuthorizedStructure ? 'bg-succes-soft border-succes/20 text-succes-texte ' : 'bg-action-soft border-action/20 text-texte-action '}`}>
               <div className="flex items-start gap-3">
                 {hasAuthorizedStructure ? <ShieldCheck className="w-5 h-5 flex-shrink-0 mt-0.5" /> : <ShieldAlert className="w-5 h-5 flex-shrink-0 mt-0.5" />}
                 <div>
@@ -258,7 +260,7 @@ export default function MapPage() {
                     <button 
                       onClick={() => handleAutoriserStructure(structureDetails.id)}
                       disabled={actionLoading === 'struct-' + structureDetails.id}
-                      className="px-4 py-2 bg-primary-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-primary-500/20 hover:bg-primary-600 transition-all flex items-center gap-2"
+                      className="px-4 py-2 bg-action text-on-action text-xs font-bold rounded-xl shadow-sm hover:bg-action-hover transition-all flex items-center gap-2"
                     >
                       {actionLoading === 'struct-' + structureDetails.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
                       Autoriser la structure
@@ -271,25 +273,25 @@ export default function MapPage() {
         </div>
 
         <div className="flex-1">
-          <h4 className="text-sm font-black uppercase tracking-widest text-slate-400 mb-4 flex items-center gap-2">
+          <h4 className="text-sm font-black uppercase tracking-widest text-texte-discret mb-4 flex items-center gap-2">
             <Stethoscope className="w-4 h-4" /> Médecins disponibles ({doctors.length})
           </h4>
           
           {loadingDetails ? (
             <div className="flex justify-center py-8"><LoadingSpinner /></div>
           ) : doctors.length === 0 ? (
-            <p className="text-sm text-slate-500 italic text-center py-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl">Aucun médecin enregistré pour le moment.</p>
+            <p className="text-sm text-texte-discret italic text-center py-4 bg-surface-alt rounded-xl">Aucun médecin enregistré pour le moment.</p>
           ) : (
             <div className="space-y-3">
               {doctors.map(doc => (
-                <div key={doc.id} className="p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-2xl">
+                <div key={doc.id} className="p-4 bg-surface-alt border border-bordure rounded-2xl">
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="w-10 h-10 rounded-full bg-primary-500/20 flex items-center justify-center text-primary-500 font-bold">
+                    <div className="w-10 h-10 rounded-full bg-action-soft flex items-center justify-center text-texte-action font-bold">
                       {doc.prenom[0]}{doc.nom[0]}
                     </div>
                     <div>
-                      <p className="font-bold text-slate-900 dark:text-white">Dr. {doc.prenom} {doc.nom}</p>
-                      <p className="text-[10px] font-bold text-primary-500 uppercase tracking-widest">
+                      <p className="font-bold text-texte">Dr. {doc.prenom} {doc.nom}</p>
+                      <p className="text-[10px] font-bold text-texte-action uppercase tracking-widest">
                         {doc.specialite || "Médecin"}
                       </p>
                     </div>
@@ -299,18 +301,18 @@ export default function MapPage() {
                     {!isPatient && (
                       <div className="space-y-1">
                         {doc.telephone && (
-                          <p className="text-xs text-slate-500 flex items-center gap-2"><Phone className="w-3 h-3" /> {doc.telephone}</p>
+                          <p className="text-xs text-texte-discret flex items-center gap-2"><Phone className="w-3 h-3" /> {doc.telephone}</p>
                         )}
-                        <p className="text-xs text-slate-500 flex items-center gap-2"><Mail className="w-3 h-3" /> {doc.email}</p>
+                        <p className="text-xs text-texte-discret flex items-center gap-2"><Mail className="w-3 h-3" /> {doc.email}</p>
                       </div>
                     )}
                     
                     {isPatient && hasAuthorizedStructure && (
-                      <div className="pt-2 border-t border-slate-200 dark:border-slate-700 flex flex-wrap gap-2">
+                      <div className="pt-2 border-t border-bordure flex flex-wrap gap-2">
                         {medecinTraitantId === doc.id ? (
                           <>
-                            <div className="flex items-center gap-2 text-xs font-bold text-amber-500 bg-amber-500/10 px-3 py-1.5 rounded-lg w-fit">
-                              <Star className="w-4 h-4 fill-amber-500" /> Médecin Traitant
+                            <div className="flex items-center gap-2 text-xs font-bold text-attention-texte bg-attention-soft px-3 py-1.5 rounded-lg w-fit">
+                              <Star className="w-4 h-4 fill-attention" /> Médecin Traitant
                             </div>
                             <button 
                               onClick={async () => {
@@ -321,7 +323,7 @@ export default function MapPage() {
                                   console.error(e);
                                 }
                               }}
-                              className="flex items-center gap-2 text-xs font-bold text-primary-500 bg-primary-500/10 hover:bg-primary-500/20 px-3 py-1.5 rounded-lg transition-all w-fit"
+                              className="flex items-center gap-2 text-xs font-bold text-texte-action bg-action-soft hover:bg-action-soft px-3 py-1.5 rounded-lg transition-all w-fit"
                             >
                               <MessageSquare className="w-4 h-4" /> Message
                             </button>
@@ -330,7 +332,7 @@ export default function MapPage() {
                           <button 
                             onClick={() => handleDesignerMedecin(doc.id)}
                             disabled={!!actionLoading}
-                            className="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-amber-500 hover:bg-amber-500/10 px-3 py-1.5 rounded-lg transition-all border border-slate-200 dark:border-slate-700 hover:border-amber-500/30 w-fit"
+                            className="flex items-center gap-2 text-xs font-bold text-texte-discret hover:text-attention-texte hover:bg-attention-soft px-3 py-1.5 rounded-lg transition-all border border-bordure hover:border-attention/30 w-fit"
                           >
                             {actionLoading === 'med-' + doc.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Star className="w-4 h-4" />}
                             Désigner comme médecin
@@ -353,56 +355,56 @@ export default function MapPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: "var(--font-outfit)" }}>
+          <h1 className="text-3xl font-black text-texte tracking-tight">
             Trouver un Médecin
           </h1>
-          <p className="text-slate-500 text-sm mt-1">Recherchez les hôpitaux et cliniques pour consulter leurs médecins.</p>
+          <p className="text-texte-discret text-sm mt-1">Recherchez les hôpitaux et cliniques pour consulter leurs médecins.</p>
         </div>
         
         <div className="flex items-center gap-3">
-          <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-1 shadow-sm">
+          <div className="flex items-center bg-surface border border-bordure rounded-2xl p-1 shadow-sm">
             <button 
               onClick={() => {setViewMode("list"); setSelectedStructureId(null);}}
-              className={`p-2 rounded-xl transition-all ${viewMode === "list" ? "bg-primary-500 text-white shadow-lg" : "text-slate-500 hover:text-primary-500"}`}
+              className={`p-2 rounded-xl transition-all ${viewMode === "list" ? "bg-action text-on-action shadow-sm" : "text-texte-discret hover:text-texte-action"}`}
             >
               <LayoutGrid className="w-5 h-5" />
             </button>
             <button 
               onClick={() => {setViewMode("map"); setSelectedStructureId(null);}}
-              className={`p-2 rounded-xl transition-all ${viewMode === "map" ? "bg-primary-500 text-white shadow-lg" : "text-slate-500 hover:text-primary-500"}`}
+              className={`p-2 rounded-xl transition-all ${viewMode === "map" ? "bg-action text-on-action shadow-sm" : "text-texte-discret hover:text-texte-action"}`}
             >
               <MapIcon className="w-5 h-5" />
             </button>
           </div>
           <div className="relative w-full sm:w-64">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret" />
             <input 
               type="text" 
               placeholder="Ville, nom..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm focus:outline-none focus:border-primary-500 transition-all shadow-sm"
+              className="w-full pl-12 pr-4 py-3 bg-surface border border-bordure rounded-2xl text-sm focus:outline-none focus:border-action transition-all shadow-sm"
             />
           </div>
           
           <div className="relative w-full sm:w-64">
-            <Stethoscope className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Stethoscope className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret" />
             <select 
               value={filterSpecialty}
               onChange={(e) => setFilterSpecialty(e.target.value)}
-              className="w-full pl-12 pr-10 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm focus:outline-none focus:border-primary-500 transition-all shadow-sm appearance-none cursor-pointer"
+              className="w-full pl-12 pr-10 py-3 bg-surface border border-bordure rounded-2xl text-sm focus:outline-none focus:border-action transition-all shadow-sm appearance-none cursor-pointer"
             >
               <option value="ALL">Toutes spécialités</option>
               {MEDICAL_SPECIALTIES.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
-            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-texte-discret pointer-events-none" />
           </div>
         </div>
       </div>
 
       {viewMode === "map" ? (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className={`relative h-[600px] rounded-[3rem] overflow-hidden border border-slate-200 dark:border-slate-800 shadow-2xl ${selectedStructureId ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
+          <div className={`relative h-[600px] rounded-[3rem] overflow-hidden border border-bordure shadow-sm ${selectedStructureId ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
             <GlobePicker 
               structures={filtered.map(p => ({
                 id: p.id,
@@ -427,16 +429,16 @@ export default function MapPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className={`${selectedStructureId ? 'lg:col-span-2' : 'lg:col-span-3'} grid grid-cols-1 md:grid-cols-2 gap-6`}>
             {filtered.length === 0 ? (
-              <div className="col-span-full py-20 text-center bg-white dark:bg-slate-900 rounded-[3rem] border border-dashed border-slate-200 dark:border-slate-800">
-                <Building2 className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                <p className="text-slate-500 font-medium">Aucun établissement trouvé.</p>
+              <div className="col-span-full py-20 text-center bg-surface rounded-[3rem] border border-dashed border-bordure">
+                <Building2 className="w-12 h-12 text-texte-discret mx-auto mb-4" />
+                <p className="text-texte-discret font-medium">Aucun établissement trouvé.</p>
               </div>
             ) : (
               filtered.map((s) => (
                 <div 
                   key={s.id} 
                   onClick={() => handleSelectStructure(s.id)}
-                  className={`group cursor-pointer bg-white dark:bg-[#0f172a]/80 backdrop-blur-xl border ${selectedStructureId === s.id ? 'border-primary-500 shadow-primary-500/20 shadow-xl' : 'border-slate-200 dark:border-slate-800/50 hover:border-primary-500/30'} rounded-[2.5rem] p-8 transition-all duration-300`}
+                  className={`group cursor-pointer bg-surface border ${selectedStructureId === s.id ? 'border-action shadow-sm' : 'border-bordure hover:border-action/30'} rounded-[2.5rem] p-8 transition-all duration-300`}
                 >
                   <div className="space-y-6">
                     <div className="flex items-center justify-between">
@@ -445,27 +447,27 @@ export default function MapPage() {
                         alt={`Logo de ${s.nom}`}
                         className="w-16 h-16 rounded-2xl object-cover group-hover:scale-110 transition-transform"
                         fallback={
-                          <div className={`w-16 h-16 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform ${s.type === 'HOPITAL' ? 'bg-primary-500/10 text-primary-500' : 'bg-purple-500/10 text-purple-500'}`}>
+                          <div className={`w-16 h-16 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform ${s.type === 'HOPITAL' ? 'bg-action-soft text-texte-action' : 'bg-action-soft text-texte-action'}`}>
                             <Building2 className="w-8 h-8" />
                           </div>
                         }
                       />
                       {isOpenNow(s) && (
-                        <div className="px-3 py-1 bg-emerald-500/10 text-emerald-500 text-[10px] font-black uppercase tracking-widest rounded-full">
+                        <div className="px-3 py-1 bg-succes-soft text-succes-texte text-[10px] font-black uppercase tracking-widest rounded-full">
                           Ouvert
                         </div>
                       )}
                     </div>
                     
                     <div>
-                      <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 line-clamp-1">{s.nom}</h3>
+                      <h3 className="text-xl font-bold text-texte mb-2 line-clamp-1">{s.nom}</h3>
                       <div className="space-y-2">
-                        <p className="text-sm text-slate-500 flex items-start gap-2"><MapPin className="w-4 h-4 shrink-0 mt-0.5 text-slate-400" /> <span className="line-clamp-1">{s.adresse} · {s.ville}</span></p>
+                        <p className="text-sm text-texte-discret flex items-start gap-2"><MapPin className="w-4 h-4 shrink-0 mt-0.5 text-texte-discret" /> <span className="line-clamp-1">{s.adresse} · {s.ville}</span></p>
                       </div>
                     </div>
 
-                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800/50 flex justify-end">
-                       <button className="flex items-center gap-2 text-sm font-bold text-primary-500">
+                    <div className="pt-4 border-t border-bordure flex justify-end">
+                       <button className="flex items-center gap-2 text-sm font-bold text-texte-action">
                          Voir les médecins <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                        </button>
                     </div>

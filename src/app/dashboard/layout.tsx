@@ -5,13 +5,14 @@ import { LoadingSpinner } from "@/components/LoadingSpinner";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { LogoMarque } from "@/components/LogoMarque";
 import { usePathname } from "next/navigation";
 import { BandeauPoste } from "@/components/caisse/BandeauPoste";
-import ActionEnLigne, { VersLaVente } from "@/components/caisse/ActionEnLigne";
+import ActionEnLigne from "@/components/caisse/ActionEnLigne";
 import { horsLigneSurPoste, useEtatPoste } from "@/lib/caisse/etat_poste";
 import { routeHorsLigneAutorisee } from "@/lib/caisse/routes_hors_ligne";
 import { useAuth } from "@/hooks/useAuth";
+import { useThemeRole } from "@/hooks/useThemeRole";
 import { LogOut, ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
 import { lireContexteAcces, EVENEMENT_ACCES_REFUSE } from "@/lib/acces";
 import { estRouteAutorisee, sectionsMenu } from "@/lib/navigation_tableau_de_bord";
@@ -38,19 +39,6 @@ function getRoleLabel(role: string): string {
   return labels[role] || role;
 }
 
-function getRoleColor(role: string): string {
-  const colors: Record<string, string> = {
-    PATIENT: "from-primary-500 to-cyan-500",
-    MEDECIN: "from-secondary-500 to-cyan-500",
-    PHARMACIEN: "from-accent-500 to-primary-500",
-    STRUCTURE_ADMIN: "from-amber-500 to-orange-500",
-    ACCUEIL: "from-violet-500 to-purple-500",
-    ADMIN: "from-primary-600 to-accent-500",
-    SUPER_ADMIN: "from-emergency-500 to-accent-500",
-  };
-  return colors[role] || "from-primary-500 to-cyan-500";
-}
-
 // ─── Sidebar Component ─────────────────────────────────────────
 
 function Sidebar({
@@ -71,7 +59,6 @@ function Sidebar({
 
   const sections = sectionsMenu(lireContexteAcces(user, profile));
   const roleLabel = getRoleLabel(user.role);
-  const roleGradient = getRoleColor(user.role);
   const initials = `${user.prenom[0] || ""}${user.nom[0] || ""}`.toUpperCase();
 
   return (
@@ -96,31 +83,11 @@ function Sidebar({
         <div className={`${ui.menu.enTete} ${collapsed ? "justify-center" : "justify-between"}`}>
           {!collapsed && (
             <Link href="/" className="inline-flex items-center gap-2 group">
-              <Image
-                src="/images/logo.png"
-                alt="MedConnecte Logo"
-                width={32}
-                height={32}
-                className={ui.menu.logoImage}
-              />
-              <span
-                className={ui.menu.logoTexte}
-                style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
-              >
-                <span className="text-slate-900 dark:text-white">Med</span>
-                <span className="gradient-text">Connecte</span>
-              </span>
+              <LogoMarque largeur={32} alt="" className={ui.menu.logoImage} />
+              <span className={ui.menu.logoTexte}>MedConnecte</span>
             </Link>
           )}
-          {collapsed && (
-            <Image
-              src="/images/logo.png"
-              alt="MedConnecte"
-              width={32}
-              height={32}
-              className="rounded-mc-moyen"
-            />
-          )}
+          {collapsed && <LogoMarque largeur={32} />}
 
           {/* Close button mobile */}
           <button
@@ -154,7 +121,7 @@ function Sidebar({
             title="Voir mon profil"
           >
             {/* Avatar */}
-            <div className={`${ui.menu.avatar} ${roleGradient}`}>
+            <div className={`${ui.menu.avatar}`}>
               <span className={ui.menu.avatarInitiales}>{initials}</span>
               <div className={ui.menu.avatarPastille} />
             </div>
@@ -165,7 +132,7 @@ function Sidebar({
                 <p className={ui.menu.profilNom}>
                   {user.prenom} {user.nom}
                 </p>
-                <p className={`${ui.menu.profilRole} ${roleGradient}`}>
+                <p className={`${ui.menu.profilRole}`}>
                   {roleLabel}
                 </p>
               </div>
@@ -173,7 +140,7 @@ function Sidebar({
 
             {/* Arrow */}
             {!collapsed && (
-              <ChevronRight className={`${ui.menu.icone} text-slate-600 group-hover:text-primary-400 transition-colors`} />
+              <ChevronRight className={ui.menu.flecheProfil} />
             )}
           </Link>
         </div>
@@ -252,6 +219,7 @@ export default function DashboardLayout({
 }) {
   const { user, profile, loading } = useAuth();
   const pathname = usePathname();
+  useThemeRole(user, profile);
   const poste = useEtatPoste();
   const horsLigne = horsLigneSurPoste(poste);
   const [collapsed, setCollapsed] = useState(false);
@@ -294,7 +262,7 @@ export default function DashboardLayout({
   return (
     <ToastProvider>
     <NotificationsProvider key={user.id}>
-    <div className="min-h-screen bg-slate-50 dark:bg-[#030712] transition-colors duration-300 print:min-h-0 print:bg-white">
+    <div className={ui.menu.fondPage}>
       <Sidebar
         collapsed={collapsed}
         setCollapsed={setCollapsed}
@@ -310,29 +278,17 @@ export default function DashboardLayout({
         `}
       >
         {/* Top bar mobile */}
-        <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between p-4 print:hidden bg-white/80 dark:bg-[#030712]/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/50">
+        <header className={ui.menu.enTeteMobile}>
           <button
             onClick={() => setMobileOpen(true)}
-            className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:text-white hover:bg-slate-800/50 transition-colors"
+            className={ui.menu.boutonMenuMobile}
+            aria-label="Ouvrir le menu"
           >
             <Menu className="w-5 h-5" />
           </button>
           <Link href="/" className="inline-flex items-center gap-2">
-            <Image
-              src="/images/logo.png"
-              alt="MedConnecte Logo"
-              width={32}
-              height={32}
-              className="rounded-lg"
-              priority
-            />
-            <span
-              className="text-base font-bold"
-              style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
-            >
-              <span className="text-slate-900 dark:text-white">Med</span>
-              <span className="gradient-text">Connecte</span>
-            </span>
+            <LogoMarque largeur={32} alt="" priority />
+            <span className={ui.menu.logoTexte}>MedConnecte</span>
           </Link>
           <div className="flex items-center gap-1">
             <NotificationBell />
@@ -345,8 +301,10 @@ export default function DashboardLayout({
           <BandeauPoste />
           {pageNonDisponible ? (
             <PageNonDisponible />
-          ) : horsLigne && !routeHorsLigneAutorisee(pathname) ? (
-            pathname === "/dashboard" ? <VersLaVente /> : <ActionEnLigne />
+          ) : horsLigne &&
+            (!routeHorsLigneAutorisee(pathname) ||
+              (pathname === "/dashboard" && contexte.typeStructure !== "PHARMACIE")) ? (
+            <ActionEnLigne />
           ) : (
             children
           )}

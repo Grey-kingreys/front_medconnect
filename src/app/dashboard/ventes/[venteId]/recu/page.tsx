@@ -26,11 +26,9 @@ import {
   type FormatRecu,
 } from "../../affichage";
 
-const POLICE_TITRE = { fontFamily: "var(--font-outfit, var(--font-inter))" } as const;
-
-const CARTE = "bg-white dark:bg-[#0f172a]/80 border border-slate-200 dark:border-slate-800/50 rounded-3xl p-6";
-const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500";
-const BOUTON_PRIMAIRE = `inline-flex items-center justify-center gap-2 px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-2xl text-sm font-bold transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${FOCUS}`;
+const CARTE = "bg-surface border border-bordure rounded-3xl p-6";
+const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-action";
+const BOUTON_PRIMAIRE = `inline-flex items-center justify-center gap-2 px-4 py-3 bg-action hover:bg-action-hover text-on-action rounded-2xl text-sm font-bold transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${FOCUS}`;
 
 /** Classes de la feuille selon le format choisi. */
 const CLASSES_FEUILLE: Record<FormatRecu, string> = {
@@ -45,7 +43,7 @@ const STYLE_IMPRESSION: Record<FormatRecu, string> = {
   A4: "@media print { @page { size: A4; margin: 15mm; } }",
 };
 
-const SEPARATEUR = "border-t border-dashed border-black/40 my-2";
+const SEPARATEUR = "border-t border-dashed border-bordure my-2";
 
 /** Délai au bout duquel un logo qui n'arrive pas est abandonné pour l'impression (hors ligne, il ne viendra pas). */
 const DELAI_LOGO_IMPRESSION_MS = 3000;
@@ -189,7 +187,7 @@ export default function RecuVentePage() {
 
   if (loading || user === null) {
     return (
-      <div role="status" className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-sm text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement...
       </div>
@@ -200,7 +198,7 @@ export default function RecuVentePage() {
     return (
       <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
         <div className={CARTE}>
-          <p className="text-sm text-slate-700 dark:text-slate-300">
+          <p className="text-sm text-texte">
             Votre compte n&apos;est rattaché à aucune pharmacie. Adressez-vous à l&apos;administrateur de votre pharmacie.
           </p>
           <Link href="/dashboard" className={`${BOUTON_PRIMAIRE} mt-4`}>
@@ -213,7 +211,7 @@ export default function RecuVentePage() {
 
   if (etat.statut === "chargement") {
     return (
-      <div role="status" className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
+      <div role="status" className="flex items-center gap-3 text-sm text-texte-discret">
         <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
         Chargement du reçu...
       </div>
@@ -224,7 +222,7 @@ export default function RecuVentePage() {
     return (
       <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
         <div className={CARTE}>
-          <p className="text-sm text-slate-700 dark:text-slate-300">
+          <p className="text-sm text-texte">
             Cette vente est introuvable. Vérifiez que vous êtes bien dans la bonne pharmacie.
           </p>
           <Link
@@ -244,7 +242,7 @@ export default function RecuVentePage() {
         <div className={CARTE}>
           <div
             role="alert"
-            className="flex items-center gap-3 p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-sm"
+            className="flex items-center gap-3 p-4 rounded-2xl bg-danger-soft text-danger text-sm"
           >
             <AlertCircle className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
             <span>{etat.message}</span>
@@ -276,30 +274,30 @@ export default function RecuVentePage() {
       {!impression.actif && (
       <div className="print:hidden space-y-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white" style={POLICE_TITRE}>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-texte">
             Reçu de la vente
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          <p className="text-sm text-texte-discret mt-1">
             Choisissez le format de votre imprimante puis appuyez sur « Imprimer ».
           </p>
         </div>
         <Link
           href={lienRetour.href}
-          className={`inline-flex items-center gap-2 rounded-xl text-sm font-medium text-primary-700 dark:text-primary-300 hover:underline ${FOCUS}`}
+          className={`inline-flex items-center gap-2 rounded-xl text-sm font-medium text-texte-action hover:underline ${FOCUS}`}
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           {lienRetour.libelle}
         </Link>
         <fieldset>
-          <legend className="text-sm font-medium text-slate-800 dark:text-slate-200 mb-2">Format du ticket</legend>
+          <legend className="text-sm font-medium text-texte mb-2">Format du ticket</legend>
           <div className="flex flex-wrap gap-3">
             {FORMATS_RECU.map((f) => (
               <label
                 key={f.valeur}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-2xl border text-sm font-medium cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-500 ${
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-2xl border text-sm font-medium cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-action ${
                   format === f.valeur
-                    ? "border-primary-600 text-primary-700 dark:text-primary-300"
-                    : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                    ? "border-action text-texte-action"
+                    : "border-bordure text-texte"
                 }`}
               >
                 <input
@@ -308,7 +306,7 @@ export default function RecuVentePage() {
                   value={f.valeur}
                   checked={format === f.valeur}
                   onChange={() => choisirFormat(f.valeur)}
-                  className="accent-primary-600 focus:outline-none"
+                  className="accent-action focus:outline-none"
                 />
                 {f.libelle}
               </label>
@@ -320,14 +318,14 @@ export default function RecuVentePage() {
           Imprimer
         </button>
         {echecImpression !== null && (
-          <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
+          <p role="alert" className="text-sm text-danger">
             {echecImpression}
           </p>
         )}
         {imprimanteAChoisir && (
-          <p role="status" className="text-sm text-slate-700 dark:text-slate-300">
+          <p role="status" className="text-sm text-texte">
             Aucune imprimante n&apos;est choisie pour ce poste.{" "}
-            <Link href="/dashboard/poste" className={`rounded font-medium text-primary-700 dark:text-primary-300 hover:underline ${FOCUS}`}>
+            <Link href="/dashboard/poste" className={`rounded font-medium text-texte-action hover:underline ${FOCUS}`}>
               Choisir l&apos;imprimante
             </Link>
           </p>
@@ -337,7 +335,7 @@ export default function RecuVentePage() {
 
       <article
         aria-label={`Reçu ${vente.numero}`}
-        className={`bg-white text-black border border-slate-300 print:border-0 mx-auto mt-6 print:mt-0 tabular-nums ${CLASSES_FEUILLE[format]}`}
+        className={`bg-white text-black border border-bordure print:border-0 mx-auto mt-6 print:mt-0 tabular-nums ${CLASSES_FEUILLE[format]}`}
         style={{ fontFamily: "system-ui, sans-serif" }}
       >
         {vente.statut === "ANNULEE" && (

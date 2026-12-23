@@ -7,6 +7,9 @@ import { ApiError } from "@/lib/api_auth";
 import { listerAnomalies } from "@/lib/api_pilotage";
 import { listerVentes } from "@/lib/api_ventes";
 import { getMyStructure } from "@/lib/api_structure";
+import { etatPosteAttendu, horsLigneSurPoste, useEtatPoste } from "@/lib/caisse/etat_poste";
+import { sourceCaisse } from "@/lib/caisse/source_active";
+import { sourcePharmacie } from "@/lib/caisse/source_pharmacie_active";
 import { formaterGNF } from "@/lib/format_gnf";
 import { resumerVentesDuJour, type ResumeVentesDuJour } from "@/lib/ventes_tableau_de_bord";
 import ApercuPharmacie, { Carte, Chargement, Valeur, pluriel } from "./ApercuPharmacie";
@@ -64,11 +67,11 @@ type EtatAnomalies =
   | { statut: "erreur" }
   | { statut: "masque" };
 
-const CLASSES_BLOC = "bg-white dark:bg-[#0f172a]/80 border border-slate-200 dark:border-slate-800/50 rounded-2xl p-5";
+const CLASSES_BLOC = "bg-surface border border-bordure rounded-2xl p-5";
 const CLASSES_PRINCIPAL =
-  "inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-primary-600 text-white hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500";
+  "inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-action text-on-action hover:bg-action-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-action";
 const CLASSES_SECONDAIRE =
-  "inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white hover:border-primary-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500";
+  "inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border border-bordure text-texte hover:border-action focus:outline-none focus-visible:ring-2 focus-visible:ring-action";
 
 export default function PilotagePharmacie({
   structureId,
@@ -84,14 +87,24 @@ export default function PilotagePharmacie({
   const [essaiEquipe, setEssaiEquipe] = useState(0);
   const [etatAnomalies, setEtatAnomalies] = useState<EtatAnomalies>({ statut: "chargement" });
   const [essaiAnomalies, setEssaiAnomalies] = useState(0);
-  const { peutVoirVentes, peutVoirEquipe, peutVoirAnomalies } = droits;
+  const { peutVoirVentes, peutVoirAnomalies } = droits;
+  const poste = useEtatPoste();
+  const horsLigne = horsLigneSurPoste(poste);
+  const etatAttendu = etatPosteAttendu(poste);
+  // L'équipe n'existe pas sur le poste : hors ligne, la carte est absente et rien n'est demandé.
+  const peutVoirEquipe = droits.peutVoirEquipe && !horsLigne;
 
   useEffect(() => {
-    if (!peutVoirAnomalies || !structureId) return;
+    // Poste desktop : rien ne se lit avant de savoir si le poste est en ligne ; hors ligne, les chiffres viennent du poste.
+    if (!peutVoirAnomalies || !structureId || etatAttendu) return;
     let actif = true;
-    listerAnomalies(structureId)
+    const lecture = horsLigne ? sourcePharmacie().listerAnomalies(structureId, {}) : listerAnomalies(structureId);
+    lecture
       .then((res) => {
-        if (actif) setEtatAnomalies({ statut: "pret", ouvertes: res.data.ouvertes });
+        if (!actif) return;
+        // Un nombre absent n'est pas un zéro : la carte dit « Indisponible ».
+        const ouvertes = res.data.ouvertes;
+        setEtatAnomalies(typeof ouvertes === "number" ? { statut: "pret", ouvertes } : { statut: "erreur" });
       })
       .catch((err: unknown) => {
         if (!actif) return;
@@ -100,12 +113,13 @@ export default function PilotagePharmacie({
     return () => {
       actif = false;
     };
-  }, [structureId, peutVoirAnomalies, essaiAnomalies]);
+  }, [structureId, peutVoirAnomalies, essaiAnomalies, horsLigne, etatAttendu]);
 
   useEffect(() => {
-    if (!peutVoirVentes || !structureId) return;
+    if (!peutVoirVentes || !structureId || etatAttendu) return;
     let actif = true;
-    listerVentes(structureId)
+    const lecture = horsLigne ? sourceCaisse().listerVentes(structureId, {}) : listerVentes(structureId);
+    lecture
       .then((res) => {
         if (actif) setEtatVentes({ statut: "pret", resume: resumerVentesDuJour(res.data) });
       })
@@ -116,10 +130,10 @@ export default function PilotagePharmacie({
     return () => {
       actif = false;
     };
-  }, [structureId, peutVoirVentes, essaiVentes]);
+  }, [structureId, peutVoirVentes, essaiVentes, horsLigne, etatAttendu]);
 
   useEffect(() => {
-    if (!peutVoirEquipe) return;
+    if (!peutVoirEquipe || etatAttendu) return;
     let actif = true;
     getMyStructure()
       .then((res) => {
@@ -134,7 +148,7 @@ export default function PilotagePharmacie({
     return () => {
       actif = false;
     };
-  }, [peutVoirEquipe, essaiEquipe]);
+  }, [peutVoirEquipe, essaiEquipe, etatAttendu]);
 
   const reessayerVentes = () => {
     setEtatVentes({ statut: "chargement" });
@@ -159,13 +173,13 @@ export default function PilotagePharmacie({
   const cartes: ReactNode[] = [];
   if (ventes.statut === "chargement") {
     cartes.push(
-      <Carte key="encaisse" libelle="Encaissé aujourd'hui" icone={Wallet} couleur="text-emerald-600 dark:text-emerald-400">
+      <Carte key="encaisse" libelle="Encaissé aujourd'hui" icone={Wallet} couleur="text-succes">
         <Chargement />
       </Carte>,
-      <Carte key="enregistrees" libelle="Ventes enregistrées" icone={Receipt} couleur="text-primary-600 dark:text-primary-400">
+      <Carte key="enregistrees" libelle="Ventes enregistrées" icone={Receipt} couleur="text-texte-action">
         <Chargement />
       </Carte>,
-      <Carte key="annulees" libelle="Ventes annulées" icone={Ban} couleur="text-rose-600 dark:text-rose-400">
+      <Carte key="annulees" libelle="Ventes annulées" icone={Ban} couleur="text-danger">
         <Chargement />
       </Carte>,
     );
@@ -177,7 +191,7 @@ export default function PilotagePharmacie({
           key="encaisse"
           libelle="Encaissé aujourd'hui"
           icone={Wallet}
-          couleur="text-emerald-600 dark:text-emerald-400"
+          couleur="text-succes"
           sousTexte="Ventes du jour, annulations déduites"
         >
           <Valeur>{formaterGNF(r.totalJour)}</Valeur>
@@ -186,7 +200,7 @@ export default function PilotagePharmacie({
           key="enregistrees"
           libelle="Ventes enregistrées"
           icone={Receipt}
-          couleur="text-primary-600 dark:text-primary-400"
+          couleur="text-texte-action"
           sousTexte="Aujourd'hui, annulations comprises"
         >
           <Valeur>{r.nombre.toLocaleString("fr-FR")}</Valeur>
@@ -195,7 +209,7 @@ export default function PilotagePharmacie({
           key="annulees"
           libelle="Ventes annulées"
           icone={Ban}
-          couleur="text-rose-600 dark:text-rose-400"
+          couleur="text-danger"
           sousTexte={r.partiel ? `Compté sur les ${r.ventesLues} dernières ventes du jour` : "Aujourd'hui"}
         >
           <Valeur>{r.annulees.toLocaleString("fr-FR")}</Valeur>
@@ -204,20 +218,20 @@ export default function PilotagePharmacie({
     } else {
       cartes.push(
         <div key="aucune" className={`sm:col-span-2 lg:col-span-3 ${CLASSES_BLOC}`}>
-          <p className="text-sm text-slate-600 dark:text-slate-400">Aucune vente enregistrée aujourd&apos;hui pour le moment.</p>
+          <p className="text-sm text-texte-discret">Aucune vente enregistrée aujourd&apos;hui pour le moment.</p>
         </div>,
       );
     }
   }
 
   if (anomalies.statut !== "masque") {
-    const COULEUR = "text-amber-600 dark:text-amber-400";
+    const COULEUR = "text-attention-texte";
     if (anomalies.statut === "pret") {
       cartes.push(
         <Link
           key="anomalies"
           href="/dashboard/anomalies"
-          className="block rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          className="block rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
           <Carte
             libelle="Anomalies à traiter"
@@ -235,13 +249,13 @@ export default function PilotagePharmacie({
           {anomalies.statut === "chargement" ? (
             <Chargement />
           ) : (
-            <p className="text-sm font-medium text-slate-600 dark:text-slate-400 mb-1 h-8 flex items-center gap-2">
+            <p className="text-sm font-medium text-texte-discret mb-1 h-8 flex items-center gap-2">
               Indisponible{" "}
               <button
                 type="button"
                 onClick={reessayerAnomalies}
                 aria-label="Réessayer de charger les anomalies"
-                className="text-primary-700 dark:text-primary-400 underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
+                className="text-texte-action underline focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded"
               >
                 Réessayer
               </button>
@@ -258,7 +272,7 @@ export default function PilotagePharmacie({
         key="equipe"
         libelle="Membres actifs"
         icone={Users}
-        couleur="text-secondary-600 dark:text-secondary-400"
+        couleur="text-succes"
         sousTexte={
           equipe.statut === "pret"
             ? equipe.total === 0
@@ -270,13 +284,13 @@ export default function PilotagePharmacie({
         {equipe.statut === "chargement" && <Chargement />}
         {equipe.statut === "pret" && <Valeur>{equipe.actifs.toLocaleString("fr-FR")}</Valeur>}
         {equipe.statut === "erreur" && (
-          <p className="text-sm font-medium text-slate-600 dark:text-slate-400 mb-1 h-8 flex items-center gap-2">
+          <p className="text-sm font-medium text-texte-discret mb-1 h-8 flex items-center gap-2">
             Indisponible{" "}
             <button
               type="button"
               onClick={reessayerEquipe}
               aria-label="Réessayer de charger l'équipe"
-              className="text-primary-700 dark:text-primary-400 underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
+              className="text-texte-action underline focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded"
             >
               Réessayer
             </button>
@@ -291,8 +305,7 @@ export default function PilotagePharmacie({
       <section aria-labelledby={titreId} aria-busy={occupe} className="space-y-4">
         <h2
           id={titreId}
-          className="text-lg font-semibold text-slate-900 dark:text-white"
-          style={{ fontFamily: "var(--font-outfit, var(--font-inter))" }}
+          className="text-lg font-semibold text-texte"
         >
           Pilotage de la pharmacie
         </h2>
@@ -310,18 +323,18 @@ export default function PilotagePharmacie({
           </div>
         )}
         {droits.peutAnnuler && droits.peutVoirVentes && (
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-texte-discret">
             Pour annuler une vente enregistrée par erreur, ouvrez « Ventes du jour ».
           </p>
         )}
         {cartes.length > 0 && <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">{cartes}</div>}
         {ventes.statut === "erreur" && (
-          <div role="alert" className="flex flex-col sm:flex-row sm:items-center gap-3 text-sm text-slate-700 dark:text-slate-300">
+          <div role="alert" className="flex flex-col sm:flex-row sm:items-center gap-3 text-sm text-texte">
             <p>Les ventes du jour n&apos;ont pas pu être chargées. Vérifiez votre connexion puis réessayez.</p>
             <button
               type="button"
               onClick={reessayerVentes}
-              className="self-start sm:self-auto px-4 py-2 rounded-xl text-sm font-medium bg-primary-500/10 text-primary-700 dark:text-primary-400 hover:bg-primary-500/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              className="self-start sm:self-auto px-4 py-2 rounded-xl text-sm font-medium bg-action-soft text-texte-action transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
               Réessayer
             </button>
