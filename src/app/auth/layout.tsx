@@ -43,7 +43,7 @@ export default function AuthLayout({
 
           {/* Feature pills */}
           <div className="flex flex-wrap gap-3">
-            {["Sécurisé", "Gratuit"].map((tag) => (
+            {["Sécurisé", "Hors-ligne", "Gratuit"].map((tag) => (
               <span
                 key={tag}
                 className="px-3 py-1.5 text-xs font-medium text-texte-action bg-action-soft border border-bordure rounded-full"
