@@ -413,7 +413,8 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
     const e = etapes.current;
     const coefficientAvant = item.coefficientBoite ?? 1;
     const coefficientChange = v.coefficient !== coefficientAvant;
-    const nonQualifie = item.qualifie === false;
+    // CONVERSION_REQUISE prouve que la fiche n'est pas qualifiée, même si la lecture ne l'a pas dit.
+    const nonQualifie = item.qualifie === false || conversionRequise;
     const aDuStock = item.quantite !== 0 || (item.quantiteARegulariser ?? 0) > 0;
     const choixConversion = nonQualifie && coefficientChange && (aDuStock || conversionRequise);
     if (choixConversion && form.conversion === "") {
@@ -560,7 +561,7 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
   const coefficientLu = lireEntier(form.coefficient);
   const coefficientCourant = coefficientLu.etat === "ok" && coefficientLu.valeur >= 1 ? coefficientLu.valeur : 1;
   const coefficientAvant = editItem?.coefficientBoite ?? 1;
-  const nonQualifie = editItem?.qualifie === false;
+  const nonQualifie = editItem?.qualifie === false || conversionRequise;
   const aDuStock = !!editItem && (editItem.quantite !== 0 || (editItem.quantiteARegulariser ?? 0) > 0);
   const afficherChoix =
     !!editItem && nonQualifie && ((coefficientCourant !== coefficientAvant && aDuStock) || conversionRequise);

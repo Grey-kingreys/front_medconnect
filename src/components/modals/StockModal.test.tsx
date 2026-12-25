@@ -307,6 +307,32 @@ describe("StockModal", () => {
     });
   });
 
+  it("fiche lue sans « qualifie » (poste desktop) : après CONVERSION_REQUISE, le choix apparaît et le second envoi aboutit", async () => {
+    vi.mocked(modifierFiche)
+      .mockRejectedValueOnce(
+        new ApiError("Ce médicament a du stock : précisez comment convertir le stock existant avant de changer le nombre d'unités par boîte.", 400, {
+          code: "CONVERSION_REQUISE",
+        }),
+      )
+      .mockResolvedValueOnce(reponse({ avertissements: [], conversion: null }) as never);
+    const sansQualifie: StockMedicament = { ...ficheNonQualifiee, quantite: 147 };
+    delete sansQualifie.qualifie;
+    const { onClose } = ouvrirModification(sansQualifie);
+
+    fireEvent.change(screen.getByLabelText("Nombre de comprimés par boîte"), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Mettre à jour" }));
+    expect(await screen.findByText("Le stock actuel compte 147 boîtes ou 147 comprimés ?")).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText(/^147 comprimés : le stock devient/));
+    fireEvent.click(screen.getByRole("button", { name: "Mettre à jour" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(modifierFiche).toHaveBeenLastCalledWith("s1", "d1", {
+      coefficientBoite: 5,
+      conversionStock: "CONSERVER",
+      qualifie: true,
+    });
+  });
+
   it("décocher la vente à l'unité envoie deconditionnable false et prixUnite null", async () => {
     vi.mocked(modifierFiche).mockResolvedValue(reponse({ avertissements: [], conversion: null }) as never);
     const { onClose } = ouvrirModification(fiche);
