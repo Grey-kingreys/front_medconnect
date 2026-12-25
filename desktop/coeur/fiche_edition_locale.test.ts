@@ -29,6 +29,11 @@ function refus(f: () => unknown): RefusCaisse {
 }
 
 describe("modification locale d'une fiche", () => {
+  it("le stock lu garde « qualifie », pour que la fenêtre propose le choix de conversion", () => {
+    const { c } = coeurPret([fiche(1, { qualifie: false }), fiche(2, { qualifie: true })]);
+    expect(c.lireStock().map((f) => f.qualifie)).toEqual([false, true]);
+  });
+
   it("change les champs sûrs aussitôt et écrit l'événement avec les valeurs avant et après", () => {
     const { s, c } = coeurPret([fiche(1, { prixUnitaire: 5000, deconditionnable: true, notes: "n0" })]);
     const r = c.modifierFiche("s1", { prixUnitaire: 6000, prixUnite: 300, toleranceInventaire: 2, notes: " nouvelle " }, VENDEUR);
