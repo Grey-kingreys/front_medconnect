@@ -11,6 +11,7 @@ import {
   type EnteteFactureDemandee,
   type Fournisseur,
   type LigneReceptionDemandee,
+  type Medicament,
   type Reception,
   type StockMedicament,
 } from "@/lib/api_pharmacie";
@@ -66,6 +67,12 @@ const ICONE = "w-4 h-4 text-texte-discret";
 
 const LIGNES_MAX = 200;
 const SUGGESTIONS_MAX = 8;
+/** Délai avant de chercher dans le catalogue, pour ne pas interroger la source à chaque lettre. */
+const DELAI_CATALOGUE_MS = 250;
+
+/** Proposition de la liste : fiche déjà en stock, ou médicament du catalogue sans fiche active. */
+type Suggestion = { type: "fiche"; fiche: StockMedicament } | { type: "catalogue"; medicament: Medicament };
+
 // Plafonds du back (`LigneReceptionDto`) : 1 000 000 boîtes ou 1 000 000 000 unités par ligne.
 const BOITES_MAX = 1_000_000;
 const UNITES_MAX = 1_000_000_000;
@@ -108,6 +115,8 @@ type ErreursLigne = Partial<Record<Champ, string>>;
 interface LigneSaisie {
   cle: number;
   stockId: string | null;
+  /** Médicament du catalogue sans fiche de stock : sa fiche est créée à l'enregistrement. */
+  nouveau: Medicament | null;
   texte: string;
   enUnites: boolean;
   quantite: string;
@@ -185,6 +194,7 @@ const MSG_MONTANT = "Indiquez un montant entier en GNF, par exemple 95 630.";
 const ligneVide = (cle: number): LigneSaisie => ({
   cle,
   stockId: null,
+  nouveau: null,
   texte: "",
   enUnites: false,
   quantite: "",
@@ -207,6 +217,7 @@ const ligneVide = (cle: number): LigneSaisie => ({
 
 const estVide = (l: LigneSaisie) =>
   l.stockId === null &&
+  l.nouveau === null &&
   l.texte.trim() === "" &&
   l.quantite.trim() === "" &&
   l.peremption.trim() === "" &&
@@ -343,6 +354,8 @@ export default function NouvelleReceptionPage() {
 
   const [ligneActive, setLigneActive] = useState<number | null>(null);
   const [indexSuggestion, setIndexSuggestion] = useState(0);
+  // Résultat de la dernière recherche dans le catalogue, pour la ligne en cours de saisie.
+  const [trouvesCatalogue, setTrouvesCatalogue] = useState<{ cle: number; texte: string; medicaments: Medicament[] } | null>(null);
 
   const [nouveauOuvert, setNouveauOuvert] = useState(false);
   const [nomFournisseur, setNomFournisseur] = useState("");
@@ -364,6 +377,9 @@ export default function NouvelleReceptionPage() {
   const envoiEnCours = useRef(false);
   const corpsEnvoye = useRef<CorpsReception | null>(null);
   const clesEnvoyees = useRef<number[]>([]);
+  // Lignes du corps envoyé dont la fiche reste à créer (rang -> médicament du catalogue) ; fiches déjà créées, pour ne jamais recréer au réessai.
+  const fichesAResoudre = useRef<Map<number, string>>(new Map());
+  const fichesCreees = useRef<Map<string, string>>(new Map());
   const boutonEnvoi = useRef<HTMLButtonElement>(null);
   const titreSucces = useRef<HTMLHeadingElement>(null);
 
@@ -452,11 +468,47 @@ export default function NouvelleReceptionPage() {
     });
   };
 
-  const suggestionsDe = (l: LigneSaisie) =>
-    l.stockId === null && l.texte.trim() !== "" ? rechercherDansStock(fiches, l.texte).slice(0, SUGGESTIONS_MAX) : [];
+  // Recherche dans le catalogue (source active : API en ligne, base locale sur le poste desktop) pour la ligne en saisie.
+  const ligneEnSaisie = lignes.find((l) => l.cle === ligneActive);
+  const texteEnSaisie = ligneEnSaisie && ligneEnSaisie.stockId === null && ligneEnSaisie.nouveau === null ? ligneEnSaisie.texte.trim() : "";
+  useEffect(() => {
+    if (!structureId || ligneActive === null || texteEnSaisie.length < 2) return;
+    let actif = true;
+    const cle = ligneActive;
+    const minuteur = setTimeout(() => {
+      sourcePharmacie()
+        .rechercherCatalogue(structureId, texteEnSaisie)
+        .then((medicaments) => {
+          if (actif) setTrouvesCatalogue({ cle, texte: texteEnSaisie, medicaments });
+        })
+        .catch(() => {
+          // Catalogue injoignable : les fiches du stock restent proposées.
+          if (actif) setTrouvesCatalogue(null);
+        });
+    }, DELAI_CATALOGUE_MS);
+    return () => {
+      actif = false;
+      clearTimeout(minuteur);
+    };
+  }, [structureId, ligneActive, texteEnSaisie]);
 
-  const choisir = (cle: number, fiche: StockMedicament) => {
-    modifierLigne(cle, { stockId: fiche.id, texte: fiche.medicament.nom, enUnites: false }, "medicament");
+  // D'abord les fiches du stock, puis les médicaments du catalogue sans fiche active (une fiche archivée est rouverte par le serveur).
+  const suggestionsDe = (l: LigneSaisie): Suggestion[] => {
+    if (l.stockId !== null || l.nouveau !== null || l.texte.trim() === "") return [];
+    const enStock: Suggestion[] = rechercherDansStock(fiches, l.texte).map((fiche) => ({ type: "fiche", fiche }));
+    const duCatalogue: Suggestion[] =
+      trouvesCatalogue && trouvesCatalogue.cle === l.cle && trouvesCatalogue.texte === l.texte.trim()
+        ? trouvesCatalogue.medicaments
+            .filter((m) => !fiches.some((f) => f.medicamentId === m.id || f.medicament.id === m.id))
+            .map((medicament) => ({ type: "catalogue", medicament }))
+        : [];
+    return [...enStock, ...duCatalogue].slice(0, SUGGESTIONS_MAX);
+  };
+
+  const choisir = (cle: number, s: Suggestion) => {
+    if (s.type === "fiche")
+      modifierLigne(cle, { stockId: s.fiche.id, nouveau: null, texte: s.fiche.medicament.nom, enUnites: false }, "medicament");
+    else modifierLigne(cle, { stockId: null, nouveau: s.medicament, texte: s.medicament.nom, enUnites: false }, "medicament");
     setLigneActive(null);
     focusAFaire.current = `${cle}:quantite`;
   };
@@ -475,7 +527,7 @@ export default function NouvelleReceptionPage() {
       e.preventDefault();
       if (verrouille) return;
       if (liste.length > 0) choisir(l.cle, liste[Math.min(indexSuggestion, liste.length - 1)]);
-      else if (l.stockId !== null) focaliser(`${l.cle}:quantite`);
+      else if (l.stockId !== null || l.nouveau !== null) focaliser(`${l.cle}:quantite`);
     }
   };
 
@@ -593,6 +645,23 @@ export default function NouvelleReceptionPage() {
     }
   };
 
+  const resoudreFiches = async (sid: string, corps: CorpsReception): Promise<CorpsReception> => {
+    const lignesPretes = [...corps.lignes];
+    for (const [rang, medicamentId] of fichesAResoudre.current) {
+      if (lignesPretes[rang] === undefined || lignesPretes[rang].stockId !== "") continue;
+      let stockId = fichesCreees.current.get(medicamentId);
+      if (stockId === undefined) {
+        const res = await sourcePharmacie().creerFiche(sid, { medicamentId });
+        stockId = res.data.fiche.id;
+        fichesCreees.current.set(medicamentId, stockId);
+      }
+      lignesPretes[rang] = { ...lignesPretes[rang], stockId };
+    }
+    const pret = { ...corps, lignes: lignesPretes };
+    corpsEnvoye.current = pret;
+    return pret;
+  };
+
   const envoyer = (corps: CorpsReception) => {
     if (!structureId || envoiEnCours.current) return;
     envoiEnCours.current = true;
@@ -601,8 +670,9 @@ export default function NouvelleReceptionPage() {
     setBandeauLignes(false);
     setReessayable(false);
     setConfirmationModif(false);
-    sourcePharmacie()
-      .enregistrerReception(structureId, corps)
+    // Les fiches des médicaments nouveaux sont créées d'abord (une seule fois), puis la réception part avec leurs identifiants.
+    resoudreFiches(structureId, corps)
+      .then((pret) => sourcePharmacie().enregistrerReception(structureId, pret))
       .then((res) => {
         envoiEnCours.current = false;
         setEnvoi(false);
@@ -619,6 +689,7 @@ export default function NouvelleReceptionPage() {
     const nouvellesErreurs: Record<number, ErreursLigne> = {};
     const demandees: LigneReceptionDemandee[] = [];
     const cles: number[] = [];
+    const aResoudre = new Map<number, string>();
     let premier: string | null = null;
     const lignesRemplies = lignes.filter((l) => !estVide(l));
     const aTraiter = lignesRemplies.length > 0 ? lignesRemplies : lignes.slice(0, 1);
@@ -626,7 +697,7 @@ export default function NouvelleReceptionPage() {
     for (const l of aTraiter) {
       const e: ErreursLigne = {};
       const ligne: LigneReceptionDemandee = { stockId: l.stockId ?? "" };
-      if (l.stockId === null) e.medicament = "Choisissez un médicament de la liste.";
+      if (l.stockId === null && l.nouveau === null) e.medicament = "Choisissez un médicament de la liste.";
       const nombre = entier(l.quantite);
       if (nombre === null || nombre < 1) e.quantite = "Indiquez un nombre entier supérieur ou égal à 1.";
       else if (l.enUnites && nombre > UNITES_MAX)
@@ -689,6 +760,7 @@ export default function NouvelleReceptionPage() {
           if (champ) premier = `${l.cle}:${champ}`;
         }
       }
+      if (l.stockId === null && l.nouveau !== null) aResoudre.set(demandees.length, l.nouveau.id);
       demandees.push(ligne);
       cles.push(l.cle);
     }
@@ -733,6 +805,7 @@ export default function NouvelleReceptionPage() {
     };
     corpsEnvoye.current = corps;
     clesEnvoyees.current = cles;
+    fichesAResoudre.current = aResoudre;
     envoyer(corps);
   };
 
@@ -926,10 +999,10 @@ export default function NouvelleReceptionPage() {
     lignesRemplies.map((l) => (l.montantLigne.trim() === "" ? null : lireMontant(l.montantLigne))),
     pied.montantHT.trim() === "" ? null : lireMontant(pied.montantHT),
   );
-  const lignesChoisies = lignes.filter((l) => l.stockId !== null);
+  const lignesChoisies = lignes.filter((l) => l.stockId !== null || l.nouveau !== null);
   const totalBoites = lignes.reduce((somme, l) => {
     const n = entier(l.quantite);
-    return l.stockId !== null && !l.enUnites && n !== null ? somme + n : somme;
+    return (l.stockId !== null || l.nouveau !== null) && !l.enUnites && n !== null ? somme + n : somme;
   }, 0);
 
   return (
@@ -1093,7 +1166,7 @@ export default function NouvelleReceptionPage() {
                 const unite = LIBELLES_UNITE_MINIMALE[fiche?.uniteMinimale ?? "UNITE"];
                 const e = erreurs[l.cle] ?? {};
                 const liste = ligneActive === l.cle ? suggestionsDe(l) : [];
-                const aucun = ligneActive === l.cle && l.stockId === null && l.texte.trim() !== "" && liste.length === 0;
+                const aucun = ligneActive === l.cle && l.stockId === null && l.nouveau === null && l.texte.trim() !== "" && liste.length === 0;
                 const lecture =
                   l.peremptionVue && !l.sansDate && l.peremption.trim() !== "" ? lireDatePeremption(l.peremption) : null;
                 const messagePeremption = e.peremption ?? (lecture && !lecture.ok ? lecture.message : null);
@@ -1122,7 +1195,7 @@ export default function NouvelleReceptionPage() {
                           value={l.texte}
                           readOnly={verrouille}
                           onChange={(ev) => {
-                            modifierLigne(l.cle, { texte: ev.target.value, stockId: null }, "medicament");
+                            modifierLigne(l.cle, { texte: ev.target.value, stockId: null, nouveau: null }, "medicament");
                             setLigneActive(l.cle);
                             setIndexSuggestion(0);
                           }}
@@ -1138,9 +1211,11 @@ export default function NouvelleReceptionPage() {
                             aria-label={`Médicaments trouvés, ligne ${n}`}
                             className="mt-1 max-h-56 overflow-y-auto rounded-mc-moyen border border-bordure bg-surface shadow-mc divide-y divide-bordure"
                           >
-                            {liste.map((s, i) => (
+                            {liste.map((s, i) => {
+                              const med = s.type === "fiche" ? s.fiche.medicament : s.medicament;
+                              return (
                               <li
-                                key={s.id}
+                                key={s.type === "fiche" ? s.fiche.id : `catalogue-${s.medicament.id}`}
                                 id={`${idListe}-${i}`}
                                 role="option"
                                 aria-selected={i === Math.min(indexSuggestion, liste.length - 1)}
@@ -1154,14 +1229,20 @@ export default function NouvelleReceptionPage() {
                                     : "hover:bg-surface-alt"
                                 }`}
                               >
-                                <span className="font-semibold">{s.medicament.nom}</span>
-                                {s.medicament.nomGenerique && (
+                                <span className="font-semibold">{med.nom}</span>
+                                {med.nomGenerique && (
                                   <span className="block text-mc-legende text-texte-discret">
-                                    {s.medicament.nomGenerique}
+                                    {med.nomGenerique}
+                                  </span>
+                                )}
+                                {s.type === "catalogue" && (
+                                  <span className="block text-mc-legende text-texte-discret">
+                                    Pas encore en stock : sa fiche sera créée à l&apos;enregistrement
                                   </span>
                                 )}
                               </li>
-                            ))}
+                              );
+                            })}
                           </ul>
                         )}
                         {aucun && (
@@ -1299,6 +1380,20 @@ export default function NouvelleReceptionPage() {
                               <span>{m}</span>
                             </p>
                           ))}
+                        </td>
+                      </tr>
+                    )}
+                    {!fiche && l.nouveau !== null && l.stockId === null && !l.enUnites && (
+                      <tr>
+                        <td colSpan={COLONNES} className="px-3 pb-3">
+                          <div role="status" className={`${ALERTE_ATTENTION} items-start`}>
+                            <AlertCircle className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+                            <p>
+                              {l.nouveau.nom} n&apos;est pas encore en stock : sa fiche sera créée à l&apos;enregistrement, avec une
+                              unité par boîte. Le nombre d&apos;unités par boîte n&apos;est pas encore confirmé : vous pourrez le
+                              corriger ensuite dans sa fiche, ou saisir la quantité en unités.
+                            </p>
+                          </div>
                         </td>
                       </tr>
                     )}
