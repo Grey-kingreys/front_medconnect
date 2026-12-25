@@ -113,6 +113,8 @@ export function fichesLocales(c: Contexte, stockId?: string): FicheEtStock[] {
       uniteMinimale: uniteConnue(f.uniteMinimale),
       deconditionnable: f.deconditionnable,
       toleranceInventaire: f.toleranceInventaire ?? null,
+      // Sans ce champ, la fenêtre de modification n'offre pas le choix de conversion exigé par le serveur.
+      qualifie: f.qualifie,
       notes: f.notes ?? undefined,
       disponible: stock.quantite > 0,
       reliquat: stock.reliquat,
