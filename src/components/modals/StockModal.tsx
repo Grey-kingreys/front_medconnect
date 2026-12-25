@@ -94,7 +94,7 @@ const MESSAGE_PAS_DE_DROIT_LIVRAISON = "Pour ajouter des boîtes, demandez au ti
 const MESSAGE_FICHE_EXISTANTE = "Ce médicament a déjà une fiche dans votre stock. Rien n'a été modifié.";
 const MESSAGE_RESEAU = "L'enregistrement n'a peut-être pas abouti. Vérifiez votre connexion puis appuyez sur Réessayer.";
 const MESSAGE_CONVERSION_REFUSEE =
-  "Le stock ne peut pas être converti en unités. Choisissez « le stock compte des unités » pour le garder tel quel, ou corrigez d'abord les lots du produit.";
+  "Le stock ne peut pas être converti avec ce choix. Essayez l'autre choix de la question (boîtes ou unités), ou comptez d'abord le médicament à 0 par un inventaire, puis recommencez.";
 const MESSAGE_CHOIX_CONVERSION = "Indiquez si le stock actuel compte des boîtes ou des unités.";
 const MESSAGE_PAR_DEFAUT = "Une erreur est survenue";
 const MESSAGE_HORS_LIGNE_AJOUT =
@@ -127,9 +127,6 @@ const libellePrixUnite = (unite: UniteMinimale) =>
 /** « Nombre de plaquettes par boîte », « Nombre d'unités par boîte ». */
 const libelleNombreParBoite = (unite: UniteMinimale) =>
   `Nombre ${deOuD(LIBELLES_UNITE_MINIMALE[unite].pluriel)} par boîte`;
-
-const MESSAGE_UNITE_AVEC_STOCK =
-  "Ce médicament a du stock : pour changer d'unité, comptez-le d'abord à 0 par un inventaire.";
 
 /** Fiche non qualifiée en « Unité » à 1 par boîte : l'unité peut changer, mais le nombre ne se convertira plus ensuite. */
 const messageNombreAIndiquer = (unite: UniteMinimale) =>
@@ -234,6 +231,8 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
   const [verrou, setVerrou] = useState(false);
   // Le serveur a demandé le choix de conversion (CONVERSION_REQUISE).
   const [conversionRequise, setConversionRequise] = useState(false);
+  // Fiche qualifiée dont seul le nombre par boîte change : case « Convertir aussi le stock actuel ».
+  const [convertirAussi, setConvertirAussi] = useState(false);
   const [avertissementEcart, setAvertissementEcart] = useState<number | null>(null);
   const etapes = useRef<Etapes>({});
   const envoiRef = useRef(false);
@@ -274,6 +273,7 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
     setError("");
     setVerrou(false);
     setConversionRequise(false);
+    setConvertirAussi(false);
     setAvertissementEcart(null);
   }, [editItem, isOpen]);
 
@@ -413,9 +413,14 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
     const e = etapes.current;
     const coefficientAvant = item.coefficientBoite ?? 1;
     const coefficientChange = v.coefficient !== coefficientAvant;
-    const nonQualifie = item.qualifie === false;
+    // CONVERSION_REQUISE prouve que la fiche n'est pas qualifiée, sauf si la lecture a dit qu'elle l'est.
+    const nonQualifie = item.qualifie === false || (conversionRequise && item.qualifie !== true);
     const aDuStock = item.quantite !== 0 || (item.quantiteARegulariser ?? 0) > 0;
-    const choixConversion = nonQualifie && coefficientChange && (aDuStock || conversionRequise);
+    const uniteModifiee = form.unite !== (item.uniteMinimale ?? "UNITE");
+    // Fiche qualifiée : l'unité change avec du stock, ou le nombre change et l'utilisateur veut convertir aussi le stock.
+    const choixConversion = nonQualifie
+      ? coefficientChange && (aDuStock || conversionRequise)
+      : conversionRequise || (aDuStock && (uniteModifiee || (coefficientChange && convertirAussi)));
     if (choixConversion && form.conversion === "") {
       setError(MESSAGE_CHOIX_CONVERSION);
       return "refus";
@@ -560,10 +565,17 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
   const coefficientLu = lireEntier(form.coefficient);
   const coefficientCourant = coefficientLu.etat === "ok" && coefficientLu.valeur >= 1 ? coefficientLu.valeur : 1;
   const coefficientAvant = editItem?.coefficientBoite ?? 1;
-  const nonQualifie = editItem?.qualifie === false;
+  const nonQualifie = editItem?.qualifie === false || (conversionRequise && editItem?.qualifie !== true);
   const aDuStock = !!editItem && (editItem.quantite !== 0 || (editItem.quantiteARegulariser ?? 0) > 0);
+  const uniteAvant = editItem?.uniteMinimale ?? "UNITE";
+  const uniteChangee = !!editItem && form.unite !== uniteAvant;
+  const coefficientModifie = coefficientCourant !== coefficientAvant;
   const afficherChoix =
-    !!editItem && nonQualifie && ((coefficientCourant !== coefficientAvant && aDuStock) || conversionRequise);
+    !!editItem &&
+    (nonQualifie
+      ? (coefficientModifie && aDuStock) || conversionRequise
+      : conversionRequise || (aDuStock && (uniteChangee || (coefficientModifie && convertirAussi))));
+  const proposerConvertirAussi = !!editItem && !nonQualifie && aDuStock && !uniteChangee && coefficientModifie;
   const aRegulariser = editItem
     ? formaterARegulariser(editItem.quantiteARegulariser, coefficientAvant, editItem.uniteMinimale ?? "UNITE")
     : null;
@@ -572,11 +584,8 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
   const dateLue = departPositif && !form.sansPeremption && form.datePeremption.trim() !== "" ? lireDatePeremption(form.datePeremption) : null;
   const pluriel = LIBELLES_UNITE_MINIMALE[form.unite].pluriel;
   const singulier = LIBELLES_UNITE_MINIMALE[form.unite].singulier;
-  // Changement d'unité sur une fiche qui a du stock (D724) : permis seulement pour une fiche non qualifiée en « Unité » à 1 par boîte.
-  const uniteAvant = editItem?.uniteMinimale ?? "UNITE";
-  const uniteChangee = !!editItem && form.unite !== uniteAvant;
+  // Fiche non qualifiée en « Unité » à 1 par boîte : l'unité peut changer, l'aide demande alors le nombre par boîte.
   const reprisePermise = nonQualifie && uniteAvant === "UNITE" && coefficientAvant === 1;
-  const aideUniteAvecStock = uniteChangee && aDuStock && !reprisePermise;
   const aideNombreAIndiquer =
     uniteChangee && aDuStock && reprisePermise && form.unite !== "UNITE" && coefficientCourant === 1;
   const valeurOuNull = (e: Entier) => (e.etat === "ok" ? e.valeur : null);
@@ -585,7 +594,24 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
     ? manqueVenteAuDetail(prixBoiteLu, valeurOuNull(lireEntier(form.prixUnite)), valeurOuNull(coefficientLu))
     : null;
   const lotsEnStock = (editItem?.lots ?? []).filter((l) => l.quantite > 0);
-  const unitesEnPlus = (editItem?.quantite ?? 0) * coefficientCourant;
+  // Résultat du choix « boîtes » : fiche non qualifiée, le stock compte des boîtes de 1 ; fiche qualifiée, chaque lot
+  // est multiplié par (nouveau nombre / nombre du lot). `null` si le calcul ne tombe pas juste.
+  const unitesEnPlus = (() => {
+    if (!editItem) return 0;
+    if (nonQualifie) return editItem.quantite * coefficientCourant;
+    const lots = lotsEnStock.length > 0 ? lotsEnStock : [{ quantite: editItem.quantite, coefficientReception: coefficientAvant }];
+    let total = 0;
+    for (const lot of lots) {
+      const base = lot.coefficientReception ?? coefficientAvant;
+      // Comme le serveur : le nouveau nombre doit être un multiple de celui de chaque lot.
+      if (coefficientCourant % base !== 0) return null;
+      const brut = (lot.quantite * coefficientCourant) / base;
+      if (!Number.isInteger(brut)) return null;
+      total += brut;
+    }
+    return total;
+  })();
+  const stockAvantTexte = editItem ? formaterQuantite(editItem.quantite, coefficientAvant, uniteAvant) : "";
   const nombreStock = (editItem?.quantite ?? 0).toLocaleString("fr-FR");
   // Ajout : médicament choisi qui a déjà une fiche active. Le reste de la fenêtre n'apparaît qu'après un choix valable.
   const ficheExistante = !editItem && selectedMed ? ficheDuMedicament(fichesActives, selectedMed) : undefined;
@@ -858,16 +884,12 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
                     value={form.unite}
                     disabled={horsLigne}
                     onChange={(e) => maj({ unite: e.target.value as UniteMinimale })}
-                    aria-describedby={aideUniteAvecStock ? "stock-aide-unite" : undefined}
                     className={SAISIE}
                   >
                     {UNITES.map((u) => (
                       <option key={u} value={u}>{libelleUnite(u)}</option>
                     ))}
                   </select>
-                  {aideUniteAvecStock && (
-                    <p id="stock-aide-unite" className={AIDE}>{MESSAGE_UNITE_AVEC_STOCK}</p>
-                  )}
                 </div>
               </div>
 
@@ -883,14 +905,25 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
                     disabled={horsLigne}
                     onChange={(e) => maj({ coefficient: e.target.value })}
                     aria-describedby={
-                      aideNombreAIndiquer ? "stock-aide-nombre" : editItem && !nonQualifie ? "stock-aide-coefficient" : undefined
+                      aideNombreAIndiquer ? "stock-aide-nombre" : editItem && !nonQualifie && !afficherChoix ? "stock-aide-coefficient" : undefined
                     }
                     className={SAISIE}
                   />
-                  {editItem && !nonQualifie && (
+                  {editItem && !nonQualifie && !afficherChoix && (
                     <p id="stock-aide-coefficient" className={AIDE}>
                       S&apos;applique aux prochaines réceptions et aux ventes à la boîte.
                     </p>
+                  )}
+                  {proposerConvertirAussi && (
+                    <label className="flex items-center gap-3 cursor-pointer pt-1">
+                      <input
+                        type="checkbox"
+                        checked={convertirAussi}
+                        onChange={(e) => setConvertirAussi(e.target.checked)}
+                        className={CASE_A_COCHER}
+                      />
+                      <span className="text-mc-legende text-texte">Convertir aussi le stock actuel</span>
+                    </label>
                   )}
                   {aideNombreAIndiquer && (
                     <p id="stock-aide-nombre" className="text-mc-legende text-attention-texte ml-1">
@@ -953,18 +986,22 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
               )}
             </div>
 
-            {/* Qualification (modification d'une fiche non confirmée) */}
-            {editItem && nonQualifie && !horsLigne && (
+            {/* Qualification (fiche non confirmée) et question de conversion du stock (modification) */}
+            {editItem && (nonQualifie || afficherChoix) && !horsLigne && (
               <div className="space-y-4">
-                <div className={ALERTE_ATTENTION}>
-                  <Info className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  <p>{`Le nombre ${deOuD(pluriel)} par boîte de ce médicament n'est pas encore confirmé. Vérifiez-le, puis cochez la case ci-dessous.`}</p>
-                </div>
+                {nonQualifie && (
+                  <div className={ALERTE_ATTENTION}>
+                    <Info className="w-5 h-5 shrink-0" aria-hidden="true" />
+                    <p>{`Le nombre ${deOuD(pluriel)} par boîte de ce médicament n'est pas encore confirmé. Vérifiez-le, puis cochez la case ci-dessous.`}</p>
+                  </div>
+                )}
 
                 {afficherChoix && (
                   <fieldset className="space-y-2">
                     <legend className="text-mc-normal font-medium text-texte mb-2">
-                      {`Le stock actuel compte ${nombreStock} ${Math.abs(editItem.quantite) > 1 ? "boîtes" : "boîte"} ou ${nombreStock} ${Math.abs(editItem.quantite) > 1 ? pluriel : singulier} ?${aRegulariser === null ? "" : ` (avec ${aRegulariser})`}`}
+                      {nonQualifie
+                        ? `Le stock actuel compte ${nombreStock} ${Math.abs(editItem.quantite) > 1 ? "boîtes" : "boîte"} ou ${nombreStock} ${Math.abs(editItem.quantite) > 1 ? pluriel : singulier} ?${aRegulariser === null ? "" : ` (avec ${aRegulariser})`}`
+                        : `Le stock actuel est de ${stockAvantTexte}. Que compte-t-il ?${aRegulariser === null ? "" : ` (avec ${aRegulariser})`}`}
                     </legend>
                     <label className="flex items-start gap-3 text-mc-normal text-texte">
                       <input
@@ -975,7 +1012,11 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
                         className="w-5 h-5 mt-0.5 accent-action focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
                       />
                       <span>
-                        {`${nombreStock} ${Math.abs(editItem.quantite) > 1 ? "boîtes" : "boîte"} : le stock devient ${unitesEnPlus.toLocaleString("fr-FR")} ${Math.abs(unitesEnPlus) > 1 ? pluriel : singulier} (${nombreStock} ${Math.abs(editItem.quantite) > 1 ? "boîtes" : "boîte"} de ${coefficientCourant.toLocaleString("fr-FR")})`}
+                        {nonQualifie
+                          ? `${nombreStock} ${Math.abs(editItem.quantite) > 1 ? "boîtes" : "boîte"} : le stock devient ${(unitesEnPlus ?? 0).toLocaleString("fr-FR")} ${Math.abs(unitesEnPlus ?? 0) > 1 ? pluriel : singulier} (${nombreStock} ${Math.abs(editItem.quantite) > 1 ? "boîtes" : "boîte"} de ${coefficientCourant.toLocaleString("fr-FR")})`
+                          : unitesEnPlus === null
+                            ? "Des boîtes : le calcul ne tombe pas juste avec ce nombre. Choisissez les unités, ou faites un inventaire."
+                            : `Des boîtes : on garde ${stockAvantTexte} avec ${coefficientCourant.toLocaleString("fr-FR")} ${coefficientCourant > 1 ? pluriel : singulier} par boîte, le stock devient ${unitesEnPlus.toLocaleString("fr-FR")} ${Math.abs(unitesEnPlus) > 1 ? pluriel : singulier}`}
                       </span>
                     </label>
                     <label className="flex items-start gap-3 text-mc-normal text-texte">
@@ -987,25 +1028,31 @@ export default function StockModal({ isOpen, onClose, structureId, onSuccess, ed
                         className="w-5 h-5 mt-0.5 accent-action focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
                       />
                       <span>
-                        {`${nombreStock} ${Math.abs(editItem.quantite) > 1 ? pluriel : singulier} : le stock devient ${formaterQuantite(editItem.quantite, coefficientCourant, form.unite)} de ${coefficientCourant.toLocaleString("fr-FR")}`}
+                        {nonQualifie
+                          ? `${nombreStock} ${Math.abs(editItem.quantite) > 1 ? pluriel : singulier} : le stock devient ${formaterQuantite(editItem.quantite, coefficientCourant, form.unite)} de ${coefficientCourant.toLocaleString("fr-FR")}`
+                          : `Des ${pluriel} : on garde ${nombreStock} ${Math.abs(editItem.quantite) > 1 ? pluriel : singulier}, le stock devient ${formaterQuantite(editItem.quantite, coefficientCourant, form.unite)}`}
                       </span>
                     </label>
                     <p className={AIDE} role="status">
-                      {`Après l'enregistrement, le stock affichera ${formaterQuantite(form.conversion === "CONSERVER" ? editItem.quantite : unitesEnPlus, coefficientCourant, form.unite)}.`}
+                      {unitesEnPlus === null && form.conversion !== "CONSERVER"
+                        ? "Ce choix ne peut pas être appliqué : le nombre de boîtes ne tomberait pas juste."
+                        : `Après l'enregistrement, le stock affichera ${formaterQuantite(form.conversion === "CONSERVER" ? editItem.quantite : (unitesEnPlus ?? 0), coefficientCourant, form.unite)}.`}
                     </p>
                     <p className={AIDE}>Ce choix ne se fera qu&apos;une fois.</p>
                   </fieldset>
                 )}
 
-                <label className="flex items-center gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={form.confirme}
-                    onChange={(e) => maj({ confirme: e.target.checked })}
-                    className={CASE_A_COCHER}
-                  />
-                  <span className="text-mc-normal font-medium text-texte">Je confirme ces informations</span>
-                </label>
+                {nonQualifie && (
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.confirme}
+                      onChange={(e) => maj({ confirme: e.target.checked })}
+                      className={CASE_A_COCHER}
+                    />
+                    <span className="text-mc-normal font-medium text-texte">Je confirme ces informations</span>
+                  </label>
+                )}
               </div>
             )}
 

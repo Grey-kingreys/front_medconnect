@@ -1,10 +1,12 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api_auth";
 import type { Reception, StockMedicament } from "@/lib/api_pharmacie";
 import NouvelleReceptionPage from "./page";
 
-const { getMyStock, listerFournisseurs, creerFournisseur, enregistrerReception } = vi.hoisted(() => ({
+const { getMyStock, listerFournisseurs, creerFournisseur, enregistrerReception, getCatalogue, upsertStock } = vi.hoisted(() => ({
+  getCatalogue: vi.fn(),
+  upsertStock: vi.fn(),
   getMyStock: vi.fn(),
   listerFournisseurs: vi.fn(),
   creerFournisseur: vi.fn(),
@@ -24,6 +26,8 @@ vi.mock("@/lib/api_pharmacie", async (importOriginal) => ({
   listerFournisseurs,
   creerFournisseur,
   enregistrerReception,
+  getCatalogue,
+  upsertStock,
 }));
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -131,6 +135,7 @@ beforeEach(() => {
     success: true,
   });
   enregistrerReception.mockResolvedValue(reponse());
+  getCatalogue.mockResolvedValue({ data: [], message: "ok", success: true });
 });
 
 afterEach(() => {
@@ -627,5 +632,78 @@ describe("Facture fournisseur", () => {
     expect(screen.getByLabelText("Coût d'achat d'une boîte (GNF, facultatif), ligne 1")).toHaveValue("1300");
     // Le code article du fournisseur reste alphanumérique
     expect(screen.getByLabelText("Code fournisseur, ligne 1")).toHaveValue("GENC112");
+  });
+});
+
+describe("Médicament du catalogue absent du stock", () => {
+  const MED_NEUF = { id: "m-neuf", nom: "Paracétamol 500", categorie: "Divers", ordonnanceRequise: false, formes: [] };
+  const MED_EN_STOCK = { id: "m-s1", nom: "Doliprane", categorie: "Divers", ordonnanceRequise: false, formes: [] };
+
+  const catalogue = (...data: unknown[]) => getCatalogue.mockResolvedValue({ data, message: "ok", success: true });
+  const ficheCreee = () =>
+    upsertStock.mockResolvedValue({ data: fiche("s-neuf", "Paracétamol 500", { medicamentId: "m-neuf", qualifie: false }), message: "ok", success: true });
+
+  const saisirEtChoisirNeuf = async () => {
+    fireEvent.change(screen.getByLabelText("Médicament, ligne 1"), { target: { value: "parac" } });
+    await screen.findByText(/Pas encore en stock : sa fiche sera créée à l'enregistrement/);
+    fireEvent.keyDown(screen.getByLabelText("Médicament, ligne 1"), { key: "Enter" });
+    saisir("Quantité, ligne 1", "4");
+    saisir("Péremption, ligne 1", "6/28");
+  };
+
+  it("propose le médicament du catalogue, crée sa fiche puis envoie la réception avec son identifiant", async () => {
+    catalogue(MED_NEUF);
+    ficheCreee();
+    render(<NouvelleReceptionPage />);
+    await attendrePage();
+    await saisirEtChoisirNeuf();
+    expect(screen.getByLabelText("Médicament, ligne 1")).toHaveValue("Paracétamol 500");
+    expect(screen.getByText(/n'est pas encore en stock : sa fiche sera créée/)).toBeInTheDocument();
+    expect(upsertStock).not.toHaveBeenCalled();
+
+    enregistrer();
+
+    await waitFor(() => expect(enregistrerReception).toHaveBeenCalledTimes(1));
+    expect(upsertStock).toHaveBeenCalledTimes(1);
+    expect(upsertStock).toHaveBeenCalledWith("p1", { medicamentId: "m-neuf" });
+    expect(enregistrerReception.mock.calls[0][1].lignes).toEqual([
+      { stockId: "s-neuf", nombreBoites: 4, dateExpiration: "2028-06-30" },
+    ]);
+  });
+
+  it("ne propose pas en double un médicament déjà en stock", async () => {
+    catalogue(MED_EN_STOCK);
+    render(<NouvelleReceptionPage />);
+    await attendrePage();
+    fireEvent.change(screen.getByLabelText("Médicament, ligne 1"), { target: { value: "dol" } });
+    await waitFor(() => expect(getCatalogue).toHaveBeenCalled());
+    await screen.findByRole("option", { name: /Doliprane/ });
+    expect(within(screen.getByRole("listbox")).getAllByRole("option")).toHaveLength(1);
+    expect(screen.queryByText(/Pas encore en stock/)).not.toBeInTheDocument();
+    fireEvent.keyDown(screen.getByLabelText("Médicament, ligne 1"), { key: "Enter" });
+    saisir("Quantité, ligne 1", "2");
+    fireEvent.click(screen.getByLabelText("Sans date, ligne 1"));
+    enregistrer();
+    await waitFor(() => expect(enregistrerReception).toHaveBeenCalledTimes(1));
+    expect(upsertStock).not.toHaveBeenCalled();
+    expect(enregistrerReception.mock.calls[0][1].lignes[0].stockId).toBe("s1");
+  });
+
+  it("au réessai après un échec réseau, ne recrée pas la fiche", async () => {
+    catalogue(MED_NEUF);
+    ficheCreee();
+    enregistrerReception.mockRejectedValueOnce(new ApiError("Réseau", 503));
+    render(<NouvelleReceptionPage />);
+    await attendrePage();
+    await saisirEtChoisirNeuf();
+    enregistrer();
+    expect(await screen.findByText(/La réception n'a peut-être pas été enregistrée/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer l'envoi" }));
+
+    await waitFor(() => expect(enregistrerReception).toHaveBeenCalledTimes(2));
+    expect(upsertStock).toHaveBeenCalledTimes(1);
+    expect(enregistrerReception.mock.calls[1][1].lignes[0].stockId).toBe("s-neuf");
+    expect(enregistrerReception.mock.calls[1][1].id).toBe(enregistrerReception.mock.calls[0][1].id);
   });
 });

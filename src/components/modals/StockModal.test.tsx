@@ -307,6 +307,32 @@ describe("StockModal", () => {
     });
   });
 
+  it("fiche lue sans « qualifie » (poste desktop) : après CONVERSION_REQUISE, le choix apparaît et le second envoi aboutit", async () => {
+    vi.mocked(modifierFiche)
+      .mockRejectedValueOnce(
+        new ApiError("Ce médicament a du stock : précisez comment convertir le stock existant avant de changer le nombre d'unités par boîte.", 400, {
+          code: "CONVERSION_REQUISE",
+        }),
+      )
+      .mockResolvedValueOnce(reponse({ avertissements: [], conversion: null }) as never);
+    const sansQualifie: StockMedicament = { ...ficheNonQualifiee, quantite: 147 };
+    delete sansQualifie.qualifie;
+    const { onClose } = ouvrirModification(sansQualifie);
+
+    fireEvent.change(screen.getByLabelText("Nombre de comprimés par boîte"), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Mettre à jour" }));
+    expect(await screen.findByText("Le stock actuel compte 147 boîtes ou 147 comprimés ?")).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText(/^147 comprimés : le stock devient/));
+    fireEvent.click(screen.getByRole("button", { name: "Mettre à jour" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(modifierFiche).toHaveBeenLastCalledWith("s1", "d1", {
+      coefficientBoite: 5,
+      conversionStock: "CONSERVER",
+      qualifie: true,
+    });
+  });
+
   it("décocher la vente à l'unité envoie deconditionnable false et prixUnite null", async () => {
     vi.mocked(modifierFiche).mockResolvedValue(reponse({ avertissements: [], conversion: null }) as never);
     const { onClose } = ouvrirModification(fiche);
@@ -630,6 +656,7 @@ describe("StockModal", () => {
     const choisirUnite = (valeur: string) =>
       fireEvent.change(screen.getByLabelText("Unité de vente au détail"), { target: { value: valeur } });
     const AIDE_STOCK = "Ce médicament a du stock : pour changer d'unité, comptez-le d'abord à 0 par un inventaire.";
+    const question = () => screen.queryByRole("group", { name: /Le stock actuel est de/ });
     const AIDE_NOMBRE =
       "Indiquez aussi combien de plaquettes contient la boîte : après l'enregistrement, ce nombre ne pourra plus convertir le stock.";
     const ficheReprise: StockMedicament = { ...ficheNonQualifiee, uniteMinimale: "UNITE", quantite: 12 };
@@ -686,22 +713,108 @@ describe("StockModal", () => {
       expect(modifierFiche).not.toHaveBeenCalled();
     });
 
-    it("fiche avec stock, unité changée : aide « comptez-le d'abord à 0 », sélecteur actif", () => {
+    it("fiche qualifiée avec stock, unité changée : plus de blocage, la question de conversion apparaît", () => {
       ouvrirModification(fiche);
-      expect(screen.queryByText(AIDE_STOCK)).toBeNull();
+      expect(question()).toBeNull();
       const choix = screen.getByLabelText("Unité de vente au détail");
       expect(choix).not.toBeDisabled();
       choisirUnite("PLAQUETTE");
-      expect(screen.getByText(AIDE_STOCK)).toBeTruthy();
-      expect(choix.getAttribute("aria-describedby")).toBe("stock-aide-unite");
-      choisirUnite("COMPRIME");
       expect(screen.queryByText(AIDE_STOCK)).toBeNull();
+      expect(choix.getAttribute("aria-describedby")).toBeNull();
+      expect(question()).toBeTruthy();
+      expect(screen.getByText(/Le stock actuel est de 3 boîtes\. Que compte-t-il \?/)).toBeTruthy();
+      choisirUnite("COMPRIME");
+      expect(question()).toBeNull();
     });
 
-    it("fiche sans stock, unité changée : pas d'aide", () => {
-      ouvrirModification({ ...fiche, quantite: 0 });
+    it("fiche qualifiée avec stock, unité changée : envoie MULTIPLIER par défaut puis CONSERVER", async () => {
+      vi.mocked(modifierFiche).mockResolvedValue(reponse({ avertissements: [], conversion: null }) as never);
+      const { onClose } = ouvrirModification(fiche);
       choisirUnite("PLAQUETTE");
-      expect(screen.queryByText(AIDE_STOCK)).toBeNull();
+      fireEvent.change(screen.getByLabelText("Nombre de plaquettes par boîte"), { target: { value: "40" } });
+      expect(screen.getByLabelText(/^Des boîtes : on garde 3 boîtes avec 40 plaquettes par boîte, le stock devient 120 plaquettes/)).toBeTruthy();
+      expect(within(question()!).getByRole("status").textContent).toBe("Après l'enregistrement, le stock affichera 3 boîtes.");
+      fireEvent.click(screen.getByRole("button", { name: "Mettre à jour" }));
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(modifierFiche).toHaveBeenLastCalledWith("s1", "d1", {
+        uniteMinimale: "PLAQUETTE",
+        coefficientBoite: 40,
+        conversionStock: "MULTIPLIER",
+      });
+
+      cleanup();
+      const suite = ouvrirModification(fiche);
+      choisirUnite("PLAQUETTE");
+      fireEvent.click(screen.getByLabelText(/^Des plaquettes : on garde 60 plaquettes/));
+      fireEvent.click(screen.getByRole("button", { name: "Mettre à jour" }));
+      await waitFor(() => expect(suite.onClose).toHaveBeenCalled());
+      expect(modifierFiche).toHaveBeenLastCalledWith("s1", "d1", { uniteMinimale: "PLAQUETTE", conversionStock: "CONSERVER" });
+    });
+
+    it("fiche qualifiée avec lots de nombres différents : le résultat « boîtes » suit chaque lot", () => {
+      ouvrirModification({
+        ...fiche,
+        quantite: 50,
+        coefficientBoite: 10,
+        lots: [
+          { id: "l1", quantite: 20, coefficientReception: 10 },
+          { id: "l2", quantite: 30, coefficientReception: 15 },
+        ],
+      } as StockMedicament);
+      fireEvent.change(screen.getByLabelText("Nombre de comprimés par boîte"), { target: { value: "30" } });
+      choisirUnite("PLAQUETTE");
+      // 20 * 30/10 + 30 * 30/15 = 60 + 60 = 120 unités, soit 4 boîtes de 30
+      expect(screen.getByLabelText(/le stock devient 120 plaquettes/)).toBeTruthy();
+      expect(within(question()!).getByRole("status").textContent).toBe("Après l'enregistrement, le stock affichera 4 boîtes.");
+    });
+
+    it("fiche qualifiée sans stock, unité changée : pas de question, pas de conversionStock", async () => {
+      vi.mocked(modifierFiche).mockResolvedValue(reponse({ avertissements: [], conversion: null }) as never);
+      const { onClose } = ouvrirModification({ ...fiche, quantite: 0 });
+      choisirUnite("PLAQUETTE");
+      expect(question()).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Mettre à jour" }));
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(modifierFiche).toHaveBeenCalledWith("s1", "d1", { uniteMinimale: "PLAQUETTE" });
+    });
+
+    it("fiche qualifiée, nombre seul modifié : pas de question par défaut, la case « Convertir aussi » la fait apparaître", async () => {
+      vi.mocked(modifierFiche).mockResolvedValue(reponse({ avertissements: [], conversion: null }) as never);
+      const { onClose } = ouvrirModification(fiche);
+      expect(screen.queryByLabelText("Convertir aussi le stock actuel")).toBeNull();
+      fireEvent.change(screen.getByLabelText("Nombre de comprimés par boîte"), { target: { value: "30" } });
+      expect(question()).toBeNull();
+      expect(screen.getByText("S'applique aux prochaines réceptions et aux ventes à la boîte.")).toBeTruthy();
+
+      fireEvent.click(screen.getByLabelText("Convertir aussi le stock actuel"));
+      expect(question()).toBeTruthy();
+      fireEvent.click(screen.getByLabelText(/^Des comprimés : on garde 60 comprimés/));
+      fireEvent.click(screen.getByRole("button", { name: "Mettre à jour" }));
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(modifierFiche).toHaveBeenLastCalledWith("s1", "d1", { coefficientBoite: 30, conversionStock: "CONSERVER" });
+    });
+
+    it("fiche qualifiée, nombre seul modifié sans la case : aucun conversionStock", async () => {
+      vi.mocked(modifierFiche).mockResolvedValue(reponse({ avertissements: [], conversion: null }) as never);
+      const { onClose } = ouvrirModification(fiche);
+      fireEvent.change(screen.getByLabelText("Nombre de comprimés par boîte"), { target: { value: "30" } });
+      fireEvent.click(screen.getByRole("button", { name: "Mettre à jour" }));
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(modifierFiche).toHaveBeenCalledWith("s1", "d1", { coefficientBoite: 30 });
+    });
+
+    it("fiche qualifiée : CONVERSION_REQUISE fait apparaître la question, sans demander de confirmer", async () => {
+      vi.mocked(modifierFiche)
+        .mockRejectedValueOnce(new ApiError("Précisez la conversion.", 400, { code: "CONVERSION_REQUISE" }))
+        .mockResolvedValueOnce(reponse({ avertissements: [], conversion: null }) as never);
+      const { onClose } = ouvrirModification(fiche);
+      fireEvent.change(screen.getByLabelText("Nombre de comprimés par boîte"), { target: { value: "30" } });
+      fireEvent.click(screen.getByRole("button", { name: "Mettre à jour" }));
+      expect(await screen.findByRole("group", { name: /Le stock actuel est de/ })).toBeTruthy();
+      expect(screen.queryByText(/pas encore confirmé/)).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Mettre à jour" }));
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(modifierFiche).toHaveBeenLastCalledWith("s1", "d1", { coefficientBoite: 30, conversionStock: "MULTIPLIER" });
     });
 
     it("409 UNITE_CHANGEMENT_AVEC_STOCK : message du serveur au bandeau, fenêtre ouverte, saisie gardée", async () => {
@@ -763,7 +876,7 @@ describe("StockModal", () => {
       ouvrirModification(ficheNonQualifiee);
       choisirUnite("PLAQUETTE");
       expect(screen.queryByText(AIDE_NOMBRE)).toBeNull();
-      expect(screen.getByText(AIDE_STOCK)).toBeTruthy();
+      expect(screen.queryByText(AIDE_STOCK)).toBeNull();
     });
 
     it("fiche qualifiée dont le nombre change : comportement inchangé, aucune aide d'unité", () => {
@@ -771,6 +884,7 @@ describe("StockModal", () => {
       fireEvent.change(screen.getByLabelText("Nombre de comprimés par boîte"), { target: { value: "30" } });
       expect(screen.queryByText(AIDE_STOCK)).toBeNull();
       expect(screen.queryByText(AIDE_NOMBRE)).toBeNull();
+      expect(question()).toBeNull();
       expect(screen.getByText("S'applique aux prochaines réceptions et aux ventes à la boîte.")).toBeTruthy();
     });
   });
